@@ -35,7 +35,7 @@ const TRENINGI = [
   { id: 'gumy', nazwa: 'Gumy i mobilność', rola: 'mob', min: 20, gdzie: 'wszedzie', kroki: ['Guma nad kolanami: 15 kroków w bok w każdą stronę, 2 razy.', 'Rozciąganie gumy przed klatką: 2 serie po 15.', 'Potem zestaw poniżej.'], mob: true },
   { id: 'mob10', nazwa: 'Mobilność', rola: 'mob', min: 10, gdzie: 'wszedzie', kroki: [], mob: true },
 ];
-const trening = (id) => TRENINGI.find((t) => t.id === id);
+const trening = (id) => TRENINGI.find((t) => t.id === id) || wzTrening(id);
 
 const BOL = { plecy: 'Plecy', lokiec: 'Łokieć', nogi: 'Kolano lub noga' };
 const CW_LOKIEC = ['pompki', 'wioslo', 'wycisk', 'podciag', 'deska', 'wioslok', 'nadglowe', 'twarz', 'mlotek', 'walizka'];

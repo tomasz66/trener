@@ -307,6 +307,7 @@ const AKCJE = {
   raport: async () => { const t = raport(); try { await navigator.clipboard.writeText(t); dymek('Skopiowane. Wklej w rozmowie z trenerem.'); } catch (e) { okno(`<h1>Raport</h1><textarea readonly style="min-height:50vh">${esc(t)}</textarea><div class="wiersz"><button data-a="zamknij">Zamknij</button></div>`); } },
   wyloguj: async () => { if (!confirm('Wylogować na tym urządzeniu? Historia zostaje w bazie.')) { return; } try { await Magazyn.wyloguj(); location.reload(); } catch (e) { dymek(e.message); } },
   kotwica: oknoKotwica,
+  ...AKCJE_BIEZNI,
 };
 document.addEventListener('click', (e) => {
   const n = e.target.closest('[data-ekran]'); if (n) { ekran = n.dataset.ekran; rysuj(); scrollTo(0, 0); return; }
@@ -332,7 +333,7 @@ $('#okno').addEventListener('close', stopZegar);
 
 function rysuj() {
   document.querySelectorAll('#menu button').forEach((b) => { if (b.dataset.ekran === ekran) { b.setAttribute('aria-current', 'page'); } else { b.removeAttribute('aria-current'); } });
-  ({ dzis: rysujDzis, tydzien: rysujTydzien, jedzenie: rysujJedzenie, historia: rysujHistorie })[ekran]();
+  ({ dzis: rysujDzis, tydzien: rysujTydzien, bieznia: rysujBieznie, jedzenie: rysujJedzenie, historia: rysujHistorie })[ekran]();
 }
 function logowanie() { $('#ekran').innerHTML = `<div class="log"><h1>Trener</h1><p class="s">Zaloguj się raz, potem będę pamiętać.</p><form data-form="login"><label class="pole">E-mail<input type="email" name="email" autocomplete="username" required></label><label class="pole">Hasło<input type="password" name="haslo" autocomplete="current-password" required></label><p class="ok" id="blad" role="alert"></p><button class="g">Zaloguj</button></form></div>`; }
 async function uruchom() {
