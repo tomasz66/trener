@@ -588,10 +588,13 @@ dzienH = function (iso) {
   const d = KAL[iso]; const g = GDN[iso] || []; const f = PRG[iso];
   const gl = `<div class="w mz" style="align-items:flex-start"><div class="dg"><div class="h">${DNP[nrD(iso)]}, ${dataS(iso)}</div><p class="m">${[d && d.sl ? 'Służba, trening po 17:00' : d ? 'Wolne' : '', f ? `kondycja ${Math.round(f.kondycja)}, świeżość ${zPlusem(f.swiezosc)}${f.plan && !g.length ? ' (prognoza)' : ''}` : ''].filter(Boolean).join(', ')}</p></div></div>`;
   const tab = (x, id) => { const w2 = [['Czas', id && hm(T[id].min), hm(x.min)], ['Dystans', '', x.km && `${prz(x.km)} km`], ['Punkty', id && pktPlan(id), x.pkt], ['Średnie tempo', '', x.km && x.bieg && `${naMin(Math.round((x.min * 60) / x.km))} /km`], ['Średnia prędkość', '', x.km && x.ik === 'rower' && `${prz(x.km / (x.min / 60))} km/h`], ['Średnie tętno', '', x.hr], ['Najwyższe tętno', '', x.hm], ['W górę', '', x.up && `${x.up} m`], ['Kalorie', '', x.kcal && `${x.kcal} kcal`], ['Wpływ na wytrzymałość', '', x.te && `${prz(x.te)} z 5`], ['Początek', '', x.g]].filter((r) => r[2]); return `<div class="tab"><span class="th"></span><span class="th">${id ? 'Plan' : ''}</span><span class="th">Zrobione</span>${w2.map((r) => `<span>${r[0]}</span><b class="m">${r[1] || ''}</b><b>${r[2]}</b>`).join('')}</div>`; };
-  const wyk = g.map((x, n) => `<section>${kartaZr(x)}${tab(x, d && iso >= PLAN_OD && d.p[n])}${x.app ? `<button class="zm" data-a="wpis" data-id="${x.app}"><span>Zobacz serie i popraw</span>${i('dal', 20)}</button>` : ''}</section>`).join('');
-  if (!d) { return `${gl}${wyk || `<p class="m" style="margin-top:14px">${iso > KONIEC_PLANU ? 'Ten dzień rozpiszę około 10 stycznia, na podstawie tego, co zrobisz do tego czasu.' : 'Bez treningu z zegarka.'}</p>`}`; }
+  // Plan porównujemy tylko z treningiem tego samego rodzaju
+  const zPlanu = (x) => (d && iso >= PLAN_OD ? d.p.find((id) => IKT(id) === x.ik) : undefined); const inny = d && iso >= PLAN_OD && g.length ? d.p.filter((id) => !g.some((x) => x.ik === IKT(id))) : [];
+  const bz = g.length || iso > KONIEC_PLANU ? '' : `<div style="margin-top:14px">${bezPrzycisk(iso)}</div>`;
+  const wyk = g.map((x) => `<section>${kartaZr(x)}${tab(x, zPlanu(x))}${x.app ? `<button class="zm" data-a="wpis" data-id="${x.app}"><span>Zobacz serie i popraw</span>${i('dal', 20)}</button>` : ''}</section>`).join('');
+  if (!d) { return `${gl}${bz}${wyk || `<p class="m" style="margin-top:14px">${iso > KONIEC_PLANU ? 'Ten dzień rozpiszę około 10 stycznia, na podstawie tego, co zrobisz do tego czasu.' : 'Bez treningu z zegarka.'}</p>`}`; }
   const dalej = [['z', 'Zamiennik'], ['k', 'Gdy mało czasu']].filter(([q]) => d[q] && d[q] !== d.p[0]);
-  return `${gl}${wyk}${g.length ? '' : d.p.map((id) => `<section>${kartaPlan(id, `data-a="trening" data-id="${id}"`)}${rozpiska(id)}</section>`).join('')}
+  return `${gl}${bz}${wyk}${inny.length ? `<p class="m" style="margin:12px 4px">W planie było: ${inny.map((x) => T[x].n).join(', ')}</p>` : ''}${g.length ? '' : d.p.map((id) => `<section>${kartaPlan(id, `data-a="trening" data-id="${id}"`)}${rozpiska(id)}</section>`).join('')}
   ${g.length ? '' : `<section><h3>Zmień ten dzień</h3>${dalej.map(([q, n]) => `<button class="zm" data-a="podmien" data-id="${iso}" data-q="${q}"><span><small>${n}</small>${T[d[q]].n}, ${T[d[q]].min} min</span>${i('zam', 20)}</button>`).join('')}<button class="zm" data-a="przenies" data-id="${iso}"><span>Przenieś na inny dzień</span>${i('plan', 20)}</button>${d.dyz ? `<button class="zm" data-a="wolne" data-id="${iso}"><span>${d.sl ? 'Biorę wolne tego dnia' : 'Jednak idę na służbę'}</span>${i('odl', 20)}</button>` : ''}</section>`}`;
 };
 
@@ -650,21 +653,24 @@ const POWODY = ['Odpoczynek', 'Brak czasu', 'Trudna służba', 'Choroba', 'Ból'
 const bezDni = () => ust('bez-treningu', { dni: {} }).dni;
 const bezT = (iso) => iso in bezDni() && !(GDN[iso] || []).length;
 const bezKarta = (iso) => { const pw = bezDni()[iso]; return `<div class="ka bezk"><div class="h" style="font-size:24px">Bez treningu</div><p class="m" style="margin:4px 0 12px">${pw ? `Powód: ${pw.toLowerCase()}.` : 'Możesz dodać powód. Trafi do raportu.'}</p><div class="bezp">${POWODY.map((x) => `<button class="${x === pw ? 'akt' : ''}" data-a="bezpowod" data-id="${iso}" data-n="${x}">${x}</button>`).join('')}</div><button class="zm" data-a="bezcofnij" data-id="${iso}"><span>Cofnij oznaczenie</span></button></div>`; };
-const bezPrzycisk = (iso) => `<button class="zm" data-a="bez" data-id="${iso}"><span>${iso > DZIS ? 'Tego dnia nie trenuję' : 'Zaznacz, że nie było treningu'}</span></button>`;
+const bezPrzycisk = (iso) => `<button class="zm" data-a="bez" data-id="${iso}"><span>${iso > DZIS ? 'Tego dnia nie trenuję' : 'Nie było treningu'}</span><i class="kwa"></i></button>`;
 const bezZnak = (iso) => (bezT(iso) ? '<i class="bz"></i>' : '');
 const zapBez = (dni) => { zapUst('bez-treningu', { dni }); odswiez(); };
 Object.assign(AK, {
-  bez: (d) => zapBez({ ...bezDni(), [d]: '' }),
+  bez: (d) => { if (stos.at(-1)[0] === 'trening') { stos.pop(); } zapBez({ ...bezDni(), [d]: '' }); },
   bezpowod: (d, b) => zapBez({ ...bezDni(), [d]: bezDni()[d] === b.dataset.n ? '' : b.dataset.n }),
   bezcofnij: (d) => { const n = { ...bezDni() }; delete n[d]; zapBez(n); },
 });
 const bezStDzien = dzienH; dzienH = function (iso) {
   if (bezT(iso)) { return `<div class="dg"><div class="h">${DNP[nrD(iso)]}, ${dataS(iso)}</div><p class="m">${KAL[iso] ? (KAL[iso].sl ? 'Służba' : 'Wolne') : ''}</p></div><div style="margin-top:14px">${bezKarta(iso)}</div>${KAL[iso] ? `<p class="m" style="margin:12px 4px">W planie było: ${KAL[iso].p.map((x) => T[x].n).join(', ')}</p>` : ''}`; }
-  return bezStDzien(iso) + ((GDN[iso] || []).length ? '' : `<section>${bezPrzycisk(iso)}</section>`);
+  return bezStDzien(iso);
 };
 const bezStEkran = E.dzien; E.dzien = (iso) => (bezT(iso) ? `<div class="s">${gora('Rozpiska dnia')}<div class="dzh">${dzienH(iso)}</div></div>` : bezStEkran(iso));
 const bezStForma = policzForme; policzForme = function () { const b = bezDni(); Object.entries(KAL).forEach(([k, d]) => { d.bez = k in b; }); bezStForma(); };
 E.bez = E.dzien;
+// Na ekranie treningu ten sam wybór, dla dnia, z którego trening został otwarty
+const dzienTr = () => { const s = [...stos].reverse().find((x) => x[0] === 'dzien' || x[0] === 'plan' || x[0] === 'dzis'); return !s ? null : s[0] === 'dzien' ? s[1] : s[0] === 'plan' ? wybr : DZIS; };
+const bezNaTr = (id, h) => { const d = dzienTr(); const k = d && KAL[d]; if (!k || (GDN[d] || []).length || !(k.p.includes(id) || (d === DZIS && polecany() === id))) { return h; } return h.replace('Zaczynam</button>', (x) => `${x}<!--bez-->`).replace(/(<!--bez-->.*?<\/div>)/s, (x) => `${x}<div style="margin-top:8px">${bezPrzycisk(d)}</div>`); };
 
 // ---------- PEŁNA WERSJA: baza ćwiczeń, urazy, nauka, przepisy, jadłospis i zapis ----------
 Object.entries({ przysiad: 'g,b', mostek: 'b,g', lydkis: 'b,g', wykrok: 'g,b', sklon: 'g', lydki: 'b,g', wioslo: 'w,r', podciag: 'w', twarz: 'w,r', walizka: 'g', mostek1: 'b,r', goblet: 'g,b', pallof: 'b', deska: 'b,r,w', wioslok: 'w,r', nadglowe: 'w' }).forEach(([c, t]) => { CW[c].tg = t.split(','); });
@@ -1165,5 +1171,8 @@ Object.assign(AK, {
     wzStNast(...a);
   },
 });
+
+// Musi być na końcu, po wszystkich zmianach ekranu treningu
+const bezStTr = E.trening; E.trening = (id) => bezNaTr(id, bezStTr(id));
 
 skala(); rysuj(); if (innerWidth < 1100) { otwarcie(); }

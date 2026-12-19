@@ -162,6 +162,7 @@ nav button span{white-space:nowrap}@media(min-width:1100px){.s.szer .kafy{max-wi
 .bezp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.bezp button{padding:0 15px;min-height:44px;border-radius:12px;background:var(--ink);font-weight:600;font-size:16px}.bezp .akt{background:var(--gr);color:#fff}
 .bezk .zm{background:var(--ink);box-shadow:none;margin:0}.mi u .bz,.pas u .bz{width:12px;height:3px;border-radius:2px;background:var(--m)}.kk.bezd{color:var(--m)}
 .ka .bezk{background:none;box-shadow:none;padding:0;margin:0}
+.kwa{flex:none;width:24px;height:24px;border:2px solid var(--m);border-radius:7px}
 
 
 /* wyzwania na bieżni */
