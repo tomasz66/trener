@@ -102,6 +102,14 @@ const Magazyn = (() => {
   const usun = (w) => zapiszWiele([{ ...w, usuniety: true }]);
   const wszystko = () => Object.values(wpisy);
 
+  async function funkcja(nazwa, dane) {
+    if (PROBA) { throw new Error('W trybie próbnym nie ma połączenia z zegarkiem.'); }
+    const { data, error } = await klient.functions.invoke(nazwa, { body: dane });
+    if (!error) { return data; }
+    const tresc = error.context && error.context.json ? await error.context.json().catch(() => null) : null;
+    throw new Error((tresc && tresc.blad) || 'Nie udało się połączyć z zegarkiem.');
+  }
+
   window.addEventListener('online', wyslij);
-  return { PROBA, start, zaloguj, wyloguj, pobierz, lista, daj, zapisz, zapiszWiele, usun, wszystko, ustawStan: (f) => { naStan = f; } };
+  return { PROBA, start, zaloguj, wyloguj, pobierz, lista, daj, zapisz, zapiszWiele, usun, wszystko, funkcja, ustawStan: (f) => { naStan = f; } };
 })();
