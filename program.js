@@ -1292,7 +1292,7 @@ E.analiza = (iv) => {
   const gl = `<div class="s">${gora('Analiza treningu')}<div class="h h1" style="margin:0 4px 2px">${g.n}</div><p class="m" style="margin:0 4px 14px">${DNP[nrD(g.d)]}, ${dataS(g.d)}, ${g.g}${biez && bieg ? ', bieżnia' : ''}</p><div class="ka anl">${L.map(([a, b, c]) => `<div><small>${a}</small><b class="dl">${b}</b> <small>${c}</small></div>`).join('')}</div>`;
   if (!sz) { return `${gl}<div class="ka"><p>${anTrwa[iv] || (!anBlad[iv] && navigator.onLine) ? 'Pobieram szczegóły z zegarka.' : 'Nie udało się pobrać szczegółów. Sprawdź internet i spróbuj jeszcze raz.'}</p>${anBlad[iv] ? '<button class="cz" style="margin-top:12px" data-a="anznowu">Spróbuj jeszcze raz</button>' : ''}</div></div>`; }
   const wy = sz.wykres || {}; const zDyst = bieg && wy.metry && wy.metry.some((x) => x > 0); const os = zDyst ? wy.metry.map((x) => (x === null ? null : x / 1000)) : (wy.czas || []).map((x) => x / 60);
-  const osX = (v) => (zDyst ? `${prz(v)} km` : `${Math.round(v)} min`); const wn = bieg ? wnioski(g, sz) : [];
+  const osX = (v) => (zDyst ? `${prz(v)} km` : `${Math.round(v)} min`); 
   const wk = [
     bieg && wy.predkosc && anWykres(os, wy.predkosc.map(tempoS), { t: 'Tempo', k: '#0a84ff', odwr: 1, min: 150, max: 900, f: (v) => naMin(Math.round(v)), j: '/km', x: osX }),
     !bieg && wy.predkosc && anWykres(os, wy.predkosc.map((v) => v * 3.6), { t: 'Prędkość', k: '#0a84ff', f: prz, j: 'km/h', x: osX }),
@@ -1306,7 +1306,7 @@ E.analiza = (iv) => {
   const pod = anPodobne(g, sz); const sP = (f) => srA(pod.map(f).filter((x) => x > 0));
   const por = pod.length >= MIN_PODOBNYCH ? [bieg && ['Tempo', naMin(Math.round(sek / g.km)), naMin(Math.round(srA(pod.map((x) => (x.ruch / x.metry) * 1000))))], ['Tętno', g.hr, Math.round(sP((x) => x.tetno))], bieg && kad && ['Kadencja', Math.round(kad), Math.round(sP((x) => kadB(x.kadencja, 1)))], bieg && ['Metrów na uderzenie serca', p2(naUderzenie((g.km * 1000) / sek, g.hr)), p2(sP((x) => naUderzenie(x.metry / x.ruch, x.tetno)))], bieg && !biez && g.dryf !== undefined && ['Dryf tętna', `${prz(g.dryf)}%`, `${prz(sP((x) => x.dryf))}%`]].filter((x) => x && x[1] && x[2] && x[2] !== 'NaN') : [];
   return `${gl}
-  ${wn.length ? `<div class="ka"><h3>Wnioski trenera</h3>${wn.map(([k, a, b]) => `<div class="wn ${k}"><b>${a}</b><p>${b}</p></div>`).join('')}</div>` : ''}
+  ${bieg ? raportT(g, sz) : ''}
   ${wk ? `<div class="ka">${wk}</div>` : ''}
   ${hr.length ? `<div class="ka"><h3>Czas w strefach tętna</h3><div class="pasS">${st.filter((x) => x[1]).map((x) => `<i style="flex:${x[1]};background:${x[2]}"></i>`).join('')}</div>${st.map((x) => `<div class="str2"><i style="background:${x[2]}"></i><span>${x[0]}</span><small class="m">${Math.round(((x[1] / hr.length) * sek) / 60)} min</small><b>${Math.round((x[1] / hr.length) * 100)}%</b></div>`).join('')}</div>` : ''}
   ${odc.length > 1 && bieg ? `<div class="ka"><h3>Kilometry</h3><table class="ant"><tr><th>km</th><th>Tempo</th><th>Tętno</th><th>Kadencja</th>${biez ? '' : '<th>W górę</th>'}</tr>${odc.map((o, n) => { const tp = o.sek / o.metry; return `<tr><td>${o.metry < 950 ? prz((n * 1000 + o.metry) / 1000) : n + 1}</td><td class="${najT.length > 2 && tp === fT ? 'naj' : najT.length > 2 && tp === wT ? 'naw' : ''}">${naMin(Math.round(tp * 1000))}</td><td>${o.tetno ? Math.round(o.tetno) : ''}</td><td>${o.kadencja ? Math.round(kadB(o.kadencja, 1)) : ''}</td>${biez ? '' : `<td>${o.wznios ? `${o.wznios} m` : ''}</td>`}</tr>`; }).join('')}</table>${najT.length > 2 ? '<p class="m" style="font-size:14px;margin-top:8px">Na zielono najszybszy kilometr, na pomarańczowo najwolniejszy.</p>' : ''}</div>` : ''}
@@ -1315,5 +1315,96 @@ E.analiza = (iv) => {
   </div>`;
 };
 Object.assign(AK, { analiza: (iv) => idz('analiza', iv), anznowu: () => { const iv = stos.at(-1)[1]; delete anBlad[iv]; anPobierz(iv); rysuj(); } });
+
+
+// ----- Ocena trenera po biegu: cel, wykonanie, co dobrze, co poprawić, technika, co dalej -----
+// Reguły opierają się na zasadach treningu biegowego (strefy tętna, dryf tętna, kadencja, rozkład tempa).
+const OC = { wZakresie: 10, nadZakres: 25, dryfDobry: 5, dryfWysoki: 8, kadNiska: 160, kadDobra: 170, kadSpadek: 4, rownoKm: 4, nierownoKm: 8, gory: 25, dlugiMin: 75, mocnyUdzial: 40, efLepiej: 3, efGorzej: -5, tmaxLatwy: 0.92, zmeczony: -15, spadekPol: 4, interwRozrzut: 5 };
+const UDZ_LATWY = 0.75; // górna granica spokojnego biegu bez planu: 75% tętna maksymalnego
+
+const RODZ = {
+  spokojny: ['Spokojny bieg', 'budowanie bazy tlenowej, czyli wytrzymałości, na której opiera się każdy inny trening'],
+  dlugi: ['Długi bieg', 'wytrzymałość na długim dystansie i oszczędne gospodarowanie energią'],
+  mocny: ['Mocny bieg', 'podniesienie tempa, które utrzymasz przez dłuższy czas'],
+  interwaly: ['Interwały', 'praca nad szybkością i pułapem tlenowym na powtarzanych odcinkach'],
+  gory: ['Bieg w terenie', 'siła nóg i wytrzymałość na podbiegach i zbiegach'],
+  bieznia: ['Bieg na bieżni', 'spokojna praca tlenowa w stałych warunkach'],
+};
+
+// Przypomnienia techniki. Najpierw te, których dotyczą dane, potem kolejne według dnia, żeby się nie powtarzały.
+const TECH = {
+  kadencja: ['Krok', 'Stawiaj stopę bliżej pod sobą, a nie daleko z przodu. Krótszy i częstszy krok zmniejsza hamowanie przy każdym lądowaniu i mniej obciąża kolana.'],
+  sylwetka: ['Sylwetka', 'Biegnij wyprostowany, z lekkim pochyleniem całego ciała od kostek, a nie od pasa. Głowa nad barkami, wzrok około 20 metrów przed sobą.'],
+  rece: ['Ręce', 'Łokcie zgięte mniej więcej pod kątem prostym, dłonie luźne. Ręce pracują przód i tył, nie przecinają linii środka ciała. Barki opuszczone.'],
+  oddech: ['Oddech', 'W spokojnym biegu oddychaj tak, żeby móc mówić pełnymi zdaniami. Gdy zaczynasz łapać powietrze w pół zdania, zwolnij.'],
+  zbieg: ['Zbiegi', 'Na zbiegu skróć krok i przyspiesz jego rytm. Nie wbijaj pięty przed siebie, bo wtedy hamują kolana. Lekko ugięte nogi i ciało pochylone ze zboczem.'],
+  podbieg: ['Podbiegi', 'Pod górę krótszy krok, aktywna praca rąk, wzrok kilka metrów przed sobą. Gdy tętno wychodzi ponad plan, przejdź do szybkiego marszu. Na stromych podejściach to normalne.'],
+  bieznia: ['Bieżnia', 'Ustaw nachylenie na 1%, wtedy wysiłek jest bliższy biegowi na zewnątrz. Nie trzymaj się poręczy i nie patrz na stopy, tylko przed siebie.'],
+  start: ['Początek biegu', 'Pierwsze 10 minut biegnij wolniej, niż masz ochotę. Tętno potrzebuje kilku minut, żeby się ustabilizować, a za szybki start kosztuje drugą połowę.'],
+  jedzenie: ['Długie biegi', 'Przy biegu ponad godzinę zabierz wodę, a po 60 minutach coś słodkiego: żel, daktyle albo kilka żelków. Pij małymi łykami co 15-20 minut.'],
+  stopa: ['Praca stóp', 'Odbijaj się lekko, jakbyś biegł po ciepłym piasku. Krótki kontakt z ziemią, bez głośnego klapania stopą.'],
+};
+
+const sumaOd = (l, k) => l.reduce((a, x) => a + (x[k] || 0), 0);
+function faktyBiegu(g, sz) {
+  const wy = sz.wykres || {}; const hr = (wy.tetno || []).filter((x) => x > 0); const odc = (sz.odcinki || []).filter((o) => o.metry >= 500); const t = sz.trening || {}; const sek = g.sek || g.min * 60;
+  const plan = zakresPlanu(g); const dz = KAL[g.d]; const pid = dz && dz.p.find((x) => IKT(x) === 'bieg'); const maxT = DANE.TETNO.maksymalne;
+  const gora = plan ? plan.do : Math.round(maxT * UDZ_LATWY); const f = { g, sek, hr, odc, plan, pid, gora, biez: !!(g.bieznia || /bieżni/i.test(g.ty)) };
+  f.nad = hr.length ? Math.round((hr.filter((x) => x > gora).length / hr.length) * 100) : null;
+  f.strefy = STREFY.map(([, a, b]) => (hr.length ? hr.filter((x) => x >= a && x < b).length / hr.length : 0)); f.mocno = Math.round((f.strefy[3] + f.strefy[4]) * 100); f.z3 = Math.round(f.strefy[2] * 100);
+  f.tempo = g.km ? sek / g.km : null; f.kad = kadB(t.kadencja || g.kad, 1); f.krok = t.krok || g.krok; f.dryf = g.dryf; f.upKm = g.km ? (g.up || 0) / g.km : 0; f.tmax = g.hm ? g.hm / maxT : null;
+  const tk = odc.map((o) => o.sek / o.metry); const sr = srA(tk) || 1; f.rozrzut = tk.length >= 3 ? Math.round((Math.sqrt(srA(tk.map((x) => (x - sr) ** 2))) / sr) * 1000) / 10 : null;
+  if (odc.length >= 4) {
+    const pol = Math.floor(odc.length / 2); const tp = (l) => (sumaOd(l, 'sek') / sumaOd(l, 'metry')) * 1000; f.t1 = tp(odc.slice(0, pol)); f.t2 = tp(odc.slice(pol)); f.h1 = srA(odc.slice(0, pol).map((o) => o.tetno).filter(Boolean)); f.h2 = srA(odc.slice(pol).map((o) => o.tetno).filter(Boolean));
+    const tr = Math.max(1, Math.floor(odc.length / 3)); f.kp = srA(odc.slice(0, tr).map((o) => kadB(o.kadencja, 1)).filter(Boolean)); f.kk = srA(odc.slice(-tr).map((o) => kadB(o.kadencja, 1)).filter(Boolean));
+  }
+  const prac = (sz.okrazenia || []).filter((o) => o.typ === 'WORK' && o.predkosc > 0); f.prace = prac.length >= 3 ? prac : null;
+  const pod = anPodobne(g, sz); const ef = (x) => naUderzenie(x.metry / x.ruch, x.tetno); f.ten = naUderzenie((g.km * 1000) / sek, g.hr); f.pod = pod.length;
+  if (f.ten && pod.length >= MIN_PODOBNYCH) { f.efZ = procW(f.ten, srA(pod.map(ef).filter(Boolean))); f.tempoPod = srA(pod.map((x) => (x.ruch / x.metry) * 1000)); }
+  f.swiezosc = PRG[g.d] ? Math.round(PRG[g.d].kondycja - PRG[g.d].zmeczenie) : null; f.poSluzbie = !!(KAL[dd(g.d, -1)] && KAL[dd(g.d, -1)].sl); f.wSluzbe = !!(dz && dz.sl);
+  return f;
+}
+function rodzajBiegu(f) {
+  const t = f.pid && T[f.pid]; if (f.biez && (!t || t.r !== 'mocny')) { return 'bieznia'; }
+  if (t) { if (t.r === 'dlugi') { return f.upKm >= OC.gory ? 'gory' : 'dlugi'; } if (t.r === 'mocny') { return /podbieg/i.test(t.n) ? 'gory' : (t.et || []).filter((e) => e[2] >= 4).length >= 2 ? 'interwaly' : 'mocny'; } }
+  if (f.upKm >= OC.gory) { return 'gory'; } if (f.prace || (f.rozrzut || 0) > OC.nierownoKm * 1.5) { return 'interwaly'; } if (f.mocno >= OC.mocnyUdzial) { return 'mocny'; } if (f.g.min >= OC.dlugiMin) { return 'dlugi'; } return 'spokojny';
+}
+
+function raportT(g, sz) {
+  const f = faktyBiegu(g, sz); const r = rodzajBiegu(f); const latwy = ['spokojny', 'dlugi', 'bieznia', 'gory'].includes(r); const dob = []; const pop = []; const tech = []; let wazne = 0;
+  const zak = f.plan ? `${f.plan.od ? `${f.plan.od}-${f.plan.do}` : `poniżej ${f.plan.do}`}` : `do ${f.gora}`;
+  // Intensywność względem celu
+  if (latwy && f.nad !== null) {
+    if (f.nad <= OC.wZakresie) { dob.push(`Intensywność trafiona: ${100 - f.nad}% czasu w tętnie ${zak}. Dokładnie tak powinien wyglądać bieg, który ma budować wytrzymałość, a nie zmęczenie.`); } else if (f.nad <= OC.nadZakres) { pop.push(`Przez ${f.nad}% czasu tętno było powyżej ${f.gora}. To jeszcze nie błąd, ale na spokojnym biegu wystarczy, że zwolnisz o 10-15 sekund na kilometr, a tętno zostanie w zakresie.`); } else { pop.push(`Bieg wyszedł za mocno jak na swój cel: ${f.nad}% czasu powyżej ${f.gora}. Taki trening męczy prawie jak mocny, a nie daje tego, co spokojny. Zwolnij, nawet jeśli tempo wyda Ci się śmiesznie wolne. Na podbiegach przejdź do marszu.`); wazne += 1; tech.push('oddech'); }
+  }
+  if (r === 'mocny') { if (f.mocno >= OC.mocnyUdzial) { dob.push(`Mocna część była naprawdę mocna: ${f.mocno}% czasu w strefie 4 i wyżej.`); } else if (f.z3 + f.mocno < OC.mocnyUdzial) { pop.push(`Jak na mocny trening, tętno było niskie: tylko ${f.mocno}% czasu w strefie 4 i wyżej. Jeśli czułeś się dobrze, następnym razem dociśnij odcinki. Jeśli byłeś zmęczony, dobrze zrobiłeś, odpuszczając.`); } }
+  if (r === 'interwaly' && f.prace) { const v = f.prace.map((o) => 1000 / o.predkosc); const z = Math.round(((Math.max(...v) - Math.min(...v)) / srA(v)) * 100); const ost = procW(v.at(-1), v[0]); if (z <= OC.interwRozrzut) { dob.push(`Równe odcinki: ${f.prace.length} powtórzeń w tempie od ${naMin(Math.round(Math.min(...v)))} do ${naMin(Math.round(Math.max(...v)))} na kilometr. Dobra kontrola wysiłku.`); } else if (ost > OC.interwRozrzut) { pop.push(`Ostatnie powtórzenie było wolniejsze od pierwszego o ${ost}%. Pierwsze odcinki zacznij odrobinę wolniej, tak żeby ostatni był najszybszy albo równy.`); wazne += 1; tech.push('start'); } }
+  if (f.tmax && latwy && f.tmax >= OC.tmaxLatwy) { pop.push(`Tętno doszło do ${g.hm}, czyli ${Math.round(f.tmax * 100)}% Twojego maksimum. Na spokojnym biegu nie powinno tak wysoko wychodzić. Zwykle odpowiada za to stromy podbieg albo przyspieszenie na końcu.`); }
+  // Rozkład tempa
+  if (f.t1 && !f.biez && r !== 'interwaly' && r !== 'gory') { const z = procW(f.t2, f.t1); if (z <= -1) { dob.push(`Druga połowa szybsza o ${naMin(Math.round(f.t1 - f.t2))} na kilometr. Tak wygląda dobrze rozłożony bieg: spokojny start, mocniejsza końcówka.`); } else if (z >= OC.spadekPol && f.h2 >= f.h1) { pop.push(`Druga połowa wolniejsza o ${naMin(Math.round(f.t2 - f.t1))} na kilometr przy wyższym tętnie. To znak, że początek był za szybki. Pierwsze 2 kilometry biegnij 10-15 sekund wolniej niż średnie tempo, które planujesz.`); wazne += 1; tech.push('start'); } else if (f.rozrzut !== null && f.rozrzut <= OC.rownoKm) { dob.push(`Równe tempo przez cały bieg, kolejne kilometry różniły się bardzo mało. To świadczy o dobrej kontroli wysiłku.`); } }
+  // Wytrzymałość tlenowa
+  if (f.dryf !== undefined && g.min >= MIN_STALY && r !== 'interwaly') { if (f.dryf <= OC.dryfDobry) { dob.push(`Dryf tętna ${prz(f.dryf)}%: przy tym samym tempie tętno prawie nie rosło do końca. To dobry znak dla wytrzymałości tlenowej na tym dystansie.`); } else { pop.push(`Dryf tętna ${prz(f.dryf)}%: w drugiej części serce pracowało coraz ciężej przy podobnym tempie. Granica, od której trener zaczyna się temu przyglądać, to 5%. Przyczyną bywa za szybki początek, upał, odwodnienie albo zmęczenie po służbie. Pomaga więcej spokojnych biegów i picie w trakcie.`); if (f.dryf > OC.dryfWysoki) { wazne += 1; } } }
+  if (f.efZ !== undefined) { if (f.efZ >= OC.efLepiej) { dob.push(`Na tle ${f.pod} podobnych biegów z ostatnich 90 dni biegasz ekonomiczniej: ${p2(f.ten)} m na jedno uderzenie serca, o ${f.efZ}% więcej niż średnio. Forma rośnie.`); } else if (f.efZ <= OC.efGorzej) { pop.push(`Na tle ${f.pod} podobnych biegów wyszło słabiej: ${p2(f.ten)} m na jedno uderzenie serca, o ${-f.efZ}% mniej niż średnio. Jeden taki dzień nic nie znaczy. Jeśli powtórzy się w trzech biegach z rzędu, potrzebujesz kilku lżejszych dni.`); } }
+  // Technika
+  if (f.kad) { if (f.kad < OC.kadNiska) { pop.push(`Kadencja ${Math.round(f.kad)} kroków na minutę jest niska${f.krok ? ` przy kroku ${Math.round(f.krok * 100)} cm` : ''}. Zwiększ ją stopniowo o 5%, do około ${Math.round(f.kad * 1.05)}. Nie biegnij przez to szybciej, tylko krótszym krokiem. Mniej obciążysz kolana, szczególnie na zbiegach.`); tech.unshift('kadencja'); } else if (f.kad >= OC.kadDobra) { dob.push(`Kadencja ${Math.round(f.kad)} kroków na minutę jest dobra. Krok jest krótki i szybki, kolana mniej pracują przy lądowaniu.`); } }
+  if (f.kp && f.kk && f.kp - f.kk >= OC.kadSpadek) { pop.push(`Pod koniec kadencja spadła z ${Math.round(f.kp)} do ${Math.round(f.kk)}. Zmęczone nogi zaczynają stawiać dłuższy, cięższy krok. W ostatnich kilometrach myśl o szybkim rytmie stóp i wyprostowanej sylwetce.`); tech.push('sylwetka'); }
+  if (r === 'gory' || f.upKm >= OC.gory) { tech.push('zbieg', 'podbieg'); } if (f.biez) { tech.push('bieznia'); } if (g.min >= OC.dlugiMin) { tech.push('jedzenie'); }
+  const reszta = ['sylwetka', 'rece', 'stopa', 'oddech', 'kadencja'].filter((x) => !tech.includes(x)); const n0 = Math.round(Date.parse(g.d) / 864e5) % reszta.length; const techL = [...new Set([...tech, ...reszta.slice(n0), ...reszta.slice(0, n0)])].slice(0, 3);
+  // Ocena ogólna
+  const zle = wazne >= 2 || (latwy && f.nad > OC.nadZakres); const ocena = zle ? ['uw', 'Trening do poprawy'] : pop.length > 1 || wazne ? ['sr', 'Dobry trening, z uwagami'] : ['ok', 'Bardzo dobry trening'];
+  const kontekst = [f.poSluzbie && 'Biegłeś dzień po służbie.', f.wSluzbe && 'To był dzień służby.', f.swiezosc !== null && f.swiezosc <= OC.zmeczony && `Świeżość przed treningiem wynosiła ${f.swiezosc}, czyli startowałeś zmęczony.`].filter(Boolean).join(' ');
+  const [nazwa, cel] = RODZ[r];
+  const wyk = `${hm(g.min)} h${g.km ? `, ${prz(g.km)} km` : ''}${f.tempo ? ` w tempie ${naMin(Math.round(f.tempo))} na kilometr` : ''}${g.hr ? `, średnie tętno ${g.hr}` : ''}${g.up && !f.biez ? `, ${g.up} m w górę` : ''}.`;
+  const podsum = zle ? 'Wykonanie odbiegło od celu. Poniżej opisuję, co zmienić, żeby kolejny taki trening dał więcej.' : ocena[0] === 'ok' ? 'Jednostka zrobiona tak, jak powinna. Trzymaj ten sposób biegania.' : 'Cel treningu osiągnięty. Jest kilka rzeczy, nad którymi warto popracować.';
+  // Co dalej
+  const mocnyDzien = r === 'mocny' || r === 'interwaly' || g.pkt >= 60 || g.min >= OC.dlugiMin; const nast = Object.keys(KAL).sort().find((d) => d > g.d && KAL[d].p.length && !GDN[d]);
+  const dalej = [mocnyDzien ? 'Następne 24-48 godzin tylko spokojnie albo wolne. Mięśnie i ścięgna odbudowują się wolniej niż kondycja.' : 'Po takim biegu możesz następnego dnia trenować według planu.', mocnyDzien ? 'W ciągu dwóch godzin zjedz posiłek z białkiem i węglowodanami, na przykład ryż z kurczakiem albo twaróg z pieczywem, i wypij pół litra wody więcej niż zwykle.' : 'Uzupełnij płyny i zjedz zwykły posiłek.', g.d >= DZIS && nast ? `Następny w planie: ${KAL[nast].p.map((x) => T[x].n).join(', ')}, ${DNP[nrD(nast)].toLowerCase()} ${dataS(nast)}.` : ''].filter(Boolean);
+  const lista = (l) => l.map((x) => `<li>${x}</li>`).join('');
+  return `<div class="ka ocena ${ocena[0]}"><h3>Ocena trenera</h3><div class="ocn">${ocena[1]}</div>
+  <p><b>Cel.</b> ${nazwa}${f.plan ? ` z planu, tętno ${zak}` : ''}: ${cel}.</p><p><b>Wykonanie.</b> ${wyk}${f.nad !== null && latwy ? ` W zakresie tętna ${100 - f.nad}% czasu.` : ''} ${kontekst}</p><p>${podsum}</p>
+  ${dob.length ? `<h4>Co wyszło dobrze</h4><ul class="ocl ok">${lista(dob)}</ul>` : ''}${pop.length ? `<h4>Co poprawić</h4><ul class="ocl uw">${lista(pop)}</ul>` : ''}
+  <h4>Technika na następny bieg</h4>${techL.map((k) => `<div class="tech"><b>${TECH[k][0]}</b><p>${TECH[k][1]}</p></div>`).join('')}
+  <h4>Co dalej</h4><ul class="ocl">${lista(dalej)}</ul>${f.biez ? '<p class="m" style="font-size:15px;margin-top:12px">Na bieżni zegarek liczy tempo z ruchu ręki. Jeśli dystans różni się od tego na bieżni, popraw go w zegarku po biegu, a Garmin sam się skalibruje.</p>' : ''}</div>`;
+}
 
 skala(); rysuj(); if (innerWidth < 1100) { otwarcie(); }
