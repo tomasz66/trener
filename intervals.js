@@ -10,13 +10,16 @@ const Intervals = (() => {
     if (nazwa === 'HIIT') { return min >= 15 ? 'akcent' : 'baza'; }
     return min >= DLUGI_OD && /^(Bieg|Kolarstwo|Piesze)/.test(nazwa) ? 'dlugi' : 'baza';
   }
+  // Dane do analizy po treningu; puste pola pomijamy, żeby nie zajmowały miejsca w bazie
+  const ZAOKR = (x, n = 0) => (typeof x === 'number' && Number.isFinite(x) && x !== 0 ? Math.round(x * 10 ** n) / 10 ** n : undefined);
+  const dodatkowe = (t) => Object.fromEntries(Object.entries({ iv: t.id ? String(t.id) : undefined, kad: ZAOKR(t.kadencja, 1), krok: ZAOKR(t.krok, 2), gap: ZAOKR(t.gap, 3), dryf: ZAOKR(t.dryf, 1), ef: ZAOKR(t.ef, 3), obc: ZAOKR(t.obciazenie), kcal: ZAOKR(t.kalorie), okr: ZAOKR(t.okrazenia), bieznia: t.bieznia || undefined, temp: ZAOKR(t.temp) }).filter(([, v]) => v !== undefined));
   // Pomija treningi znane z pliku Garmina, nawet gdy godzina startu różni się o kilka sekund
   function treningi(lista, znaneId) {
     const znane = [...znaneId].map(czas).filter(Boolean);
     return lista.map((t) => {
       const id = `g-${t.start.slice(0, 19).replace(/\D/g, '')}`; const nazwa = TYPY[t.typ] || t.nazwa || 'Trening';
       const min = Math.round(((t.metry ? t.ruch : 0) || t.calosc || t.ruch || 0) / 60);
-      return { id, data: t.start.slice(0, 10), dane: { typ: 'garmin', nazwa, tytul: t.nazwa || '', rola: rola(nazwa, min), min, sek: Math.round((t.metry ? t.ruch : 0) || t.calosc || t.ruch || 0), maks: Math.round(t.maks || 0) || null, km: Math.round((t.metry || 0) / 10) / 100, tetno: Math.round(t.tetno || 0) || null, wznios: Math.round(t.wznios || 0) || null } };
+      return { id, data: t.start.slice(0, 10), dane: { typ: 'garmin', nazwa, tytul: t.nazwa || '', rola: rola(nazwa, min), min, sek: Math.round((t.metry ? t.ruch : 0) || t.calosc || t.ruch || 0), maks: Math.round(t.maks || 0) || null, km: Math.round((t.metry || 0) / 10) / 100, tetno: Math.round(t.tetno || 0) || null, wznios: Math.round(t.wznios || 0) || null, ...dodatkowe(t) } };
     }).filter((t) => t.dane.min > 0 && !znane.some((z) => Math.abs(z - czas(t.id)) <= TEN_SAM_TRENING));
   }
   const noce = (lista) => lista.filter((n) => n.hrv || n.sen || n.tetno).map((n) => ({ data: n.data, noc: { hrv: n.hrv ? Math.round(n.hrv) : null, sen: n.sen, ocena: n.ocena, tetno: n.tetno } }));

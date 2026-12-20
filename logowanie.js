@@ -16,9 +16,12 @@
     const znane = GAR.map((g) => minuty(g.d, g.g));
     Magazyn.wszystko().filter((w) => zZegarka(w) && !w.usuniety).forEach((w) => {
       const d = w.data; const g = `${w.id.slice(10, 12)}:${w.id.slice(12, 14)}`; const x = w.dane; const ty = x.nazwa;
+      const DOD = ['iv', 'kad', 'krok', 'gap', 'dryf', 'ef', 'obc', 'okr', 'bieznia', 'temp']; const dod = Object.fromEntries(DOD.filter((k) => x[k] !== undefined).map((k) => [k, x[k]]));
+      // Ten sam trening jest już w historii z pliku: dokładamy tylko dane do analizy
+      const bylo = GAR.find((q) => q.d === d && Math.abs(minuty(q.d, q.g) - minuty(d, g)) <= 2); if (bylo) { Object.assign(bylo, dod); return; }
       if (znane.some((m) => Math.abs(m - minuty(d, g)) <= 2)) { return; }
       const tyt = (x.tytul || '').replace(ty, '').trim(); const sek = x.sek || (x.min || 0) * 60; znane.push(minuty(d, g));
-      GAR.push({ d, g, n: NAZWY[ty] || ty, min: x.min || 0, sek, tyt, km: x.km || 0, hr: x.tetno || 0, hm: x.maks || 0, up: x.wznios || 0, bieg: BIEGOWE[ty] ? 1 : 0, ty, kcal: 0, te: 0, rola: ROLE_T[ty] || 'baza' });
+      GAR.push({ d, g, n: NAZWY[ty] || ty, min: x.min || 0, sek, tyt, km: x.km || 0, hr: x.tetno || 0, hm: x.maks || 0, up: x.wznios || 0, bieg: BIEGOWE[ty] ? 1 : 0, ty, kcal: x.kcal || 0, te: 0, rola: ROLE_T[ty] || 'baza', ...dod });
       if (BIEGOWE[ty] && x.km >= 0.3 && !BG.B.some((b) => b[0] === d && Math.abs(b[5] - sek) < 90)) { BG.B.push([d, g, BIEGOWE[ty], '', x.km, sek, x.wznios || 0, x.tetno || 0, x.maks || 0]); }
     });
     Magazyn.lista('dzien').forEach((w) => { const n = w.dane.noc; if (n) { NOCE[w.data] = { ...NOCE[w.data], ...Object.fromEntries(['hrv', 'sen', 'tetno'].filter((k) => n[k]).map((k) => [k, n[k]])) }; } });
@@ -32,8 +35,9 @@
 
   async function zegarek() {
     const doD = DZIS; const od = new Date(Date.parse(doD) - DNI * DOBA_MS).toISOString().slice(0, 10); const o = await Magazyn.funkcja('intervals', { od, do: doD });
-    const znane = [...Magazyn.wszystko().filter((w) => w.rodzaj === 'trening').flatMap((w) => [w.id, w.dane.garmin]), ...paczka('GAR').l.map((g) => `g-${`${g.d}${g.g}`.replace(/\D/g, '')}00`)];
-    const tr = Intervals.treningi(o.treningi, znane).map((t) => ({ rodzaj: 'trening', ...t })); const stan = (d) => Magazyn.daj('dzien', d) || {};
+    // Nowe treningi zapisujemy, a już znane uzupełniamy o dane do analizy, gdy ich jeszcze nie mają
+    const wDb = Object.fromEntries(Magazyn.wszystko().filter((w) => w.rodzaj === 'trening').map((w) => [w.id, w])); const zAplikacji = Object.values(wDb).map((w) => w.dane.garmin).filter(Boolean);
+    const tr = Intervals.treningi(o.treningi, zAplikacji).filter((t) => { const b = wDb[t.id]; return !b || (!b.usuniety && !b.dane.iv && t.dane.iv); }).map((t) => ({ rodzaj: 'trening', ...t, dane: { ...(wDb[t.id] || { dane: {} }).dane, ...t.dane } })); const stan = (d) => Magazyn.daj('dzien', d) || {};
     const no = Intervals.noce(o.noce).filter((n) => { const s = stan(n.data).noc || {}; return Object.keys(n.noc).some((k) => (n.noc[k] ?? null) !== (s[k] ?? null)); }).map((n) => ({ rodzaj: 'dzien', id: n.data, data: n.data, dane: { ...stan(n.data), noc: n.noc } }));
     if (tr.length + no.length) { Magazyn.zapiszWiele([...tr, ...no]); }
     localStorage.setItem('trener-zegarek', String(Date.now())); return { tr: tr.length, no: no.length };

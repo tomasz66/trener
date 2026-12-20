@@ -190,6 +190,13 @@ nav button span{white-space:nowrap}@media(min-width:1100px){.s.szer .kafy{max-wi
 @media(min-width:1100px){.goto{margin:0 0 18px;padding:20px 24px 8px;border-radius:18px}.pasg{width:calc(100% + 48px);margin:14px -24px 14px;padding:0 24px;height:92px}.dwa{display:grid;grid-template-columns:1fr 1fr;gap:18px}}
 input.inp{resize:none}
 
+/* ---------- Analiza treningu ---------- */
+.anl{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}.anl small{color:var(--m);font-size:14px}.anl div>small:first-child{display:block}.anl .dl{font-size:28px;line-height:1.1}
+.wn{padding:12px 0 12px 14px;border-left:4px solid var(--ok);margin-top:10px}.wn.uw{border-left-color:var(--swi)}.wn.in{border-left-color:var(--m)}.wn b{font-size:17px}.wn p{margin-top:3px}
+.anw+.anw{margin-top:20px}.anw svg{display:block;width:100%;height:120px;margin-top:6px}.anw .m{font-size:14px}.anos{margin-top:2px}
+.ant{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px}.ant th{text-align:right;font-size:14px;color:var(--m);font-weight:600;padding:0 0 6px}.ant td{text-align:right;padding:8px 0;border-top:1px solid var(--pow2)}.ant :is(th,td):first-child{text-align:left}.ant .naj{color:var(--ok);font-weight:700}.ant .naw{color:var(--swi);font-weight:700}.ant.por td:first-child{padding-right:10px}
+@media(min-width:1100px){.anl{grid-template-columns:repeat(4,1fr)}}
+
 @media (prefers-color-scheme:dark){
 /* ---------- CIEMNA PRÓBA: czerń, kolor dnia, biel ---------- */
 :root{--ink:#000;--pow:#1c1c1e;--pow2:#2f2f32;--t:#fff;--m:#a1a1a6;--na:#fff;--sila:#1c1c1e;--baza:#1c1c1e;--dlugi:#1c1c1e;--mocny:#1c1c1e;--mob:#1c1c1e;--akc:#0a84ff;--ok:#2fd64a;--gr:#3a3a3c;--kon:#2ba8ff;--zme:#ff5c9a;--swi:#ffb02e;--lin:#2f2f32;--cien:none}

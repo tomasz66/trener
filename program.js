@@ -570,7 +570,7 @@ E.dzis = () => {
   <button class="rz" data-a="przepis" data-id="${menu[n][2]}">${obraz(PZD[menu[n][2]])}<span class="sr"><span class="m">${menu[n][1]}, ${menu[n][0]}</span><b>${kr(p.nazwa)}</b><span class="m">${p.kcal} kcal, ${p.bialko} g białka</span></span>${i('dal', 20)}</button>`; // na komputerze w lewej kolumnie, w telefonie pod treningiem
   return `<div class="s szer">${pasG()}${pasTyg(ponD(DZIS))}
   <div class="siatka"><div>${trojka(PRZEB.at(-1))}${KOMP() ? dalej : ''}</div>
-  <div><div class="ka"><h3>${jest ? 'Zrobione dzisiaj' : 'Trening na dziś'}<button data-a="idz" data-id="wybor">${jest ? 'Zrób jeszcze coś' : 'Zmień'}</button></h3>${jest ? jest.map((g) => kartaZr(g)).join('') : bezT(DZIS) ? bezKarta(DZIS) : `<button style="width:100%" data-a="trening" data-id="${id}"><div class="h" style="font-size:25px">${T[id].n}</div><div class="tk" style="all:unset"><div class="l" style="display:flex;gap:18px;align-items:center;margin-top:10px">${i(IKT(id), 28)}<span><b class="dl" style="font-size:34px;line-height:1">${hm(T[id].min)}</b> h</span><span><b class="dl" style="font-size:34px;line-height:1">${pktPlan(id)}</b> pkt</span></div></div><p class="m" style="margin:8px 0 12px">${T[id].po}${id !== KAL[DZIS].p[0] ? ` W planie jest ${T[KAL[DZIS].p[0]].n}.${forma === 'slabo' || RANO.stan !== 'brak' || gotP().p < PROG_LEKKO ? ' Dziś proponuję coś lżejszego.' : ''}` : ''}</p>${profil(id, 'du')}</button><button class="cz kol" style="margin-top:14px" data-a="trening" data-id="${id}">Zobacz trening</button><p style="font-weight:600;margin:18px 0 8px">Jak się dziś czujesz?</p><div class="seg">${[['slabo', 'Słabo'], ['srednio', 'Średnio'], ['dobrze', 'Dobrze']].map(([k, w2]) => `<button class="${forma === k && !dzisId ? 'akt' : ''}" data-a="forma" data-id="${k}">${w2}</button>`).join('')}</div><div style="margin-top:14px" class="bezk">${bezPrzycisk(DZIS)}</div>`}</div>
+  <div><div class="ka"><h3>${jest ? 'Zrobione dzisiaj' : 'Trening na dziś'}<button data-a="idz" data-id="wybor">${jest ? 'Zrób jeszcze coś' : 'Zmień'}</button></h3>${jest ? jest.map((g) => kartaZr(g, g.iv ? `data-a="analiza" data-id="${g.iv}"` : '')).join('') : bezT(DZIS) ? bezKarta(DZIS) : `<button style="width:100%" data-a="trening" data-id="${id}"><div class="h" style="font-size:25px">${T[id].n}</div><div class="tk" style="all:unset"><div class="l" style="display:flex;gap:18px;align-items:center;margin-top:10px">${i(IKT(id), 28)}<span><b class="dl" style="font-size:34px;line-height:1">${hm(T[id].min)}</b> h</span><span><b class="dl" style="font-size:34px;line-height:1">${pktPlan(id)}</b> pkt</span></div></div><p class="m" style="margin:8px 0 12px">${T[id].po}${id !== KAL[DZIS].p[0] ? ` W planie jest ${T[KAL[DZIS].p[0]].n}.${forma === 'slabo' || RANO.stan !== 'brak' || gotP().p < PROG_LEKKO ? ' Dziś proponuję coś lżejszego.' : ''}` : ''}</p>${profil(id, 'du')}</button><button class="cz kol" style="margin-top:14px" data-a="trening" data-id="${id}">Zobacz trening</button><p style="font-weight:600;margin:18px 0 8px">Jak się dziś czujesz?</p><div class="seg">${[['slabo', 'Słabo'], ['srednio', 'Średnio'], ['dobrze', 'Dobrze']].map(([k, w2]) => `<button class="${forma === k && !dzisId ? 'akt' : ''}" data-a="forma" data-id="${k}">${w2}</button>`).join('')}</div><div style="margin-top:14px" class="bezk">${bezPrzycisk(DZIS)}</div>`}</div>
 ${KOMP() ? '' : dalej}</div>
   <div>${regen()}${cele()}<div class="ka"><h3>Wiedza na dziś</h3><button data-a="karta" data-id="${kw.id}"><b style="font-size:18px">${kw.t}</b><p class="m" style="margin-top:4px">${kw.l}</p></button></div></div></div></div>`;
 };
@@ -591,7 +591,7 @@ dzienH = function (iso) {
   // Plan porównujemy tylko z treningiem tego samego rodzaju
   const zPlanu = (x) => (d && iso >= PLAN_OD ? d.p.find((id) => IKT(id) === x.ik) : undefined); const inny = d && iso >= PLAN_OD && g.length ? d.p.filter((id) => !g.some((x) => x.ik === IKT(id))) : [];
   const bz = g.length || iso > KONIEC_PLANU ? '' : `<div style="margin-top:14px">${bezPrzycisk(iso)}</div>`;
-  const wyk = g.map((x) => `<section>${kartaZr(x)}${tab(x, zPlanu(x))}${x.app ? `<button class="zm" data-a="wpis" data-id="${x.app}"><span>Zobacz serie i popraw</span>${i('dal', 20)}</button>` : ''}</section>`).join('');
+  const wyk = g.map((x) => `<section>${kartaZr(x, x.iv ? `data-a="analiza" data-id="${x.iv}"` : '')}${tab(x, zPlanu(x))}${x.iv ? `<button class="zm" data-a="analiza" data-id="${x.iv}"><span>Analiza treningu</span>${i('dal', 20)}</button>` : ''}${x.app ? `<button class="zm" data-a="wpis" data-id="${x.app}"><span>Zobacz serie i popraw</span>${i('dal', 20)}</button>` : ''}</section>`).join('');
   if (!d) { return `${gl}${bz}${wyk || `<p class="m" style="margin-top:14px">${iso > KONIEC_PLANU ? 'Ten dzień rozpiszę około 10 stycznia, na podstawie tego, co zrobisz do tego czasu.' : 'Bez treningu z zegarka.'}</p>`}`; }
   const dalej = [['z', 'Zamiennik'], ['k', 'Gdy mało czasu']].filter(([q]) => d[q] && d[q] !== d.p[0]);
   return `${gl}${bz}${wyk}${inny.length ? `<p class="m" style="margin:12px 4px">W planie było: ${inny.map((x) => T[x].n).join(', ')}</p>` : ''}${g.length ? '' : d.p.map((id) => `<section>${kartaPlan(id, `data-a="trening" data-id="${id}"`)}${rozpiska(id)}</section>`).join('')}
@@ -1208,5 +1208,112 @@ function strefyP() {
   return `<div class="ka"><h3>Jak mocno trenujesz</h3><div class="pasS">${st.filter((x) => x[1]).map((x) => `<i style="flex:${x[1]};background:${x[2]}"></i>`).join('')}</div>${st.map((x) => `<div class="str2"><i style="background:${x[2]}"></i><span>${x[0]}</span><small class="m">${hm(x[1])} h</small><b>${Math.round((x[1] / s) * 100)}%</b></div>`).join('')}<p class="m" style="font-size:15px;margin-top:10px">Ostatnie 4 tygodnie, według średniego tętna całego treningu.</p></div>`;
 }
 const gotPost = E.postepy; E.postepy = () => gotPost().replace(/<div class="ka"><h3>Godziny w tygodniu[\s\S]*?(?=<div class="ka")/, '').replace(/<div class="ka"><h3>Jak mocno trenujesz[\s\S]*?(?=<div class="ka")/, '').replace('<div class="siatka">', () => `<div class="dwa">${kropki()}${strefyP()}</div><div class="siatka">`);
+
+
+// ----- Analiza treningu z zegarka: liczby, wykresy, kilometry, porównanie i wnioski trenera -----
+const AN_PRZED = 'trener-an-'; const AN_MAKS = 25; // tyle analiz trzymamy w telefonie
+const PROG = { dryfDobry: 3, dryfWysoki: 5, kadNiska: 163, kadSpadek: 4, nadPlanem: 20, wPlanie: 10, efLepiej: 3, efGorzej: -5, slabnie: 6, przyspiesza: 2 };
+const PODOBNY = 0.35; const MIN_PODOBNYCH = 2; const MIN_STALY = 30; // minut biegu, od których dryf tętna ma sens
+const KM_AUTO = [900, 1100]; // okrążenia co kilometr ustawione w zegarku pokazujemy jako kilometry
+const anTrwa = {}; const anBlad = {};
+
+// Garmin podaje kadencję biegu na jedną nogę, czyli o połowę mniejszą
+const kadB = (v, bieg) => (v && bieg && v < 120 ? v * 2 : v);
+const tempoS = (mps) => (mps > 0 ? Math.round(1000 / mps) : null); // sekundy na kilometr
+const anDaj = (iv) => { try { return JSON.parse(localStorage.getItem(AN_PRZED + iv)); } catch { return null; } };
+function anZapisz(iv, sz) {
+  const klucze = Object.keys(localStorage).filter((k) => k.startsWith(AN_PRZED)); if (klucze.length >= AN_MAKS) { localStorage.removeItem(klucze[0]); }
+  try { localStorage.setItem(AN_PRZED + iv, JSON.stringify(sz)); } catch { /* pełna pamięć: analiza i tak się pokaże */ }
+}
+async function anPobierz(iv) {
+  if (anTrwa[iv]) { return; } anTrwa[iv] = true; delete anBlad[iv];
+  try { const o = await Magazyn.funkcja('intervals', { szczegoly: iv }); if (!o || !o.szczegoly) { throw new Error('stara funkcja'); } anZapisz(iv, o.szczegoly); } catch (e) { anBlad[iv] = e.message; }
+  anTrwa[iv] = false; if (stos.at(-1)[0] === 'analiza' && stos.at(-1)[1] === iv) { rysuj(); }
+}
+
+// Zakres tętna z planu na ten dzień, np. „tętno 120-145” albo „tętno poniżej 120”
+function zakresPlanu(g) {
+  const d = KAL[g.d]; if (!d) { return null; } const id = d.p.find((x) => IKT(x) === g.ik); if (!id || !T[id].et) { return null; }
+  const e = T[id].et.filter((x) => /tętno/.test(x[3] || '')).sort((a, b) => b[1] - a[1])[0]; if (!e) { return null; }
+  const m = e[3].match(/(\d+)-(\d+)/); const p = e[3].match(/poniżej (\d+)/);
+  return m ? { od: +m[1], do: +m[2], n: T[id].n } : p ? { od: 0, do: +p[1], n: T[id].n } : null;
+}
+const anPodobne = (g, sz) => (sz.podobne || []).filter((x) => x.ruch > 0 && (g.km ? x.metry > 0 && Math.abs(x.metry / (g.km * 1000) - 1) <= PODOBNY : Math.abs(x.ruch / 60 / g.min - 1) <= PODOBNY));
+const naUderzenie = (mps, hr) => (mps > 0 && hr > 0 ? (mps * 60) / hr : null); // metry na jedno uderzenie serca
+const p2 = (x) => (Math.round(x * 100) / 100).toFixed(2).replace('.', ','); const srA = (l) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : null);
+const procW = (a, b) => Math.round((a / b - 1) * 100);
+
+// Wnioski: najpierw to, nad czym warto pracować, potem to, co wyszło dobrze
+function wnioski(g, sz) {
+  const w = []; const bieg = !!g.bieg; const t = sz.trening || {}; const wy = sz.wykres || {}; const odc = (sz.odcinki || []).filter((o) => o.metry >= 500); const biez = g.bieznia || /bieżni/i.test(g.ty);
+  const plan = zakresPlanu(g); const hr = (wy.tetno || []).filter((x) => x > 0);
+  if (plan && hr.length) {
+    const nad = Math.round((hr.filter((x) => x > plan.do).length / hr.length) * 100);
+    if (nad > PROG.nadPlanem) { w.push(['uw', 'Tętno ponad planem', `Przez ${nad}% czasu tętno było powyżej ${plan.do}, a plan na ${plan.n.toLowerCase()} zakładał ${plan.od ? `${plan.od}-${plan.do}` : `poniżej ${plan.do}`}. Następnym razem zwolnij na podbiegach i w drugiej połowie, nawet do marszu.`]); } else if (nad <= PROG.wPlanie) { w.push(['ok', 'Tętno zgodne z planem', `Prawie cały trening zmieścił się w zakresie z planu, tylko ${nad}% czasu wyżej. Tak buduje się wytrzymałość bez zbędnego zmęczenia.`]); }
+  }
+  if (bieg && g.min >= MIN_STALY && g.dryf !== undefined && !biez) {
+    if (g.dryf > PROG.dryfWysoki) { w.push(['uw', 'Tętno rosło w drugiej połowie', `Dryf tętna wyniósł ${prz(g.dryf)}%: przy podobnym tempie serce biło coraz szybciej. Przy spokojnym biegu dobrze, gdy zostaje poniżej 5%. Pomagają picie w trakcie, chłodniejsza pora i więcej spokojnych, długich biegów.`]); } else if (g.dryf <= PROG.dryfDobry) { w.push(['ok', 'Równe tętno do końca', `Dryf tętna tylko ${prz(g.dryf)}%. Organizm dobrze znosi ten wysiłek przez cały czas jego trwania.`]); }
+  }
+  const kad = kadB(t.kadencja || g.kad, bieg);
+  if (bieg && kad && kad < PROG.kadNiska) { w.push(['uw', 'Niska kadencja', `Średnio ${Math.round(kad)} kroków na minutę. Spróbuj kroków krótszych i o 5% częstszych, około ${Math.round(kad * 1.05)}. Przy zbiegach mniej obciąża to kolana.`]); }
+  if (bieg && odc.length >= 4) {
+    const tr = Math.max(1, Math.floor(odc.length / 3)); const kp = srA(odc.slice(0, tr).map((o) => kadB(o.kadencja, 1)).filter(Boolean)); const kk = srA(odc.slice(-tr).map((o) => kadB(o.kadencja, 1)).filter(Boolean));
+    if (kp && kk && kp - kk >= PROG.kadSpadek) { w.push(['uw', 'Krok słabnie w końcówce', `Kadencja spadła z ${Math.round(kp)} na początku do ${Math.round(kk)} na końcu. To znak zmęczenia. Kiedy to poczujesz, skróć krok i pilnuj wyprostowanej sylwetki.`]); }
+    if (!biez) {
+      const pol = Math.floor(odc.length / 2); const tem = (l) => l.reduce((a, o) => a + o.sek, 0) / l.reduce((a, o) => a + o.metry, 0) * 1000; const t1 = tem(odc.slice(0, pol)); const t2 = tem(odc.slice(pol)); const h1 = srA(odc.slice(0, pol).map((o) => o.tetno).filter(Boolean)); const h2 = srA(odc.slice(pol).map((o) => o.tetno).filter(Boolean)); const z = procW(t2, t1);
+      if (z >= PROG.slabnie && h2 >= h1) { w.push(['uw', 'Za szybki początek', `Druga połowa wyszła wolniej o ${naMin(Math.round(t2 - t1))} na kilometr, a tętno było wyższe. Zacznij spokojniej, a przyspiesz dopiero po połowie.`]); } else if (z <= -PROG.przyspiesza) { w.push(['ok', 'Szybsza druga połowa', `Drugą połowę pobiegłeś szybciej o ${naMin(Math.round(t1 - t2))} na kilometr. Tak wygląda dobrze rozłożony bieg.`]); }
+    }
+  }
+  const pod = anPodobne(g, sz).map((x) => naUderzenie(x.metry / x.ruch, x.tetno)).filter(Boolean); const ten = naUderzenie((g.km * 1000) / (g.sek || g.min * 60), g.hr);
+  if (bieg && ten && pod.length >= MIN_PODOBNYCH) {
+    const z = procW(ten, srA(pod)); const ile = `${pod.length} ${naSl(pod.length, 'podobnym biegu', 'podobnych biegach', 'podobnych biegach')} z ostatnich 90 dni`;
+    if (z >= PROG.efLepiej) { w.push(['ok', 'Forma idzie w górę', `Na jedno uderzenie serca pokonujesz ${p2(ten)} m, o ${z}% więcej niż średnio w ${ile}.`]); } else if (z <= PROG.efGorzej) { w.push(['uw', 'Słabszy dzień', `Na jedno uderzenie serca wyszło ${p2(ten)} m, o ${-z}% mniej niż średnio w ${ile}. Zdarza się po służbie, przy upale albo zmęczeniu. Jeśli powtórzy się w trzech biegach z rzędu, odpuść mocny trening.`]); }
+  }
+  if (biez && bieg) { w.push(['in', 'Bieżnia', 'Na bieżni zegarek liczy tempo z ruchu ręki. Jeśli dystans różni się od tego na bieżni, po biegu popraw go w zegarku. Garmin wtedy sam się skalibruje.']); }
+  return [...w.filter((x) => x[0] === 'uw'), ...w.filter((x) => x[0] === 'ok'), ...w.filter((x) => x[0] === 'in')].slice(0, 5);
+}
+
+// Wykres liniowy wzdłuż dystansu albo czasu; odwr = szybsze tempo wyżej
+function anWykres(x, y, o = {}) {
+  const p = x.map((a, n) => [a, y[n]]).filter(([a, b]) => a !== null && b > 0 && b >= (o.min || 0) && b <= (o.max || 1e9)); if (p.length < 3) { return ''; }
+  const W = 340; const H = 120; const ys = p.map((q) => q[1]); const mn = o.od ?? Math.min(...ys); const mx = o.do ?? Math.max(...ys); const x0 = p[0][0]; const x1 = p.at(-1)[0];
+  const X = (a) => ((a - x0) / (x1 - x0 || 1)) * W; const Y = (b) => { const u = (b - mn) / (mx - mn || 1); return 6 + (H - 12) * (o.odwr ? u : 1 - u); };
+  const pas = (o.pasy || []).map(([a, b, k]) => `<rect x="0" width="${W}" y="${Math.min(Y(a), Y(b))}" height="${Math.abs(Y(a) - Y(b))}" fill="${k}" opacity=".16"/>`).join('');
+  const li = o.kropki ? p.map(([a, b]) => `<circle cx="${X(a).toFixed(1)}" cy="${Y(b).toFixed(1)}" r="1.600" fill="${o.k}"/>`).join('') : `<polyline points="${p.map(([a, b]) => `${X(a).toFixed(1)},${Y(b).toFixed(1)}`).join(' ')}" fill="none" stroke="${o.k}" stroke-width="2" stroke-linejoin="round"/>`;
+  const zak = o.odwr ? `${o.f(mn)} do ${o.f(mx)}` : `${o.f(mn)} do ${o.f(mx)}`;
+  return `<div class="anw"><div class="w mz"><b>${o.t}</b><span class="m">${zak}${o.j ? ` ${o.j}` : ''}</span></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${o.t}, od ${zak}">${pas}${li}</svg><div class="w mz m anos"><span>${o.x(x0)}</span><span>${o.x(x1)}</span></div></div>`;
+}
+
+E.analiza = (iv) => {
+  const g = DANE.GAR.find((x) => x.iv === iv); if (!g) { return `<div class="s">${gora('Analiza treningu')}<p class="m">Nie znalazłem tego treningu.</p></div>`; }
+  const sz = anDaj(iv); if (!sz && !anTrwa[iv] && !anBlad[iv] && navigator.onLine) { setTimeout(() => anPobierz(iv), 0); }
+  const bieg = !!g.bieg; const biez = g.bieznia || /bieżni/i.test(g.ty); const t = (sz && sz.trening) || {}; const kad = kadB(t.kadencja || g.kad, bieg); const krok = t.krok || g.krok; const sek = g.sek || g.min * 60;
+  const L = [['Czas', hm(g.min), 'h'], g.km && ['Dystans', prz(g.km), 'km'], bieg && g.km && ['Średnie tempo', naMin(Math.round(sek / g.km)), '/km'], bieg && !biez && (t.gap || g.gap) && ['Tempo po płaskim', naMin(tempoS(t.gap || g.gap)), '/km'], !bieg && g.km && ['Średnia prędkość', prz(g.km / (sek / 3600)), 'km/h'], g.hr && ['Średnie tętno', g.hr, ''], g.hm && ['Najwyższe tętno', g.hm, ''], kad && [bieg ? 'Kadencja' : 'Kadencja pedałowania', Math.round(kad), bieg ? 'kroków/min' : 'obr./min'], bieg && krok && ['Długość kroku', Math.round(krok * 100), 'cm'], g.up && !biez && ['W górę', g.up, 'm'], g.dryf !== undefined && bieg && ['Dryf tętna', prz(g.dryf), '%'], ['Punkty', g.pkt, 'pkt'], g.kcal && ['Energia', g.kcal, 'kcal']].filter((x) => x && x[1] !== '' && x[1] !== undefined);
+  const gl = `<div class="s">${gora('Analiza treningu')}<div class="h h1" style="margin:0 4px 2px">${g.n}</div><p class="m" style="margin:0 4px 14px">${DNP[nrD(g.d)]}, ${dataS(g.d)}, ${g.g}${biez && bieg ? ', bieżnia' : ''}</p><div class="ka anl">${L.map(([a, b, c]) => `<div><small>${a}</small><b class="dl">${b}</b> <small>${c}</small></div>`).join('')}</div>`;
+  if (!sz) { return `${gl}<div class="ka"><p>${anTrwa[iv] || (!anBlad[iv] && navigator.onLine) ? 'Pobieram szczegóły z zegarka.' : 'Nie udało się pobrać szczegółów. Sprawdź internet i spróbuj jeszcze raz.'}</p>${anBlad[iv] ? '<button class="cz" style="margin-top:12px" data-a="anznowu">Spróbuj jeszcze raz</button>' : ''}</div></div>`; }
+  const wy = sz.wykres || {}; const zDyst = bieg && wy.metry && wy.metry.some((x) => x > 0); const os = zDyst ? wy.metry.map((x) => (x === null ? null : x / 1000)) : (wy.czas || []).map((x) => x / 60);
+  const osX = (v) => (zDyst ? `${prz(v)} km` : `${Math.round(v)} min`); const wn = bieg ? wnioski(g, sz) : [];
+  const wk = [
+    bieg && wy.predkosc && anWykres(os, wy.predkosc.map(tempoS), { t: 'Tempo', k: '#0a84ff', odwr: 1, min: 150, max: 900, f: (v) => naMin(Math.round(v)), j: '/km', x: osX }),
+    !bieg && wy.predkosc && anWykres(os, wy.predkosc.map((v) => v * 3.6), { t: 'Prędkość', k: '#0a84ff', f: prz, j: 'km/h', x: osX }),
+    wy.tetno && anWykres(os, wy.tetno, { t: 'Tętno', k: '#ff375f', min: 40, pasy: STREFY.slice(1).map(([, a, b], q) => [a, Math.min(b, 220), KOLS[q + 1]]), f: Math.round, x: osX }),
+    wy.kadencja && anWykres(os, wy.kadencja.map((v) => kadB(v, bieg)), { t: 'Kadencja', k: '#30d158', kropki: 1, min: bieg ? 120 : 30, f: Math.round, j: bieg ? 'kroków/min' : 'obr./min', x: osX }),
+    !biez && wy.wysokosc && anWykres(os, wy.wysokosc.map((v) => v + 1000), { t: 'Wysokość', k: '#a1a1a6', f: (v) => Math.round(v - 1000), j: 'm n.p.m.', x: osX }),
+  ].filter(Boolean).join('');
+  const hr = (wy.tetno || []).filter((x) => x > 0); const st = STREFY.map(([n, a, b], q) => [n, hr.filter((x) => x >= a && x < b).length, KOLS[q]]);
+  const odc = sz.odcinki || []; const najT = odc.filter((o) => o.metry >= 900).map((o) => o.sek / o.metry); const fT = Math.min(...najT); const wT = Math.max(...najT);
+  const okr = (sz.okrazenia || []).filter((o) => o.metry > 0 || o.ruch > 0); const autoKm = okr.length < 2 || okr.slice(0, -1).every((o) => o.metry >= KM_AUTO[0] && o.metry <= KM_AUTO[1]);
+  const pod = anPodobne(g, sz); const sP = (f) => srA(pod.map(f).filter((x) => x > 0));
+  const por = pod.length >= MIN_PODOBNYCH ? [bieg && ['Tempo', naMin(Math.round(sek / g.km)), naMin(Math.round(srA(pod.map((x) => (x.ruch / x.metry) * 1000))))], ['Tętno', g.hr, Math.round(sP((x) => x.tetno))], bieg && kad && ['Kadencja', Math.round(kad), Math.round(sP((x) => kadB(x.kadencja, 1)))], bieg && ['Metrów na uderzenie serca', p2(naUderzenie((g.km * 1000) / sek, g.hr)), p2(sP((x) => naUderzenie(x.metry / x.ruch, x.tetno)))], bieg && !biez && g.dryf !== undefined && ['Dryf tętna', `${prz(g.dryf)}%`, `${prz(sP((x) => x.dryf))}%`]].filter((x) => x && x[1] && x[2] && x[2] !== 'NaN') : [];
+  return `${gl}
+  ${wn.length ? `<div class="ka"><h3>Wnioski trenera</h3>${wn.map(([k, a, b]) => `<div class="wn ${k}"><b>${a}</b><p>${b}</p></div>`).join('')}</div>` : ''}
+  ${wk ? `<div class="ka">${wk}</div>` : ''}
+  ${hr.length ? `<div class="ka"><h3>Czas w strefach tętna</h3><div class="pasS">${st.filter((x) => x[1]).map((x) => `<i style="flex:${x[1]};background:${x[2]}"></i>`).join('')}</div>${st.map((x) => `<div class="str2"><i style="background:${x[2]}"></i><span>${x[0]}</span><small class="m">${Math.round(((x[1] / hr.length) * sek) / 60)} min</small><b>${Math.round((x[1] / hr.length) * 100)}%</b></div>`).join('')}</div>` : ''}
+  ${odc.length > 1 && bieg ? `<div class="ka"><h3>Kilometry</h3><table class="ant"><tr><th>km</th><th>Tempo</th><th>Tętno</th><th>Kadencja</th>${biez ? '' : '<th>W górę</th>'}</tr>${odc.map((o, n) => { const tp = o.sek / o.metry; return `<tr><td>${o.metry < 950 ? prz((n * 1000 + o.metry) / 1000) : n + 1}</td><td class="${najT.length > 2 && tp === fT ? 'naj' : najT.length > 2 && tp === wT ? 'naw' : ''}">${naMin(Math.round(tp * 1000))}</td><td>${o.tetno ? Math.round(o.tetno) : ''}</td><td>${o.kadencja ? Math.round(kadB(o.kadencja, 1)) : ''}</td>${biez ? '' : `<td>${o.wznios ? `${o.wznios} m` : ''}</td>`}</tr>`; }).join('')}</table>${najT.length > 2 ? '<p class="m" style="font-size:14px;margin-top:8px">Na zielono najszybszy kilometr, na pomarańczowo najwolniejszy.</p>' : ''}</div>` : ''}
+  ${autoKm ? '' : `<div class="ka"><h3>Okrążenia z zegarka</h3><table class="ant"><tr><th></th><th>Dystans</th><th>Czas</th><th>${bieg ? 'Tempo' : 'Prędkość'}</th><th>Tętno</th></tr>${okr.map((o, n) => `<tr><td>${n + 1}</td><td>${o.metry ? `${prz(o.metry / 1000)} km` : ''}</td><td>${naMin(Math.round(o.ruch || 0))}</td><td>${o.predkosc ? (bieg ? naMin(tempoS(o.predkosc)) : prz(o.predkosc * 3.6)) : ''}</td><td>${o.tetno ? Math.round(o.tetno) : ''}</td></tr>`).join('')}</table></div>`}
+  ${por.length ? `<div class="ka"><h3>Na tle podobnych treningów</h3><p class="m" style="font-size:15px;margin-bottom:8px">Średnia z ${pod.length} ${naSl(pod.length, 'treningu', 'treningów', 'treningów')} tego rodzaju i podobnej długości z ostatnich 90 dni.</p><table class="ant por"><tr><th></th><th>Teraz</th><th>Średnio</th></tr>${por.map(([a, b, c]) => `<tr><td>${a}</td><td><b>${b}</b></td><td>${c}</td></tr>`).join('')}</table></div>` : ''}
+  </div>`;
+};
+Object.assign(AK, { analiza: (iv) => idz('analiza', iv), anznowu: () => { const iv = stos.at(-1)[1]; delete anBlad[iv]; anPobierz(iv); rysuj(); } });
 
 skala(); rysuj(); if (innerWidth < 1100) { otwarcie(); }
