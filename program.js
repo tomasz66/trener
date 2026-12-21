@@ -417,7 +417,7 @@ function rozpiska(id) {
   if (!t.cw) { return st(t.et.map((e) => [e[0], `${e[1]} min`, e[3]])); }
   const cw = t.cw.map((c) => `<button class="rw" data-a="cwk" data-id="${c}"><span>${CW[c].nazwa}<small>${maKg(c) ? kgS(t, c) : CW[c].sp}${naKazda(c)}</small><small class="akw">W przerwach: ${[0, 1].map((n) => CW[wypelniacz(c, n)].nazwa.toLowerCase()).join(' albo ')}</small></span><b>${ileS(t, c)}</b></button>`).join(''); if (t.r === 'mob') { return cw; }
   return `<h4>Rozgrzewka, 8 minut</h4>${st([['Szybki marsz lub airbike', '4 min'], ['Koci grzbiet', '8 razy'], ['Wykrok z ręką w górze', '5 na stronę'], ['Przysiad i wspięcie na palce', '10 razy']])}
-  <h4>Część główna, przerwy 75 sekund</h4><p class="m" style="font-size:15px;margin:-2px 0 8px">Przerwy są aktywne: przez pierwsze 30 sekund robisz lekkie ćwiczenie na inną partię, potem spokojny oddech przed serią.</p>${cw}
+  <h4>Część główna, przerwy 75 sekund</h4><p class="m" style="font-size:15px;margin:-2px 0 8px">Przerwy są aktywne: przez pierwsze 30 sekund robisz lekkie ćwiczenie core albo mobilności, nie siłowe. Potem spokojny oddech i kolejna seria.</p>${cw}
   <p class="m" style="font-size:14px;margin-top:8px">Pierwsze ciężary to propozycja. Popraw je w trakcie treningu, kolejne policzę z Twoich wyników.</p><h4>Schłodzenie, 5 minut</h4>${st([['Rozciąganie czwórki', '1 min na stronę'], ['Wykrok na kolanie', '1 min na stronę']])}`;
 }
 // Cały dzień: plan, wykonanie, zamienniki, przenoszenie
@@ -777,7 +777,7 @@ E.trening = (id) => {
   const t = T[id]; const dod = jestDod().filter((c) => !(t.cw || []).includes(c)); const s = t.cw ? t.cw.reduce((a, c) => a + serie(c, t.s || 0, t).ile, 0) : 0; const pr = propozycje(id); const ur = id.startsWith('uraz_');
   return `<div class="s" style="padding-top:0"><div class="kt ${t.mono ? 'mono na' : 'cien'}" style="height:250px;border-radius:0 0 26px 26px;margin:0 -16px 18px;width:auto"><img src="${FOTO[t.f] || FOTO.laka}" alt="" ${t.mono ? 'style="top:-6px;height:200px"' : ''}><div class="tr" style="padding:54px 20px 20px"><div class="w mz"><button class="ko" data-a="wroc" aria-label="Wróć">${i('wst')}</button><button class="ko" data-a="idz" data-id="wybor" aria-label="Zamień">${i('zam')}</button></div><div><div class="h" style="font-size:${t.n.length > 18 ? 32 : 42}px">${t.n}</div><p style="font-weight:600;margin-top:8px">${t.po}</p></div></div></div>
   <div class="ka"><div class="w" style="gap:22px;margin-bottom:12px">${[[hm(t.min), 'h'], [pktPlan(id), 'pkt'], ...(t.cw ? [[t.cw.length, naSl(t.cw.length, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')], [s, naSl(s, 'seria', 'serie', 'serii')]] : [])].map(([a, b]) => `<span><b class="dl" style="font-size:30px;line-height:1">${a}</b> ${b}</span>`).join('')}</div>${profil(id, 'du')}</div><div class="w" style="gap:8px"><button class="cz kol" data-a="start" data-id="${id}">${i('gra', 22)}Zaczynam</button>${ur ? '' : `<button class="ko" style="width:54px;height:54px" data-a="odloz" aria-label="Odłóż">${i('odl')}</button>`}</div>
-  ${t.cw ? `${t.r === 'mob' ? '' : '<div class="h h2">Rozgrzewka, 8 minut</div><div class="rz lew"><span class="sr"><b>Szybki marsz lub airbike, 4 min</b><span class="m">Potem koci grzbiet, wykrok z ręką w górze, przysiad i wspięcie na palce</span></span></div>'}<div class="h h2">${t.r === 'mob' ? 'Ćwiczenia' : 'Część główna'}</div>${t.r === 'mob' ? '' : '<p class="m" style="margin:-4px 4px 12px">Przerwy są aktywne: przez pierwsze 30 sekund robisz lekkie ćwiczenie na inną partię, potem spokojny oddech przed serią.</p>'}${t.cw.map((c) => wCw(c, t.daw ? t.daw[c] : `${ileS(t, c)}${maKg(c) ? `, ${kgS(t, c)}` : ''}${naKazda(c)}`) + (t.r === 'mob' ? '' : `<p class="akw">W przerwach: ${[0, 1].map((n) => CW[wypelniacz(c, n)].nazwa.toLowerCase()).join(' albo ')}</p>`)).join('')}${t.r === 'mob' ? '' : '<div class="h h2">Schłodzenie, 5 minut</div><div class="rz lew"><span class="sr"><b>Czwórka i wykrok na kolanie</b><span class="m">Po minucie na stronę, spokojny oddech</span></span></div>'}` : `<div class="h h2">Przebieg</div>${t.et.map((e) => `<div class="rz lew" style="min-height:64px"><b class="num" style="font-size:26px;min-width:48px;color:var(--akc)">${e[1]}</b><span class="sr"><b>${e[0]}</b>${e[3] ? `<span class="m">${e[3]}</span>` : ''}</span></div>`).join('')}`}
+  ${t.cw ? `${t.r === 'mob' ? '' : '<div class="h h2">Rozgrzewka, 8 minut</div><div class="rz lew"><span class="sr"><b>Szybki marsz lub airbike, 4 min</b><span class="m">Potem koci grzbiet, wykrok z ręką w górze, przysiad i wspięcie na palce</span></span></div>'}<div class="h h2">${t.r === 'mob' ? 'Ćwiczenia' : 'Część główna'}</div>${t.r === 'mob' ? '' : '<p class="m" style="margin:-4px 4px 12px">Przerwy są aktywne: przez pierwsze 30 sekund robisz lekkie ćwiczenie core albo mobilności, nie siłowe. Potem spokojny oddech i kolejna seria.</p>'}${t.cw.map((c) => wCw(c, t.daw ? t.daw[c] : `${ileS(t, c)}${maKg(c) ? `, ${kgS(t, c)}` : ''}${naKazda(c)}`) + (t.r === 'mob' ? '' : `<p class="akw">W przerwach: ${[0, 1].map((n) => CW[wypelniacz(c, n)].nazwa.toLowerCase()).join(' albo ')}</p>`)).join('')}${t.r === 'mob' ? '' : '<div class="h h2">Schłodzenie, 5 minut</div><div class="rz lew"><span class="sr"><b>Czwórka i wykrok na kolanie</b><span class="m">Po minucie na stronę, spokojny oddech</span></span></div>'}` : `<div class="h h2">Przebieg</div>${t.et.map((e) => `<div class="rz lew" style="min-height:64px"><b class="num" style="font-size:26px;min-width:48px;color:var(--akc)">${e[1]}</b><span class="sr"><b>${e[0]}</b>${e[3] ? `<span class="m">${e[3]}</span>` : ''}</span></div>`).join('')}`}
   ${ur ? '' : `<div class="h h2">Dorzuć coś innego</div>${pr.map(wDod).join('')}${dod.filter((c) => !pr.some((x) => x[0] === c)).map((c) => wDod([c, 'Dodane przez Ciebie'])).join('')}<button class="zm" data-a="idz" data-id="baza"><span>Wybierz z całej bazy</span>${i('dal', 20)}</button>`}</div>`;
 };
 
@@ -1415,7 +1415,8 @@ function raportT(g, sz) {
 
 
 // ----- Trener na co dzień: rady rano i wieczorem, podsumowanie dnia i tygodnia, aktywne przerwy w sile -----
-const GODZ = () => { const q = new URLSearchParams(location.search).get('godz'); return q === null ? new Date().getHours() : +q; };
+const GODZ = () => { const q = new URLSearchParams(location.search).get('godz'); const d = new Date(); return q === null ? d.getHours() + d.getMinutes() / 60 : +q; };
+const RANO_OD = 8.25; // 8:15: od tej pory rady na nowy dzień, wcześniej jeszcze podsumowanie wczorajszego
 const WIECZOR = 15; // od tej godziny karta trenera pokazuje podsumowanie dnia zamiast rad na rano
 const SEN_DOBRY = 450; const SEN_MALO = 420; const SEN_ZLE = 360; // minuty snu: 7,5 h, 7 h, 6 h
 const HRV_NIZEJ = -10; const HRV_WYZEJ = 5; const SPOCZ_WYZEJ = 3; const MOCNY_PKT = 60; const ZMECZONY = -20;
@@ -1468,8 +1469,8 @@ const listaR = (l) => `<ul class="ocl">${l.map(([k, t]) => `<li class="${k}">${t
 
 // Karta na ekranie Dziś: rano rady na dzień, od 15:00 podsumowanie dnia; w niedzielę wieczorem i w poniedziałek także tydzień
 function kartaTrener() {
-  const wiecz = GODZ() >= WIECZOR; const rady = wiecz ? radyWieczor(DZIS) : radyRano(DZIS); const nr = nrD(DZIS); const tyd = nr === 6 && wiecz ? ponD(DZIS) : nr === 0 ? dd(ponD(DZIS), -7) : null;
-  return `<div class="ka trd"><h3>${wiecz ? 'Podsumowanie dnia' : 'Na początek dnia'}<button data-a="podsum" data-id="${DZIS}">Więcej</button></h3>${listaR(rady.slice(0, 4))}${tyd ? `<button class="zm" data-a="tydzien" data-id="${tyd}"><span>Podsumowanie tygodnia ${zakres(tyd)}</span>${i('dal', 20)}</button>` : ''}</div>`;
+  const h = GODZ(); const wiecz = h >= WIECZOR; const noca = h < RANO_OD; const dzien = noca ? dd(DZIS, -1) : DZIS; const rady = wiecz || noca ? radyWieczor(dzien) : radyRano(DZIS); const nr = nrD(DZIS); const tyd = nr === 6 && wiecz ? ponD(DZIS) : nr === 0 ? dd(ponD(DZIS), -7) : null;
+  return `<div class="ka trd"><h3>${noca ? 'Podsumowanie wczoraj' : wiecz ? 'Podsumowanie dnia' : 'Na początek dnia'}<button data-a="podsum" data-id="${dzien}">Więcej</button></h3>${listaR(rady.slice(0, 4))}${tyd ? `<button class="zm" data-a="tydzien" data-id="${tyd}"><span>Podsumowanie tygodnia ${zakres(tyd)}</span>${i('dal', 20)}</button>` : ''}</div>`;
 }
 
 E.podsum = (iso) => { const g = GDN[iso] || []; const n = noc(iso); const sp = swiez(iso);
@@ -1519,10 +1520,12 @@ Object.assign(AK, { podsum: (iso) => idz('podsum', iso), tydzien: (pon) => { if 
 // Postępy: wejście do podsumowań tygodni
 const pdPost = E.postepy; E.postepy = () => pdPost().replace('<div class="ka">', `<button class="zm" style="margin-bottom:14px" data-a="tydzien" data-id="${nrD(DZIS) === 0 ? dd(ponD(DZIS), -7) : ponD(DZIS)}"><span>Podsumowania tygodni</span>${i('dal', 20)}</button><div class="ka">`);
 
-// ----- Aktywne przerwy: w przerwie między seriami lekkie ćwiczenie na inną partię, bez obciążania mięśni z serii -----
-const PRZ_NOGI = ['aniol', 'ksiazka', 'nitka', 'robakm', 'piesek', 'przedramie']; // po nogach: góra pleców, barki, brzuch
-const PRZ_GORA = ['h9090', 'lydkas', 'wymachy', 'rowno', 'piszczel', 'kociz']; // po rękach i plecach: biodra, kostki, równowaga
-const PRZ_SRODEK = ['h9090', 'aniol', 'lydkas', 'ksiazka', 'rowno']; // po brzuchu: mobilność bez napinania tułowia
+// ----- Aktywne przerwy: w przerwie między seriami lekkie ćwiczenie core albo mobilności, nie siłowe -----
+// Tylko core i mobilność, bez ćwiczeń siłowych; core spokojny, bez obciążania lędźwi
+const PRZ_NOGI = ['aniol', 'robakm', 'ksiazka', 'piesek', 'nitka', 'kociz']; // po nogach: barki, góra pleców i core
+const PRZ_GORA = ['h9090', 'robakm', 'wymachy', 'piesek', 'rowno', 'lydkas']; // po rękach i plecach: biodra, kostki, równowaga i core
+const PRZ_SRODEK = ['h9090', 'aniol', 'wymachy', 'ksiazka', 'lydkas']; // po ćwiczeniu na brzuch: sama mobilność
+const RODZ_PRZ = { robakm: 'Core', piesek: 'Core', rowno: 'Równowaga' }; // reszta to mobilność
 const PRZ_CZAS = 30; // sekund; reszta przerwy na spokojny oddech przed serią
 const partia = (c) => { const tg = (CW[c] && CW[c].tg) || []; return tg[0] === 'g' ? 'nogi' : tg[0] === 'w' || /pomp|wycis|podciag|wiosl|twarz|nadglow|dipy|brt|brb|mlotek/.test(c) ? 'gora' : tg[0] === 'b' && /pallof|deska|robak|brzusz|lodka|piesek/.test(c) ? 'srodek' : tg.includes('g') || /przysiad|wykrok|mostek|lydk|bulgar|sklon|rdl|ciag|goblet|stopien/.test(c) ? 'nogi' : 'srodek'; };
 const wypelniacz = (c, n) => { const l = { nogi: PRZ_NOGI, gora: PRZ_GORA, srodek: PRZ_SRODEK }[partia(c)].filter((x) => CW[x]); return l[n % l.length]; };
@@ -1530,7 +1533,7 @@ const opisW = (x) => (CW[x].jak ? (Array.isArray(CW[x].jak) ? CW[x].jak[0] : CW[
 const stPrzA = E.przerwa; E.przerwa = () => {
   const h = stPrzA(); const t = T[sesja.id]; if (!t.cw || t.r === 'mob' || sesja.poEt) { return h; }
   const ost = sesja.wyn[sesja.nr].length ? sesja.cw[sesja.nr] : sesja.cw[Math.max(0, sesja.nr - 1)]; const n = sesja.wyn.reduce((a, x) => a + x.length, 0); const x = wypelniacz(ost, n); if (!x) { return h; }
-  return h.replace('bottom:30px;background:var(--ink);border-radius:34px;padding:20px">', `bottom:30px;background:var(--ink);border-radius:34px;padding:20px"><button class="akp" data-a="cwk" data-id="${x}"><small>Aktywna przerwa, ${PRZ_CZAS} sekund</small><b>${CW[x].nazwa}</b><span>${opisW(x)}</span></button>`);
+  return h.replace('bottom:30px;background:var(--ink);border-radius:34px;padding:20px">', `bottom:30px;background:var(--ink);border-radius:34px;padding:20px"><button class="akp" data-a="cwk" data-id="${x}"><small>W przerwie: ${RODZ_PRZ[x] || 'Mobilność'}, ${PRZ_CZAS} sekund</small><b>${CW[x].nazwa}</b><span>${opisW(x)}</span></button>`);
 };
 
 skala(); rysuj();
