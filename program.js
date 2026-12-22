@@ -1424,7 +1424,7 @@ function raportT(g, sz) {
 
 // ----- Trener na co dzień: rady rano i wieczorem, podsumowanie dnia i tygodnia, aktywne przerwy w sile -----
 const GODZ = () => { const q = new URLSearchParams(location.search).get('godz'); const d = new Date(); return q === null ? d.getHours() + d.getMinutes() / 60 : +q; };
-const RANO_OD = 6.5; // 6:30: od tej pory rady na nowy dzień (razem z porannym powiadomieniem), wcześniej jeszcze podsumowanie wczorajszego
+const RANO_OD = 8.25; // 8:15: od tej pory rady na nowy dzień (razem z porannym powiadomieniem), wcześniej jeszcze podsumowanie wczorajszego
 const WIECZOR = 15; // od tej godziny karta trenera pokazuje podsumowanie dnia zamiast rad na rano
 const SEN_DOBRY = 450; const SEN_MALO = 420; const SEN_ZLE = 360; // minuty snu: 7,5 h, 7 h, 6 h
 const HRV_NIZEJ = -10; const HRV_WYZEJ = 5; const SPOCZ_WYZEJ = 3; const MOCNY_PKT = 60; const ZMECZONY = -20;
@@ -1889,9 +1889,9 @@ const stDzis3 = E.dzis;
 E.dzis = () => { if (!pogoda) { pogoda = { pusta: 1, ostrz: [] }; pobierzPogode(); } const h = stDzis3(); const w = `${ocenaKarta()}${lzejKarta()}${pogoda.pusta ? '' : pogodaKarta()}`; return w ? h.replace('<div class="ka trd">', `${w}<div class="ka trd">`) : h; };
 
 
-// ===== Poranne powiadomienie o 6:30 i rady na cały dzień =====
+// ===== Poranne powiadomienie o 8:15 i rady na cały dzień =====
 // Telefon zapisuje subskrypcję (ustawienia 'push') i krótki plan na 14 dni (ustawienia 'poranek').
-// Funkcja Supabase „poranek” o 6:30 wysyła z tego powiadomienie. Treść: plan dnia, śniadanie, ostrzeżenia IMGW.
+// Funkcja Supabase „poranek” o 8:15 wysyła z tego powiadomienie. Treść: plan dnia, śniadanie, ostrzeżenia IMGW.
 const VAPID_PUB = 'BOkXgu9EP65DP3RMk2qO44boTvwcYc2EYd9P4OybBc-u6RhVVZe5RdLrdYGErDoQsSVw1SNtnr3dvs7Ycj6QW3I';
 const DNI_POWIAD = 14;
 const pushMozna = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -1924,7 +1924,7 @@ AK.pushproba = async () => { zapiszPoranki(); try { const o = await Magazyn.funk
 function pushKarta() {
   const on = !!ust('push', {}).sub;
   const ios = zIOS() && !pushMozna() ? '<p class="m" style="margin-top:8px">Na iPhonie: w Safari dotknij Udostępnij, potem „Do ekranu początkowego”. Otwórz Trenera z nowej ikony i tam włącz powiadomienie.</p>' : '';
-  return `<div class="ka"><h3>Poranne powiadomienie</h3><p>Codziennie o 6:30: plan dnia, śniadanie i ostrzeżenia pogodowe IMGW. Zostaje w powiadomieniach na telefonie do końca dnia.</p>${ios}${on ? '<div class="w" style="gap:8px;margin-top:12px"><button class="cz kol" style="flex:1" data-a="pushproba">Wyślij próbne</button><button class="cz" style="flex:1;background:var(--pow2);color:var(--t)" data-a="pushwyl">Wyłącz</button></div>' : '<button class="cz kol" style="margin-top:12px" data-a="pushwl">Włącz</button>'}</div>`;
+  return `<div class="ka"><h3>Poranne powiadomienie</h3><p>Codziennie o 8:15: plan dnia, śniadanie i ostrzeżenia pogodowe IMGW. Zostaje w powiadomieniach na telefonie do końca dnia.</p>${ios}${on ? '<div class="w" style="gap:8px;margin-top:12px"><button class="cz kol" style="flex:1" data-a="pushproba">Wyślij próbne</button><button class="cz" style="flex:1;background:var(--pow2);color:var(--t)" data-a="pushwyl">Wyłącz</button></div>' : '<button class="cz kol" style="margin-top:12px" data-a="pushwl">Włącz</button>'}</div>`;
 }
 const stUst2 = E.ustawienia;
 E.ustawienia = (...a) => { const h = stUst2(...a); const k = h.indexOf('<div class="ka'); return k < 0 ? h + pushKarta() : h.slice(0, k) + pushKarta() + h.slice(k); };
@@ -1933,7 +1933,7 @@ E.ustawienia = (...a) => { const h = stUst2(...a); const k = h.indexOf('<div cla
 const stKartaT = kartaTrener;
 kartaTrener = function () {
   const h = GODZ(); const st = stKartaT(); zapiszPoranki();
-  const pw = !ust('push', {}).sub && pushMozna() ? '<button class="zm" data-a="pushwl" style="margin-top:8px"><span>Włącz poranne powiadomienie o 6:30</span>' + i('dal', 20) + '</button>' : '';
+  const pw = !ust('push', {}).sub && pushMozna() ? '<button class="zm" data-a="pushwl" style="margin-top:8px"><span>Włącz poranne powiadomienie o 8:15</span>' + i('dal', 20) + '</button>' : '';
   if (h < WIECZOR || h < RANO_OD) { return pw ? st.replace(/<\/div>$/, `${pw}</div>`) : st; }
   return `<div class="ka trd"><h3>Na początek dnia<button data-a="podsum" data-id="${DZIS}">Więcej</button></h3>${listaR(radyRano(DZIS).slice(0, 4))}</div>${st}`;
 };
