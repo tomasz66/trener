@@ -568,7 +568,7 @@ const pasTyg = (p) => `<div class="pas">${[...Array(7)].map((_, n) => { const x 
 
 E.dzis = () => {
   const id = polecany(); const n = Math.max(0, menu.findIndex((_, k) => !zjedz.has(k))); const p = PRZ[menu[n][2]]; const kw = KARTY.find((k) => k.id === { sila: 'spokojnie-80', baza: 'po-mocnym', mob: 'superkompensacja' }[T[id].r]) || KARTY[0]; const jest = GDN[DZIS]; const j = KAL[dd(DZIS, 1)].p;
-  const dalej = `<div class="ka"><h3>Jutro<button data-a="dzient" data-id="${dd(DZIS, 1)}">Rozpiska</button></h3>${j.map((x) => `<div class="rg"><span class="w">${i(IKT(x), 24)}<b>${T[x].n}</b></span><b class="dl">${hm(T[x].min)}</b></div>`).join('')}</div>
+  const dalej = `${najblizsze(dd(DZIS, 1), DNI_NAJ - 1, 'Najbliższe dni')}
   ${posilkiDzis()}`; // na komputerze w lewej kolumnie, w telefonie pod treningiem
   return `<div class="s szer">${pasG()}${pasTyg(ponD(DZIS))}
   <div class="siatka"><div>${trojka(PRZEB.at(-1))}${KOMP() ? dalej : ''}</div>
@@ -581,9 +581,9 @@ ${KOMP() ? '' : dalej}</div>
 E.plan = () => {
   const p = `${msc}-01`; const ile = new Date(Date.UTC(+msc.slice(0, 4), +msc.slice(5), 0)).getUTCDate(); const s = sumaT(ponD(wybr));
   const dzien = (iso) => { const g = GDN[iso] || []; const d = KAL[iso]; return `<div class="w mz" style="margin:18px 2px 8px"><b>${iso === DZIS ? 'Dziś, ' : ''}${DNP[nrD(iso)].toLowerCase()} ${dataS(iso)}</b><span class="m" style="font-size:15px">${d && d.sl ? 'służba' : ''}</span></div>${g.map((x) => kartaZr(x, `data-a="dzient" data-id="${iso}"`)).join('')}${bezT(iso) ? `<button class="zm" data-a="dzient" data-id="${iso}"><span>Bez treningu${bezDni()[iso] ? `<small>${bezDni()[iso]}</small>` : ''}</span>${i('dal', 20)}</button>` : `${d && !g.length ? d.p.map((id) => kartaPlan(id, `data-a="dzient" data-id="${iso}"`, 0)).join('') : ''}${!d && !g.length ? `<button class="zm" data-a="dzient" data-id="${iso}"><span>Brak wpisu</span>${i('dal', 20)}</button>` : ''}`}`; };
-  return `<div class="s"><div class="w mz" style="margin-bottom:12px"><button class="ko" data-a="przes" data-id="-1" aria-label="Wcześniej">${i('wst', 20)}</button><button class="h" style="font-size:23px" data-a="tdzis">${MSCM[+msc.slice(5) - 1]} ${msc.slice(0, 4)}</button><button class="ko" data-a="przes" data-id="1" aria-label="Później">${i('dal', 20)}</button></div>
+  return `<div class="s">${najblizsze(DZIS, DNI_NAJ, 'Najbliższe dni')}<div class="w mz" style="margin-bottom:12px"><button class="ko" data-a="przes" data-id="-1" aria-label="Wcześniej">${i('wst', 20)}</button><button class="h" style="font-size:23px" data-a="tdzis">${MSCM[+msc.slice(5) - 1]} ${msc.slice(0, 4)}</button><button class="ko" data-a="przes" data-id="1" aria-label="Później">${i('dal', 20)}</button></div>
   <div class="ka" style="padding:12px 8px"><div class="mi">${DN.map((x) => `<span>${x}</span>`).join('')}${'<span></span>'.repeat(nrD(p))}${[...Array(ile)].map((_, n) => { const iso = dd(p, n); const d = KAL[iso]; const g = GDN[iso] || []; const m = g.length ? zrobMin(iso) : planMin(d); const r = m ? Math.min(34, 23 + m / 12) : 0; return `<button class="${iso === wybr ? 'wyb' : ''} ${iso === DZIS ? 'dzis' : ''} ${d && d.sl ? 'sl' : ''}" data-a="wybierz" data-id="${iso}" aria-label="${dataS(iso)}"><b style="${r ? `width:${r}px;height:${r}px` : 'background:none'}">${n + 1}</b><u>${bezZnak(iso) || (g.length ? g.map(() => '<i class="z"></i>') : d ? d.p.map(() => '<i></i>') : []).slice(0, 4).join('')}</u></button>`; }).join('')}</div></div>
-  <div class="ka"><h3>${zakres(ponD(wybr))}</h3><div class="w" style="gap:20px;flex-wrap:wrap">${[s.zr && [hm(s.zr), 'zrobione'], s.plan && [hm(s.plan), 'w planie'], s.km && [prz(s.km), 'km biegu'], s.up && [s.up, 'm w górę']].filter(Boolean).map(([a, b]) => `<span><b class="dl" style="font-size:30px;line-height:1">${a}</b><small class="m" style="display:block">${b}</small></span>`).join('') || '<span class="m">Bez treningów</span>'}</div></div>${[...Array(7)].map((_, n) => dd(ponD(wybr), n)).map(dzien).join('')}</div>`;
+  <div class="wybd">${dzien(wybr)}</div><div class="ka"><h3>${zakres(ponD(wybr))}</h3><div class="w" style="gap:20px;flex-wrap:wrap">${[s.zr && [hm(s.zr), 'zrobione'], s.plan && [hm(s.plan), 'w planie'], s.km && [prz(s.km), 'km biegu'], s.up && [s.up, 'm w górę']].filter(Boolean).map(([a, b]) => `<span><b class="dl" style="font-size:30px;line-height:1">${a}</b><small class="m" style="display:block">${b}</small></span>`).join('') || '<span class="m">Bez treningów</span>'}</div></div>${[...Array(7)].map((_, n) => dd(ponD(wybr), n)).filter((x) => x !== wybr).map(dzien).join('')}</div>`;
 };
 // Dzień: karta, przebieg, plan obok wykonania, dokładna rozpiska
 dzienH = function (iso) {
@@ -1594,5 +1594,17 @@ const PODOBNE = [[/^Kanapk|na grzance|Pasta rybna|Krakersy/, 'kanapki'], [/owsia
 Object.keys(PRZ).forEach((id) => { if (FOTO[PZD[id]]) { return; } const x = PODOBNE.find(([r]) => r.test(PRZ[id].nazwa)); if (x && FOTO[x[1]]) { PZD[id] = x[1]; } });
 const PODOBNE_ID = { k3: 's9', k14: 's9', o32: 's9', k4: 'k13', s5: 'k13', s11: 's4', s14: 's4', s12: 's8', o16: 'o13', k9: 'o13', o30: 'o13', o24: 'o20', k5: 'o9', k6: 'o8', k7: 'o29', k12: 's15', p6: 'p18', k2: 'p13', k17: 'p13' };
 Object.entries(PODOBNE_ID).forEach(([id, z]) => { if (!FOTO[PZD[id]] && FOTO[PZD[z]]) { PZD[id] = PZD[z]; } });
+
+
+// ----- Najbliższe dni: plan na kilka dni do przodu, żeby ułożyć sobie czas i w razie potrzeby przestawić trening -----
+const DNI_NAJ = 5;
+const nazwaDnia = (iso) => (iso === DZIS ? 'Dziś' : iso === dd(DZIS, 1) ? 'Jutro' : DNP[nrD(iso)]);
+function najblizsze(od, ile, tyt) {
+  const dni = [...Array(ile)].map((_, k) => dd(od, k));
+  return `<div class="ka najb"><h3>${tyt}<button data-a="przesplan">Cały plan</button></h3>${dni.map((iso) => { const d = KAL[iso]; const g = GDN[iso] || []; const pl = d ? d.p : []; const bz = bezT(iso);
+    const wiersze = bz ? '<span class="m">bez treningu</span>' : pl.length ? pl.map((id) => { const zr = g.some((x) => x.ik === IKT(id)); return `<span class="nt ${zr ? 'zr' : ''}">${i(IKT(id), 20)}<b>${T[id].n}</b><em>${hm(T[id].min)}${zr ? ' ' + ptak : ''}</em></span>`; }).join('') : '<span class="m">wolne</span>';
+    return `<div class="nd"><button class="ndh" data-a="dzient" data-id="${iso}"><b>${nazwaDnia(iso)}</b><span class="m">${dataS(iso)}${d && d.sl ? ', służba' : ''}</span>${i('dal', 18)}</button><div class="ndt">${wiersze}</div>${!bz && pl.length && iso >= DZIS && !g.length ? `<button class="ndp" data-a="przenies" data-id="${iso}">Przestaw</button>` : ''}</div>`; }).join('')}</div>`;
+}
+AK.przesplan = () => { stos = [['plan']]; wybr = DZIS; msc = DZIS.slice(0, 7); rysuj(); };
 
 skala(); rysuj();
