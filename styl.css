@@ -205,6 +205,9 @@ input.inp{resize:none}
 .rw small.akw{color:var(--ok);font-size:13px}
 .akw{color:var(--ok);font-size:14px;font-weight:600;margin:-4px 4px 12px}.tnw{all:unset;cursor:pointer;color:var(--akc);font-weight:600;font-size:16px;padding:8px 0}
 .akw,.rw small.akw{color:#137a32}@media(prefers-color-scheme:dark){.akw,.rw small.akw{color:var(--ok)}}
+.kafy.k6{grid-template-columns:1fr 1fr}
+.alt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 14px}.alt .m{font-size:14px;margin-right:2px}.alt button{all:unset;cursor:pointer;font-size:14px;font-weight:600;padding:7px 12px;border-radius:99px;background:var(--pow2);color:var(--t)}.alt button:last-child{background:none;color:var(--akc);padding:7px 4px}
+.pdz2 .pos{border-top:1px solid var(--pow2);padding-top:10px;margin-top:10px}.pdz2 .pos:first-of-type{border-top:0;margin-top:0;padding-top:0}.pos1{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%}.pos1 .sr{flex:1;display:flex;flex-direction:column;gap:2px}.pos1 b{font-size:17px}.pos1 .m{font-size:14px}.pos1 img.ob,.pos1 .ob{width:72px;height:72px;border-radius:14px;object-fit:cover;flex:none;position:static;min-height:0}.pos.zj{opacity:.55}.pos.teraz .pos1 b{font-size:20px}.pdz2 .alt{margin-bottom:4px}
 
 @media (prefers-color-scheme:dark){
 /* ---------- CIEMNA PRÓBA: czerń, kolor dnia, biel ---------- */

@@ -569,7 +569,7 @@ const pasTyg = (p) => `<div class="pas">${[...Array(7)].map((_, n) => { const x 
 E.dzis = () => {
   const id = polecany(); const n = Math.max(0, menu.findIndex((_, k) => !zjedz.has(k))); const p = PRZ[menu[n][2]]; const kw = KARTY.find((k) => k.id === { sila: 'spokojnie-80', baza: 'po-mocnym', mob: 'superkompensacja' }[T[id].r]) || KARTY[0]; const jest = GDN[DZIS]; const j = KAL[dd(DZIS, 1)].p;
   const dalej = `<div class="ka"><h3>Jutro<button data-a="dzient" data-id="${dd(DZIS, 1)}">Rozpiska</button></h3>${j.map((x) => `<div class="rg"><span class="w">${i(IKT(x), 24)}<b>${T[x].n}</b></span><b class="dl">${hm(T[x].min)}</b></div>`).join('')}</div>
-  <button class="rz" data-a="przepis" data-id="${menu[n][2]}">${obraz(PZD[menu[n][2]])}<span class="sr"><span class="m">${menu[n][1]}, ${menu[n][0]}</span><b>${kr(p.nazwa)}</b><span class="m">${p.kcal} kcal, ${p.bialko} g białka</span></span>${i('dal', 20)}</button>`; // na komputerze w lewej kolumnie, w telefonie pod treningiem
+  ${posilkiDzis()}`; // na komputerze w lewej kolumnie, w telefonie pod treningiem
   return `<div class="s szer">${pasG()}${pasTyg(ponD(DZIS))}
   <div class="siatka"><div>${trojka(PRZEB.at(-1))}${KOMP() ? dalej : ''}</div>
   <div><div class="ka"><h3>Trening na dziś<button data-a="idz" data-id="wybor">${jest ? 'Zrób jeszcze coś' : 'Zmień'}</button></h3>${jest ? planDzis(jest) + `<p style="font-weight:600;margin:18px 0 4px">Zrobione dzisiaj</p>` + jest.map((g) => kartaZr(g, g.iv ? `data-a="analiza" data-id="${g.iv}"` : '')).join('') : bezT(DZIS) ? bezKarta(DZIS) : `<button style="width:100%" data-a="trening" data-id="${id}"><div class="h" style="font-size:25px">${T[id].n}</div><div class="tk" style="all:unset"><div class="l" style="display:flex;gap:18px;align-items:center;margin-top:10px">${i(IKT(id), 28)}<span><b class="dl" style="font-size:34px;line-height:1">${hm(T[id].min)}</b> h</span><span><b class="dl" style="font-size:34px;line-height:1">${pktPlan(id)}</b> pkt</span></div></div><p class="m" style="margin:8px 0 12px">${T[id].po}${id !== KAL[DZIS].p[0] ? ` W planie jest ${T[KAL[DZIS].p[0]].n}.${forma === 'slabo' || RANO.stan !== 'brak' || gotP().p < PROG_LEKKO ? ' Dziś proponuję coś lżejszego.' : ''}` : ''}</p>${profil(id, 'du')}</button><button class="cz kol" style="margin-top:14px" data-a="trening" data-id="${id}">Zobacz trening</button><p style="font-weight:600;margin:18px 0 8px">Jak się dziś czujesz?</p><div class="seg">${[['slabo', 'Słabo'], ['srednio', 'Średnio'], ['dobrze', 'Dobrze']].map(([k, w2]) => `<button class="${forma === k && !dzisId ? 'akt' : ''}" data-a="forma" data-id="${k}">${w2}</button>`).join('')}</div><div style="margin-top:14px" class="bezk">${bezPrzycisk(DZIS)}</div>`}</div>${kartaTrener()}
@@ -807,9 +807,9 @@ E.jedzenie = () => {
   const m = menuNa(jIso); const z = zjedzone(jIso); const n = m.findIndex((_, k) => !z.has(k)); const r = razemJ(jIso); const dni = [0, 1, 2, 3].map((x) => dd(DZIS, x));
   return `<div class="s"><div class="gora"><div class="h h1">Jedzenie</div><div class="w" style="gap:8px"><button class="ko" data-a="idz" data-id="przepisy" aria-label="Przepisy">${i('szuk')}</button><button class="ko" data-a="idz" data-id="zakupy" aria-label="Zakupy">${i('kosz')}</button></div></div><div class="seg" style="margin-bottom:12px">${dni.map((x, k) => `<button class="${x === jIso ? 'akt' : ''}" data-a="jdzien" data-id="${x}">${['Dziś', 'Jutro'][k] || DNP[nrD(x)]}</button>`).join('')}</div>
   <div class="ka"><div class="w" style="gap:26px">${jIso === DZIS ? `<span><b class="dl" style="font-size:32px;line-height:1">${r.zk} z ${r.k}</b><small class="m" style="display:block">kcal</small></span><span><b class="dl" style="font-size:32px;line-height:1">${r.zb} z ${r.b}</b><small class="m" style="display:block">g białka</small></span>` : `<span><b class="dl" style="font-size:32px;line-height:1">${r.k}</b><small class="m" style="display:block">kcal</small></span><span><b class="dl" style="font-size:32px;line-height:1">${r.b}</b><small class="m" style="display:block">g białka</small></span>`}</div></div>
-  ${m.map(([g, ro, id], k) => { const p = PRZ[id]; const gotowe = z.has(k); return k === n && jIso === DZIS ? `<div class="kt cien" style="height:270px;margin-bottom:8px">${FOTO[PZD[id]] ? `<img src="${FOTO[PZD[id]]}" alt="">` : ''}<div class="tr" style="justify-content:flex-end"><span>${ro}, ${g}</span><div class="h" style="font-size:28px;margin:4px 0 12px">${p.nazwa}</div><div class="w" style="gap:8px"><button class="cz" data-a="przepis" data-id="${id}">Przepis</button><button class="ko" style="width:54px;height:54px" data-a="zjedz" data-id="${k}" aria-label="Zjedzone">${i('ok')}</button><button class="ko" style="width:54px;height:54px" data-a="zampos" data-id="${k}" aria-label="Zamień">${i('zam')}</button></div></div></div>` : `<div class="rz dod"><button data-a="przepis" data-id="${id}">${obraz(PZD[id], gotowe ? 'ob maly' : 'ob')}<span class="sr"><span class="m">${ro}, ${g}${gotowe ? ', zjedzone' : ''}</span><b>${kr(p.nazwa)}</b><span class="m">${p.kcal} kcal, ${p.bialko} g białka</span></span></button><button class="ko" data-a="${gotowe ? 'zjedz' : 'zampos'}" data-id="${k}" aria-label="${gotowe ? 'Cofnij zjedzone' : 'Zamień'}">${i(gotowe ? 'ok' : 'zam', 21)}</button></div>`; }).join('')}
+  ${m.map(([g, ro, id], k) => { const p = PRZ[id]; const gotowe = z.has(k); return (k === n && jIso === DZIS ? `<div class="kt cien" style="height:270px;margin-bottom:8px">${FOTO[PZD[id]] ? `<img src="${FOTO[PZD[id]]}" alt="">` : ''}<div class="tr" style="justify-content:flex-end"><span>${ro}, ${g}</span><div class="h" style="font-size:28px;margin:4px 0 12px">${p.nazwa}</div><div class="w" style="gap:8px"><button class="cz" data-a="przepis" data-id="${id}">Przepis</button><button class="ko" style="width:54px;height:54px" data-a="zjedz" data-id="${k}" aria-label="Zjedzone">${i('ok')}</button><button class="ko" style="width:54px;height:54px" data-a="zampos" data-id="${k}" aria-label="Zamień">${i('zam')}</button></div></div></div>` : `<div class="rz dod"><button data-a="przepis" data-id="${id}">${obraz(PZD[id], gotowe ? 'ob maly' : 'ob')}<span class="sr"><span class="m">${ro}, ${g}${gotowe ? ', zjedzone' : ''}</span><b>${kr(p.nazwa)}</b><span class="m">${p.kcal} kcal, ${p.bialko} g białka</span></span></button><button class="ko" data-a="${gotowe ? 'zjedz' : 'zampos'}" data-id="${k}" aria-label="${gotowe ? 'Cofnij zjedzone' : 'Zamień'}">${i(gotowe ? 'ok' : 'zam', 21)}</button></div>`) + (gotowe ? '' : altP(id, k, jIso)); }).join('')}
   ${r.po.map((x, k) => `<div class="rz dod lew" style="min-height:64px"><span class="sr"><b>${x.n}</b><span class="m">${x.kcal} kcal, ${x.b} g białka</span></span><button class="ko" data-a="pozausun" data-id="${k}" aria-label="Usuń">${i('x', 20)}</button></div>`).join('')}<button class="zm" data-a="poza"><span>Zjadłem coś innego</span>${i('plus', 20)}</button>
-  <div class="kafy k4" style="margin-top:16px">${kaf('sklep', 'zabka', 'Sklepy', 'Żabka, Biedronka, Lidl', 'kosz')}${kaf('idz', 'przepisy', 'Przepisy', `${Object.keys(PRZ).length} dań`, 'jedz')}${kaf('idz', 'lodowka', 'Co mam w domu', 'Dobierz danie', 'szuk')}${kaf('idz', 'zakupy', 'Zakupy', 'Na 3 dni', 'kosz')}</div></div>`;
+  <div class="kafy k6" style="margin-top:16px">${kaf('sklep', 'biedronka', 'Sklepy', 'Żabka, Biedronka, Lidl, Kaufland', 'kosz')}${kaf('wdrodze', 'biedronka', 'Przekąski w drodze', 'Rower, bieg, spacer', 'bieg')}${kaf('zapas', '', 'Gotuję na zapas', 'Obiad na 2-3 dni', 'jedz')}${kaf('idz', 'przepisy', 'Przepisy', `${Object.keys(PRZ).length} dań`, 'jedz')}${kaf('idz', 'lodowka', 'Co mam w domu', 'Dobierz danie', 'szuk')}${kaf('idz', 'zakupy', 'Zakupy', 'Na 3 dni', 'kosz')}</div></div>`;
 };
 const mnR = (id, n) => { const p = PRZ[id]; return p.skladniki.map((s) => [s.co, (s.g * n) / p.porcje]); };
 E.przepis = (id) => {
@@ -986,6 +986,9 @@ const trenB = E.trening; E.trening = (id) => {
 
 
 // ===== Sklepy: gotowe zestawy, większe zakupy, wszystkie produkty =====
+// Zestawy na rower, bieg i spacer mają w nazwie „W drodze:” i stoją w osobnej zakładce
+const WDROGE = (z) => z[0].startsWith('W drodze: ');
+const DROGA_RADY = [['Do godziny wysiłku', 'Wystarczy woda. Jedzenie nie jest potrzebne, jeśli jadłeś 2-3 godziny wcześniej.'], ['Ponad 60-90 minut', 'Co 20-30 minut mała porcja czegoś słodkiego i łatwego: banan, daktyle, mus w tubce. Popijaj wodą albo izotonikiem.'], ['Po wysiłku', 'Do godziny białko i węglowodany: jogurt pitny proteinowy z bananem albo kabanosy z bułką.'], ['Na spacer', 'Owoc albo warzywo w zupełności wystarczy.']];
 const SK = DANE.SK.S; const PS = DANE.SK.P; const ZRS = DANE.SK.ZR; const DZS = DANE.SK.DZ; let sw = { co: 'szybko', f: 'wszystkie' };
 const listaS = () => ust('lista-sklep', { l: [] }).l.filter(([id]) => PS[id]); const naLiscie = (id) => listaS().some((x) => x[0] === id); const zapLS = (l) => zapUst('lista-sklep', { l });
 const wartS = (p) => [p.kcal !== null && `${p.kcal} kcal`, p.b !== null && `${p.b} g białka`, p.bl ? `${p.bl} g błonnika` : ''].filter(Boolean).join(', ');
@@ -996,12 +999,13 @@ const wZes = ([n, k, l], nr, s) => `<div class="ka zes"><h3>${n}</h3><p class="m
 E.sklep = (s) => {
   const x = SK[s]; const moje = Object.keys(PS).filter((id) => PS[id].s === s); const dz = Object.keys(DZS).filter((d) => moje.some((id) => PS[id].d === d)); const ile = listaS().filter(([id]) => PS[id].s === s).length;
   const war = {
-    szybko: () => `<div class="siat zsi">${x.zes.map((z, n) => wZes(z, n, s)).join('')}</div>`,
+    szybko: () => `<div class="siat zsi">${x.zes.map((z, n) => (WDROGE(z) ? '' : wZes(z, n, s))).join('')}</div>`,
+    droga: () => `<div class="ka" style="margin-top:14px"><h3>Jak jeść w drodze</h3>${DROGA_RADY.map(([a, b]) => `<div class="wn"><b>${a}</b><p>${b}</p></div>`).join('')}</div><div class="siat zsi">${x.zes.map((z, n) => (WDROGE(z) ? wZes([z[0].charAt(10).toUpperCase() + z[0].slice(11), z[1], z[2]], n, s) : '')).join('')}</div>`,
     duze: () => `<p style="margin:14px 4px">${s === 'zabka' ? 'Większe zakupy wyjdą taniej w markecie. Gdy zostaje Żabka, ta lista wystarczy na dwa dni.' : 'Lista na około cztery dni dla jednej osoby. Pasuje do szybkich przepisów w aplikacji.'}</p><button class="cz kol" data-a="duzelist" data-id="${s}">Dodaj całą listę do zakupów</button>${dz.filter((d) => x.duze.some(([id]) => PS[id].d === d)).map((d) => `<div class="h h2">${DZS[d]}</div><div class="siat">${x.duze.filter(([id]) => PS[id].d === d).map(([id, n]) => wPS(id, n)).join('')}</div>`).join('')}`,
     prod: () => `${chip([['wszystkie', 'Wszystko'], ...dz.map((d) => [d, DZS[d]])], sw.f, 'skf')}${dz.filter((d) => sw.f === 'wszystkie' || sw.f === d).map((d) => `<div class="h h2" style="margin-top:20px">${DZS[d]}</div><div class="siat">${moje.filter((id) => PS[id].d === d).sort((a, b) => (PS[b].b || 0) - (PS[a].b || 0)).map((id) => wPS(id)).join('')}</div>`).join('')}`,
     nie: () => `<div class="ka" style="margin-top:14px">${x.nie.map(([n, d, z]) => `<div class="wn"><b>${n}</b><p>${d}</p><small class="m">${ZRS[z][0]}</small></div>`).join('')}</div><div class="ka"><h3>Jak czytać etykietę</h3>${[['Białko', 'W gotowym daniu szukaj co najmniej 20 g w opakowaniu.'], ['Błonnik', 'Dobre pieczywo ma ponad 6 g na 100 g.'], ['Sól', 'Powyżej 1,5 g na 100 g to już dużo.'], ['Cukier w nabiale', 'Naturalny skyr i jogurt mają około 4 g. Wszystko ponad to ktoś dosypał.'], ['Skład', 'Pierwszego składnika jest najwięcej.']].map(([a, b]) => `<div class="wn"><b>${a}</b><p>${b}</p></div>`).join('')}</div>`,
   };
-  return `<div class="s szer"><div class="gora"><div class="h h1">${x.n}</div><button class="ko" data-a="idz" data-id="zakupy" aria-label="Zakupy">${i('kosz')}</button></div>${tabSk(s)}${chip([['szybko', 'Coś na szybko'], ['duze', 'Większe zakupy'], ['prod', 'Wszystkie produkty'], ['nie', 'Czego unikać']], sw.co, 'skco')}${ile ? `<button class="zm" style="margin-top:12px" data-a="idz" data-id="zakupy"><span>Na liście: ${ile} ${naSl(ile, 'produkt', 'produkty', 'produktów')}</span>${i('dal', 20)}</button>` : ''}<div style="margin-top:14px">${war[sw.co]()}</div><p class="m" style="font-size:15px;margin:18px 4px">Asortyment zależy od sklepu i zmienia się co kilka tygodni. Przed zakupem zerknij na etykietę.</p></div>`;
+  return `<div class="s szer"><div class="gora"><div class="h h1">${x.n}</div><button class="ko" data-a="idz" data-id="zakupy" aria-label="Zakupy">${i('kosz')}</button></div>${tabSk(s)}${chip([['szybko', 'Coś na szybko'], ['droga', 'W drodze'], ['duze', 'Większe zakupy'], ['prod', 'Wszystkie produkty'], ['nie', 'Czego unikać']], sw.co, 'skco')}${ile ? `<button class="zm" style="margin-top:12px" data-a="idz" data-id="zakupy"><span>Na liście: ${ile} ${naSl(ile, 'produkt', 'produkty', 'produktów')}</span>${i('dal', 20)}</button>` : ''}<div style="margin-top:14px">${war[sw.co]()}</div><p class="m" style="font-size:15px;margin:18px 4px">Asortyment zależy od sklepu i zmienia się co kilka tygodni. Przed zakupem zerknij na etykietę.</p></div>`;
 };
 const stJedz = E.jedzenie; E.jedzenie = () => stJedz().replace('<div class="seg" style="margin-bottom:12px">', `${tabSk('')}<div class="seg" style="margin-bottom:12px">`);
 const zjadlem = (l) => { zapDzien(DZIS, { poza: [...(dzien(DZIS).poza || []), ...l] }); wczytajDzien(); };
@@ -1535,5 +1539,54 @@ const stPrzA = E.przerwa; E.przerwa = () => {
   const ost = sesja.wyn[sesja.nr].length ? sesja.cw[sesja.nr] : sesja.cw[Math.max(0, sesja.nr - 1)]; const n = sesja.wyn.reduce((a, x) => a + x.length, 0); const x = wypelniacz(ost, n); if (!x) { return h; }
   return h.replace('bottom:30px;background:var(--ink);border-radius:34px;padding:20px">', `bottom:30px;background:var(--ink);border-radius:34px;padding:20px"><button class="akp" data-a="cwk" data-id="${x}"><small>Active rest, ${PRZ_CZAS} sekund: ${(RODZ_PRZ[x] || 'Mobilność').toLowerCase()}</small><b>${CW[x].nazwa}</b><span>${opisW(x)}</span></button>`);
 };
+
+
+// ----- Jedzenie: wszystkie posiłki dnia, zamienniki pod ręką, gotowanie na zapas, przekąski w drodze -----
+const ILE_ALT = 2; const PO_CZASIE = 60; // posiłek uznaję za bieżący do godziny po jego porze
+const minutyP = (g) => { const [h, m] = g.split(':').map(Number); return h * 60 + m; };
+const terazMin = () => { const q = new URLSearchParams(location.search).get('godz'); const d = new Date(); return q === null ? d.getHours() * 60 + d.getMinutes() : Math.round(+q * 60); };
+
+// Który posiłek jest teraz: ostatni, którego pora minęła mniej niż godzinę temu; zjedzony przeskakuje na następny
+function biezacy(m, z) {
+  const t = terazMin(); let k = 0;
+  m.forEach(([g], n) => { if (minutyP(g) - PO_CZASIE <= t) { k = n; } });
+  if (t > minutyP(m[k][0]) + PO_CZASIE && k + 1 < m.length) { k += 1; }
+  while (k < m.length - 1 && z.has(k)) { k += 1; }
+  return k;
+}
+
+// Zamienniki tego samego rodzaju (śniadanie, obiad, przekąska, kolacja), inne niż reszta dnia; codziennie inne
+function zamienniki(id, k, iso) {
+  const m = menuNa(iso).map((x) => x[2]); const l = KOL[PRZ[id].ty].filter((x) => x !== id && !m.includes(x)); const s = (Math.round(Date.parse(iso) / DOBA) * 3 + k * 5) % Math.max(1, l.length);
+  return [...l.slice(s), ...l.slice(0, s)].slice(0, ILE_ALT);
+}
+const altP = (id, k, iso) => `<div class="alt"><span class="m">Albo:</span>${zamienniki(id, k, iso).map((x) => `<button data-a="altpos" data-id="${x}" data-n="${k}" data-iso="${iso}">${kr(PRZ[x].nazwa)}</button>`).join('')}<button data-a="altwiecej" data-id="${k}" data-iso="${iso}">więcej</button></div>`;
+
+// Ekran Dziś: cała lista posiłków, bieżący wyróżniony, pod nim zamienniki
+function posilkiDzis() {
+  const m = menuNa(DZIS); const z = zjedzone(DZIS); const b = biezacy(m, z);
+  return `<div class="ka pdz2"><h3>Jedzenie dziś<button data-a="idz" data-id="jedzenie">Wszystko</button></h3>${m.map(([g, ro, id], k) => { const p = PRZ[id]; const zj = z.has(k);
+    return `<div class="pos ${k === b ? 'teraz' : ''} ${zj ? 'zj' : ''}"><button class="pos1" data-a="przepis" data-id="${id}">${k === b ? obraz(PZD[id]) : ''}<span class="sr"><span class="m">${ro}, ${g}${zj ? ', zjedzone' : k === b ? ', teraz' : ''}</span><b>${kr(p.nazwa)}</b><span class="m">${p.kcal} kcal, ${p.bialko} g białka</span></span>${zj ? i('ok', 20) : i('dal', 20)}</button>${zj ? '' : altP(id, k, DZIS)}</div>`; }).join('')}</div>`;
+}
+
+// Na zapas: dania na co najmniej 2 porcje, które dobrze stoją w lodówce; ryż i ryba krócej
+const DNI_LOD = (id) => { const p = PRZ[id]; const sk = p.skladniki.map((s) => s.co).join(' '); return p.tg.includes('ryba') ? 1 : /ryż/.test(sk) ? 2 : 3; }; // ile dni jeść, licząc dzień gotowania
+const ZAPAS = () => Object.keys(PRZ).filter((id) => PRZ[id].ty === 'o' && PRZ[id].porcje >= 2 && PRZ[id].tg.includes('pudelko') && naIle(id) >= 2).sort((a, b) => Math.min(PRZ[b].porcje, DNI_LOD(b)) - Math.min(PRZ[a].porcje, DNI_LOD(a)) || PRZ[b].bialko - PRZ[a].bialko);
+const naIle = (id) => Math.min(PRZ[id].porcje, DNI_LOD(id), 3);
+E.zapas = () => { const od = jIso < DZIS ? DZIS : jIso;
+  return `<div class="s">${gora('Gotuję na zapas')}<p style="margin:6px 4px 16px">Ugotuj raz, jedz przez 2-3 dni. Wybrane danie wpiszę jako obiad od ${od === DZIS ? 'dziś' : dataS(od)} na kolejne dni.</p>
+  <div class="ka"><h3>Jak przechowywać</h3>${[['Szybko schłódź', 'Rozłóż do pojemników i wstaw do lodówki najpóźniej 2 godziny po ugotowaniu.'], ['Gulasze, zupy, mięso z warzywami', 'W lodówce do 3 dni.'], ['Dania z ryżem', 'Najwyżej do następnego dnia, podgrzewaj do gorącego.'], ['Ryba', 'Najlepiej zjedz w dniu gotowania.'], ['Dłużej', 'Porcje na czwarty dzień i dalej zamroź od razu.']].map(([a, b]) => `<div class="wn"><b>${a}</b><p>${b}</p></div>`).join('')}</div>
+  ${ZAPAS().map((id) => { const p = PRZ[id]; const n = naIle(id); return `<div class="rz dod"><button data-a="przepis" data-id="${id}">${obraz(PZD[id])}<span class="sr"><span class="m">${p.czas}, na ${n} ${naSl(n, 'dzień', 'dni', 'dni')}${p.tg.includes('mrozenie') ? ', można mrozić' : ''}</span><b>${kr(p.nazwa)}</b><span class="m">${p.kcal} kcal, ${p.bialko} g białka w porcji</span></span></button><button class="ko" data-a="gotujzap" data-id="${id}" aria-label="Ugotuję to: ${p.nazwa}">${i('plus', 21)}</button></div>`; }).join('')}</div>`; };
+
+const OBIAD = 1; // indeks obiadu w PORY
+Object.assign(AK, {
+  altpos: (d, b) => { const iso = b.dataset.iso; const m = menuNa(iso).map((x) => x[2]); m[b.dataset.n] = d; zapDzien(iso, { menu: m }); wczytajDzien(); rysuj(true); komunikat(`Zamienione na: ${kr(PRZ[d].nazwa).toLowerCase()}`); },
+  altwiecej: (d, b) => { jIso = b.dataset.iso; AK.zampos(d); },
+  zapas: () => idz('zapas'),
+  wdrodze: (d) => { sw.co = 'droga'; AK.sklep(d); },
+  gotujzap: (d) => { const od = jIso < DZIS ? DZIS : jIso; const n = naIle(d);
+    for (let k = 0; k < n; k += 1) { const iso = dd(od, k); const m = menuNa(iso).map((x) => x[2]); m[OBIAD] = d; zapDzien(iso, { menu: m }); }
+    wczytajDzien(); stos = [['jedzenie']]; rysuj(); komunikat(`${kr(PRZ[d].nazwa)}: obiad na ${n} ${naSl(n, 'dzień', 'dni', 'dni')}`); },
+});
 
 skala(); rysuj();
