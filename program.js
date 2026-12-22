@@ -1950,4 +1950,49 @@ kartaTrener = function () {
   return `<div class="ka trd"><h3>Na początek dnia<button data-a="podsum" data-id="${DZIS}">Więcej</button></h3>${listaR(radyRano(DZIS).slice(0, 4))}</div>${st}`;
 };
 
+// ===== Pociągnij w dół, żeby odświeżyć =====
+// Działa na głównych zakładkach, gdy ekran jest na samej górze. Nie działa w trakcie treningu ani w otwartym okienku,
+// żeby przypadkowy ruch nic nie skasował. Odświeżenie wczytuje nową wersję, zapisy z bazy i dane z zegarka.
+const POC_PROG = 110;
+const POC_WIDAC = 30;
+const POC_WIDOK = 'trener-widok';
+const POC_WAZNY_MS = 30000;
+let poc = null;
+
+const pocMozna = () => stos.length === 1 && !sesja && !$('#ark').innerHTML && $('#ek').scrollTop <= 0;
+function pocZnak(tekst) {
+  let e = $('#poc');
+  if (!tekst) { if (e) { e.remove(); } return; }
+  if (!e) { e = document.createElement('div'); e.id = 'poc'; e.setAttribute('role', 'status'); document.body.append(e); }
+  if (e.textContent !== tekst) { e.textContent = tekst; }
+}
+function odswiezApke() {
+  if (!navigator.onLine) { pocZnak(''); komunikat('Brak internetu, nie mogę odświeżyć'); return; }
+  pocZnak('Odświeżam');
+  // Bez tej daty Trener od razu po wczytaniu pyta zegarek o nowe treningi
+  try { localStorage.removeItem('trener-zegarek'); sessionStorage.setItem(POC_WIDOK, JSON.stringify({ w: stos[0], t: Date.now() })); } catch { zapisDziala = false; }
+  location.reload();
+}
+
+document.addEventListener('touchstart', (e) => {
+  poc = e.touches.length === 1 && e.target.closest('#ek') && pocMozna() ? { x: e.touches[0].clientX, y: e.touches[0].clientY, d: 0 } : null;
+}, { passive: true });
+document.addEventListener('touchmove', (e) => {
+  if (!poc) { return; }
+  const dy = e.touches[0].clientY - poc.y; const dx = Math.abs(e.touches[0].clientX - poc.x);
+  // Ruch w bok, przewijanie albo przeciąganie treningu w kalendarzu to nie odświeżanie
+  if ((dot && dot.tryb) || e.touches.length > 1 || $('#ek').scrollTop > 0 || (dx > POC_WIDAC && dx > dy)) { poc = null; pocZnak(''); return; }
+
+  poc.d = dy; pocZnak(dy < POC_WIDAC ? '' : dy < POC_PROG ? 'Pociągnij, żeby odświeżyć' : 'Puść, żeby odświeżyć');
+}, { passive: true });
+document.addEventListener('touchend', () => {
+  if (!poc) { return; }
+  const d = poc.d; poc = null;
+  if (d >= POC_PROG) { odswiezApke(); } else { pocZnak(''); }
+});
+document.addEventListener('touchcancel', () => { poc = null; pocZnak(''); });
+
+// Po odświeżeniu wracamy na tę samą zakładkę
+try { const x = JSON.parse(sessionStorage.getItem(POC_WIDOK) || 'null'); if (x && Date.now() - x.t < POC_WAZNY_MS && E[x.w[0]]) { stos = [x.w]; } } catch { /* zostaje Dziś */ }
+
 skala(); rysuj();
