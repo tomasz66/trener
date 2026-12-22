@@ -1788,13 +1788,25 @@ function ocenyOd(od) {
   Magazyn.lista('trening').filter((x) => x.data >= od && x.dane.trudnosc).forEach((x) => l.push({ iso: x.data, gid: x.id, n: x.dane.nazwa, rola: x.dane.rola, r: x.dane.trudnosc, b: x.dane.bolalo || '', t: [] }));
   return l.sort((a, b) => (a.iso < b.iso ? -1 : 1));
 }
-const doOceny = () => { const l = []; for (let n = OCENY_DNI - 1; n >= 0; n -= 1) { const iso = dd(DZIS, -n); const oc = (Magazyn.daj('dzien', iso) || {}).oc || {}; const zap = Magazyn.lista('trening').filter((x) => x.data === iso); (GDN[iso] || []).filter((g) => g.min >= 10 && !oc[gidG(g)] && !zap.some((x) => x.dane.ik === g.ik)).forEach((g) => l.push([iso, g])); } return l; };
+// Pytamy tylko o najnowszy trening. Po „Zapisz” albo „Pomiń” formularz znika i nie wraca do starszych.
+// Klucz sprawdzamy w obu postaciach, bo numer z zegarka (iv) może dojść już po ocenie.
+function doOceny() {
+  for (let n = 0; n < OCENY_DNI; n += 1) {
+    const iso = dd(DZIS, -n); const g = (GDN[iso] || []).filter((x) => x.min >= 10).at(-1);
+    if (!g) { continue; }
+
+    const oc = (Magazyn.daj('dzien', iso) || {}).oc || {};
+    const ocenione = g.app || oc[g.iv] || oc[`${g.d}-${g.g}`] || Magazyn.lista('trening').some((x) => x.data === iso && x.dane.ik === g.ik);
+    return ocenione ? null : [iso, g];
+  }
+  return null;
+}
 function ocenaKarta() {
-  const l = doOceny(); if (!l.length) { return ''; }
-  const [iso, g] = l[0]; const gid = gidG(g); if (!ocT || ocT.gid !== gid) { ocT = { gid, iso, r: 0, b: 'nie', t: [] }; }
+  const l = doOceny(); if (!l) { return ''; }
+  const [iso, g] = l; const gid = gidG(g); if (!ocT || ocT.gid !== gid) { ocT = { gid, iso, r: 0, b: 'nie', t: [] }; }
   const kiedy = iso === DZIS ? 'dziś' : iso === dd(DZIS, -1) ? 'wczoraj' : dataS(iso);
   const ch = (a, k, n, on) => `<button class="${on ? 'akt' : ''}" data-a="${a}" data-id="${k}">${n}</button>`;
-  return `<div class="ka ocz"><h3>Jak poszedł trening?${l.length > 1 ? `<span class="m" style="font-size:14px;font-weight:500">jeszcze ${l.length - 1}</span>` : ''}</h3><p class="m" style="margin:0 0 12px">${g.n}, ${kiedy}${g.g ? ` o ${g.g}` : ''}, ${hm(g.min)} h</p>
+  return `<div class="ka ocz"><h3>Jak poszedł trening?</h3><p class="m" style="margin:0 0 12px">${g.n}, ${kiedy}${g.g ? ` o ${g.g}` : ''}, ${hm(g.min)} h</p>
   <p class="ocp">Jak ciężko było?</p><div class="occ">${WYSILEK.map(([r, n]) => ch('ocr', r, n, ocT.r === r)).join('')}</div>
   <p class="ocp">Coś bolało?</p><div class="occ">${Object.entries(BOLE).map(([k, n]) => ch('ocb', k, n, ocT.b === k)).join('')}</div>
   <p class="ocp">Jak się czułeś? <span class="m">możesz wybrać kilka</span></p><div class="occ">${Object.entries(SAMOPOCZ).map(([k, n]) => ch('oct', k, n, ocT.t.includes(k))).join('')}</div>
