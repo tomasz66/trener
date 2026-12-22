@@ -582,7 +582,7 @@ E.plan = () => {
   const p = `${msc}-01`; const ile = new Date(Date.UTC(+msc.slice(0, 4), +msc.slice(5), 0)).getUTCDate(); const s = sumaT(ponD(wybr));
   const dzien = (iso) => { const g = GDN[iso] || []; const d = KAL[iso]; return `<div class="w mz" style="margin:18px 2px 8px"><b>${iso === DZIS ? 'Dziś, ' : ''}${DNP[nrD(iso)].toLowerCase()} ${dataS(iso)}</b><span class="m" style="font-size:15px">${d && d.sl ? 'służba' : ''}</span></div>${g.map((x) => kartaZr(x, `data-a="dzient" data-id="${iso}"`)).join('')}${bezT(iso) ? `<button class="zm" data-a="dzient" data-id="${iso}"><span>Bez treningu${bezDni()[iso] ? `<small>${bezDni()[iso]}</small>` : ''}</span>${i('dal', 20)}</button>` : `${d && !g.length ? d.p.map((id) => kartaPlan(id, `data-a="dzient" data-id="${iso}"`, 0)).join('') : ''}${!d && !g.length ? `<button class="zm" data-a="dzient" data-id="${iso}"><span>Brak wpisu</span>${i('dal', 20)}</button>` : ''}`}`; };
   return `<div class="s"><div class="w mz" style="margin-bottom:12px"><button class="ko" data-a="przes" data-id="-1" aria-label="Wcześniej">${i('wst', 20)}</button><button class="h" style="font-size:23px" data-a="tdzis">${MSCM[+msc.slice(5) - 1]} ${msc.slice(0, 4)}</button><button class="ko" data-a="przes" data-id="1" aria-label="Później">${i('dal', 20)}</button></div>
-  <div class="ka" style="padding:12px 8px"><div class="mi">${DN.map((x) => `<span>${x}</span>`).join('')}${'<span></span>'.repeat(nrD(p))}${[...Array(ile)].map((_, n) => { const iso = dd(p, n); const d = KAL[iso]; const g = GDN[iso] || []; const m = g.length ? zrobMin(iso) : planMin(d); const r = m ? Math.min(34, 23 + m / 12) : 0; return `<button class="${iso === wybr ? 'wyb' : ''} ${iso === DZIS ? 'dzis' : ''} ${d && d.sl ? 'sl' : ''}" data-a="wybierz" data-id="${iso}" aria-label="${dataS(iso)}"><b style="${r ? `width:${r}px;height:${r}px` : 'background:none'}">${n + 1}</b><u>${bezZnak(iso) || (g.length ? g.map(() => '<i class="z"></i>') : d ? d.p.map(() => '<i></i>') : []).slice(0, 4).join('')}</u></button>`; }).join('')}</div></div>
+  <div class="ka" style="padding:12px 8px"><div class="mi">${DN.map((x) => `<span>${x}</span>`).join('')}${'<span></span>'.repeat(nrD(p))}${[...Array(ile)].map((_, n) => { const iso = dd(p, n); const d = KAL[iso]; const g = GDN[iso] || []; const m = g.length ? zrobMin(iso) : planMin(d); const r = m ? Math.min(34, 23 + m / 12) : 0; return `<button class="${iso === wybr ? 'wyb' : ''} ${iso === DZIS ? 'dzis' : ''} ${d && d.sl ? 'sl' : ''}" data-a="wybierz" data-id="${iso}" aria-label="${dataS(iso)}"><b style="${r ? `width:${r}px;height:${r}px` : 'background:none'}">${n + 1}</b><u>${bezZnak(iso) || (g.length ? g.map(() => '<i class="z"></i>') : d ? d.p.map(() => '<i></i>') : []).slice(0, 4).join('')}</u></button>`; }).join('')}</div><p class="m podp">Przytrzymaj trening i przeciągnij na inny dzień.</p></div>
   <div class="wybd">${dzien(wybr)}</div><div class="ka"><h3>${zakres(ponD(wybr))}</h3><div class="w" style="gap:20px;flex-wrap:wrap">${[s.zr && [hm(s.zr), 'zrobione'], s.plan && [hm(s.plan), 'w planie'], s.km && [prz(s.km), 'km biegu'], s.up && [s.up, 'm w górę']].filter(Boolean).map(([a, b]) => `<span><b class="dl" style="font-size:30px;line-height:1">${a}</b><small class="m" style="display:block">${b}</small></span>`).join('') || '<span class="m">Bez treningów</span>'}</div></div>${[...Array(7)].map((_, n) => dd(ponD(wybr), n)).filter((x) => x !== wybr).map(dzien).join('')}</div>`;
 };
 // Dzień: karta, przebieg, plan obok wykonania, dokładna rozpiska
@@ -688,7 +688,7 @@ const KROK_KG = (c) => (/suwnica|brama/.test(CW[c].sp) ? 2.5 : /hant|ciężar/.t
 Object.keys(CW).forEach((c) => { if (KG0[c] === undefined) { KG0[c] = /kettlebell/.test(CW[c].sp) ? 16 : /piłka 8/.test(CW[c].sp) ? 8 : /hant|ciężar/.test(CW[c].sp) ? (/lekki/.test(CW[c].sp) ? 2 : 6) : /brama/.test(CW[c].sp) ? 10 : undefined; } });
 ['goblet', 'wioslok', 'walizka'].forEach((c) => { KG0[c] = 16; });
 const histKg = (c) => Magazyn.lista('ciezar').filter((x) => x.dane.cw === c).reverse();
-function wczytajKg() { Object.keys(KG).forEach((c) => { delete KG[c]; }); Object.entries(KG0).forEach(([c, v]) => { if (v !== undefined) { KG[c] = v; } }); Magazyn.lista('ciezar').reverse().forEach(({ dane: x }) => { if (CW[x.cw]) { KG[x.cw] = x.kg + (x.czysto ? KROK_KG(x.cw) : 0); } }); }
+function wczytajKg() { Object.keys(KG).forEach((c) => { delete KG[c]; }); Object.entries(KG0).forEach(([c, v]) => { if (v !== undefined) { KG[c] = v; } }); Magazyn.lista('ciezar').reverse().forEach(({ dane: x }) => { if (CW[x.cw]) { KG[x.cw] = Math.max(0, x.kg + (x.czysto ? KROK_KG(x.cw) : 0) - (x.mniej ? KROK_KG(x.cw) : 0)); } }); }
 
 const GARMIN = [...DANE.GAR]; const TRG = [...DANE.TR]; const ikT = (id, r) => (T[id] ? IKT(id) : { sila: 'sila', mob: 'mob' }[r] || 'serce');
 // Trening zapisany w aplikacji znika z listy, gdy ten sam przyszedł z zegarka
@@ -846,7 +846,7 @@ const BOLE = { nie: 'Nic', lokiec: 'Łokieć', ledzwie: 'Plecy', kolano: 'Kolano
 E.koniec = () => {
   const ser = sesja.wyn ? sesja.wyn.flat() : []; const t = T[sesja.id]; const kg = Math.round(ser.reduce((s, x) => s + x[0] * x[1], 0)); if (sesja.min === undefined) { sesja.min = sesja.od ? Math.max(1, Math.min(600, Math.round((Date.now() - sesja.od) / 6e4))) : t.min; }
   return `<div class="s"><div class="h h1" style="margin:10px 4px 4px">Koniec treningu</div><p class="m" style="margin:0 4px 16px">${t.n}</p><div class="ka"><div class="w mz"><span><b>Czas</b><small class="m" style="display:block">${ser.length ? `${ser.length} ${naSl(ser.length, 'seria', 'serie', 'serii')}${kg ? `, ${kg.toLocaleString('pl-PL')} kg razem` : ''}` : `w planie ${t.min} min`}</small></span><div class="w"><button class="ko" style="background:var(--ink);box-shadow:none" data-a="kmin" data-id="-5" aria-label="5 minut mniej">${i('minus')}</button><b class="dl" style="font-size:30px;min-width:70px;text-align:center">${sesja.min} min</b><button class="ko" style="background:var(--ink);box-shadow:none" data-a="kmin" data-id="5" aria-label="5 minut więcej">${i('plus')}</button></div></div></div>
-  <div class="ka"><h3>Jak było?</h3><div class="seg">${Object.entries(TRUD).map(([k, n]) => `<button class="${sesja.tr === k ? 'akt' : ''}" data-a="ktr" data-id="${k}">${n}</button>`).join('')}</div></div><div class="ka"><h3>Czy coś bolało?</h3><div class="zn">${Object.entries(BOLE).map(([k, n]) => `<button class="${sesja.bol === k ? 'akt' : ''}" style="${sesja.bol === k ? '' : 'background:var(--ink);box-shadow:none'}" data-a="kbol" data-id="${k}">${n}</button>`).join('')}</div></div><label class="ka" style="display:block"><h3>Notatka</h3><textarea class="inp" id="uwagi" rows="3" maxlength="600" placeholder="Na przykład: lewa noga słabsza">${esc(sesja.uw || '')}</textarea></label><button class="cz kol" data-a="zapiszT">Zapisz trening</button><button class="cz" style="margin-top:8px" data-a="porzuc">Nie zapisuj</button></div>`;
+  ${skalaRPE()}<div class="ka"><h3>Czy coś bolało?</h3><div class="zn">${Object.entries(BOLE).map(([k, n]) => `<button class="${sesja.bol === k ? 'akt' : ''}" style="${sesja.bol === k ? '' : 'background:var(--ink);box-shadow:none'}" data-a="kbol" data-id="${k}">${n}</button>`).join('')}</div></div><label class="ka" style="display:block"><h3>Notatka</h3><textarea class="inp" id="uwagi" rows="3" maxlength="600" placeholder="Na przykład: lewa noga słabsza">${esc(sesja.uw || '')}</textarea></label><button class="cz kol" data-a="zapiszT">Zapisz trening</button><button class="cz" style="margin-top:8px" data-a="porzuc">Nie zapisuj</button></div>`;
 };
 
 // ----- Historia, pomiary, ustawienia -----
@@ -896,9 +896,9 @@ Object.assign(AK, {
   kmin: (d) => { sesja.uw = $('#uwagi').value; sesja.min = Math.max(1, sesja.min + Number(d)); rysuj(true); }, ktr: (d) => { sesja.uw = $('#uwagi').value; sesja.tr = d; rysuj(true); }, kbol: (d) => { sesja.uw = $('#uwagi').value; sesja.bol = d; rysuj(true); },
   zapiszT: () => {
     const t = T[sesja.id]; const id = `t-${Date.now()}`; const bol = sesja.bol === 'nie' ? '' : sesja.bol; const g = new Date().toTimeString().slice(0, 5);
-    const l = [{ rodzaj: 'trening', id, data: DZIS, dane: { typ: t.baz || sesja.id, nazwa: t.n, rola: t.r, ik: IKT(sesja.id), min: sesja.min, godz: g, trudnosc: TRUD_L[sesja.tr], bolalo: bol, uwagi: $('#uwagi').value.trim(), serie: (sesja.cw || []).map((cw, n) => ({ cw, w: sesja.wyn[n] })) } }];
-    (sesja.cw || []).forEach((cw, n) => { const w2 = sesja.wyn[n]; if (!w2.length || !maKg(cw)) { return; } const p = serie(cw, T[sesja.id].s || 0, T[sesja.id]); const kg = Math.max(...w2.map((x) => x[1])); l.push({ rodzaj: 'ciezar', id: `${id}-${cw}`, data: DZIS, dane: { cw, kg, czysto: w2.length >= p.ile && w2.every((x) => x[0] >= p.pow && x[1] === kg) && sesja.tr !== 'ciezko' && !bol && !t.lzej } }); });
-    try { Magazyn.zapiszWiele(l); } catch { zapisDziala = false; } zapDzien(DZIS, { dodatki: [] }); czyscTrwa(); sesja = null; przelicz(); stos = [['dzis']]; rysuj(); komunikat(zapisDziala ? 'Trening zapisany' : 'Nie udało się zapisać');
+    const l = [{ rodzaj: 'trening', id, data: DZIS, dane: { typ: t.baz || sesja.id, nazwa: t.n, rola: t.r, ik: IKT(sesja.id), min: sesja.min, godz: g, trudnosc: sesja.rpe || TRUD_L[sesja.tr], bolalo: bol, uwagi: $('#uwagi').value.trim(), serie: (sesja.cw || []).map((cw, n) => ({ cw, w: sesja.wyn[n] })) } }];
+    (sesja.cw || []).forEach((cw, n) => { const w2 = sesja.wyn[n]; if (!w2.length || !maKg(cw)) { return; } const p = serie(cw, T[sesja.id].s || 0, T[sesja.id]); const kg = Math.max(...w2.map((x) => x[1])); l.push({ rodzaj: 'ciezar', id: `${id}-${cw}`, data: DZIS, dane: { cw, kg, czysto: w2.length >= p.ile && w2.every((x) => x[0] >= p.pow && x[1] === kg) && (sesja.rpe || TRUD_L[sesja.tr]) <= RPE_DODAJ && !bol && !t.lzej, mniej: (sesja.rpe || 0) >= RPE_UJMIJ } }); });
+    try { Magazyn.zapiszWiele(l); } catch { zapisDziala = false; } zapDzien(DZIS, { dodatki: [] }); czyscTrwa(); sesja = null; przelicz(); stos = [['dzis']]; rysuj(); komunikat(zapisDziala ? poZapisie(l) : 'Nie udało się zapisać');
   },
   wpis: (d) => idz('wpis', d), usunT: (d) => { const x = wpisT(d); arkusz(`<div class="h" style="font-size:26px;margin:0 4px 10px">Usunąć trening?</div><p class="m" style="margin:0 4px 16px">${x.dane.nazwa}, ${dataS(x.data)}. Znikną też zapisane w nim ciężary.</p><button class="cz kol" data-a="usunTak" data-id="${d}">Usuń</button><button class="cz" style="margin-top:8px;background:var(--ink);box-shadow:none" data-a="zamark">Zostaw</button>`); },
   usunTak: (d) => { const x = wpisT(d); [x, ...Magazyn.lista('ciezar').filter((c) => c.id.startsWith(`${d}-`))].forEach(Magazyn.usun); zamA(); przelicz(); stos.pop(); rysuj(); komunikat('Trening usunięty'); },
@@ -1606,5 +1606,50 @@ function najblizsze(od, ile, tyt) {
     return `<div class="nd"><button class="ndh" data-a="dzient" data-id="${iso}"><b>${nazwaDnia(iso)}</b><span class="m">${dataS(iso)}${d && d.sl ? ', służba' : ''}</span>${i('dal', 18)}</button><div class="ndt">${wiersze}</div>${!bz && pl.length && iso >= DZIS && !g.length ? `<button class="ndp" data-a="przenies" data-id="${iso}">Przestaw</button>` : ''}</div>`; }).join('')}</div>`;
 }
 AK.przesplan = () => { stos = [['plan']]; wybr = DZIS; msc = DZIS.slice(0, 7); rysuj(); };
+
+// ----- Ocena wysiłku 1-10 po treningu; od niej zależy ciężar na następny raz -----
+// Przykład: 7 i wszystkie serie zrobione = więcej kg, 9 = bez zmian, 10 = mniej kg
+const RPE_DODAJ = 8;
+const RPE_UJMIJ = 10;
+const RPE_OPIS = ['', 'Bardzo lekko', 'Bardzo lekko', 'Lekko', 'Lekko', 'Umiarkowanie', 'Umiarkowanie', 'Ciężko, ale z zapasem 3 powtórzeń', 'Ciężko, zapas 2 powtórzeń', 'Bardzo ciężko, zapas 1 powtórzenia', 'Do granic, bez zapasu'];
+function skalaRPE() {
+  const r = sesja.rpe || 0;
+  return `<div class="ka"><h3>Jak ciężko było, od 1 do 10?</h3><div class="rpe">${[...Array(10)].map((_, n) => `<button class="${r === n + 1 ? 'akt' : ''}" data-a="krpe" data-id="${n + 1}">${n + 1}</button>`).join('')}</div><p class="m" style="margin:8px 2px 0">${r ? `${RPE_OPIS[r]}. ${sesja.cw ? (r <= RPE_DODAJ ? 'Jeśli zrobiłeś wszystkie serie, następnym razem dodam ciężar.' : r >= RPE_UJMIJ ? 'Następnym razem zmniejszę ciężar.' : 'Następnym razem zostawię ten sam ciężar.') : ''}` : 'Oceń cały trening. 7-8 to dobry trening siłowy: ciężko, ale kilka powtórzeń zostaje w zapasie.'}</p></div>`;
+}
+AK.krpe = (d) => { sesja.uw = $('#uwagi').value; sesja.rpe = Number(d); sesja.tr = sesja.rpe <= 4 ? 'lekko' : sesja.rpe <= 6 ? 'ok' : 'ciezko'; rysuj(true); };
+function poZapisie(l) {
+  const c = l.filter((x) => x.rodzaj === 'ciezar'); const w = c.filter((x) => x.dane.czysto).length; const m = c.filter((x) => x.dane.mniej).length;
+  if (w) { return `Zapisane. Następnym razem więcej kg w ${w} ${naSl(w, 'ćwiczeniu', 'ćwiczeniach', 'ćwiczeniach')}`; }
+  if (m) { return 'Zapisane. Następnym razem trochę mniej kg'; }
+  return 'Trening zapisany';
+}
+
+// ----- Przeciąganie treningu palcem w kalendarzu na telefonie -----
+// Przytrzymaj dzień z treningiem pół sekundy, przesuń palec na inny dzień i puść: treningi zamienią się miejscami
+const PRZYTRZYMAJ_MS = 450;
+const LUZ_PX = 10;
+let dot = null;
+const dzienPod = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest('.mi button[data-id]'); };
+const moznaPrzen = (iso) => KAL[iso] && !GDN[iso] && iso >= DZIS;
+document.addEventListener('touchstart', (e) => {
+  const k = e.target.closest('.mi button[data-id]'); if (!k || !moznaPrzen(k.dataset.id) || e.touches.length > 1) { return; }
+  const t = e.touches[0]; dot = { z: k.dataset.id, x: t.clientX, y: t.clientY, tryb: 0 };
+  dot.czas = setTimeout(() => { if (!dot) { return; } dot.tryb = 1; k.classList.add('ciag'); if (navigator.vibrate) { navigator.vibrate(15); } }, PRZYTRZYMAJ_MS);
+}, { passive: true });
+document.addEventListener('touchmove', (e) => {
+  if (!dot) { return; } const t = e.touches[0];
+  if (!dot.tryb) { if (Math.hypot(t.clientX - dot.x, t.clientY - dot.y) > LUZ_PX) { clearTimeout(dot.czas); dot = null; } return; }
+  e.preventDefault(); const k = dzienPod(t.clientX, t.clientY);
+  document.querySelectorAll('.mi .nad').forEach((x) => { if (x !== k) { x.classList.remove('nad'); } });
+  if (k && k.dataset.id !== dot.z && moznaPrzen(k.dataset.id)) { k.classList.add('nad'); }
+}, { passive: false });
+document.addEventListener('touchend', (e) => {
+  if (!dot) { return; } clearTimeout(dot.czas); const d = dot; dot = null; if (!d.tryb) { return; }
+  e.preventDefault(); const t = e.changedTouches[0]; const k = dzienPod(t.clientX, t.clientY);
+  document.querySelectorAll('.mi .ciag, .mi .nad').forEach((x) => x.classList.remove('ciag', 'nad'));
+  if (!k || k.dataset.id === d.z || !moznaPrzen(k.dataset.id)) { return; }
+  const nazwa = T[KAL[d.z].p[0]].n; zamienDni(d.z, k.dataset.id); komunikat(`${nazwa} przeniesiony na ${DNP[nrD(k.dataset.id)].toLowerCase()}, ${dataS(k.dataset.id)}`);
+}, { passive: false });
+document.addEventListener('touchcancel', () => { if (dot) { clearTimeout(dot.czas); dot = null; } document.querySelectorAll('.mi .ciag, .mi .nad').forEach((x) => x.classList.remove('ciag', 'nad')); });
 
 skala(); rysuj();

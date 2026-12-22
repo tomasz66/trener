@@ -215,6 +215,11 @@ input.inp{resize:none}
 .najb .nd{border-top:1px solid var(--pow2);padding:10px 0}.najb .nd:first-of-type{border-top:0;padding-top:2px}.ndh{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:baseline;gap:8px;width:100%}.ndh b{font-size:17px}.ndh svg{margin-left:auto;align-self:center;color:var(--m)}.ndt{display:flex;flex-direction:column;gap:6px;margin-top:6px}.nt{display:flex;align-items:center;gap:10px}.nt b{flex:1;font-weight:600;font-size:16px}.nt em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:700}.nt.zr{opacity:.6}.ndp{all:unset;cursor:pointer;color:var(--akc);font-weight:600;font-size:14px;margin-top:6px}
 .wybd{background:var(--pow);border-radius:20px;padding:2px 14px 12px;margin:0 0 14px;box-shadow:inset 0 0 0 2px var(--akc)}
 @media(prefers-color-scheme:dark){.ndp{color:#6cb8ff}.wybd{box-shadow:inset 0 0 0 2px #6cb8ff}}
+.rpe{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.rpe button{height:48px;border-radius:12px;background:var(--pow2);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}.rpe button.akt{background:var(--akc);color:#fff}
+.mi button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.mi button.ciag{transform:scale(1.12);box-shadow:0 0 0 2px var(--akc)}.mi button.nad{background:color-mix(in srgb,var(--akc) 22%,transparent)}
+@media(prefers-color-scheme:dark){.rpe button.akt{background:#6cb8ff;color:#000}.mi button.ciag{box-shadow:0 0 0 2px #6cb8ff}}
+.podp{font-size:13px;text-align:center;margin:8px 0 0}
+.rpe button{display:grid;place-items:center;padding:0}
 
 @media (prefers-color-scheme:dark){
 /* ---------- CIEMNA PRÓBA: czerń, kolor dnia, biel ---------- */
