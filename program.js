@@ -576,7 +576,7 @@ E.dzis = () => {
   ${posilkiDzis()}`; // na komputerze w lewej kolumnie, w telefonie pod treningiem
   return `<div class="s szer">${pasG()}${pasTyg(ponD(DZIS))}
   <div class="siatka"><div>${KOMP() ? dalej : ''}</div>
-  <div><div class="ka"><h3>Trening na dziś<button data-a="idz" data-id="wybor">${jest ? 'Zrób jeszcze coś' : 'Zmień'}</button></h3>${jest ? planDzis(jest) + `<p style="font-weight:600;margin:18px 0 4px">Zrobione dzisiaj</p>` + jest.map((g) => kartaZr(g, g.iv ? `data-a="analiza" data-id="${g.iv}"` : '')).join('') : bezT(DZIS) ? bezKarta(DZIS) : `<button style="width:100%" data-a="trening" data-id="${id}"><div class="h" style="font-size:25px">${T[id].n}</div><div class="tk" style="all:unset"><div class="l" style="display:flex;gap:18px;align-items:center;margin-top:10px">${i(IKT(id), 28)}<span><b class="dl" style="font-size:34px;line-height:1">${hm(T[id].min)}</b> h</span><span><b class="dl" style="font-size:34px;line-height:1">${pktPlan(id)}</b> pkt</span></div></div><p class="m" style="margin:8px 0 12px">${T[id].po}${id !== KAL[DZIS].p[0] ? ` W planie jest ${T[KAL[DZIS].p[0]].n}.${forma === 'slabo' || RANO.stan !== 'brak' || gotP().p < PROG_LEKKO ? ' Dziś proponuję coś lżejszego.' : ''}` : ''}</p>${profil(id, 'du')}</button><button class="cz kol" style="margin-top:14px" data-a="trening" data-id="${id}">Zobacz trening</button>${dzien(DZIS).forma ? '' : `<p style="font-weight:600;margin:18px 0 8px">Jak się dziś czujesz?</p><div class="seg">${[['slabo', 'Słabo'], ['srednio', 'Średnio'], ['dobrze', 'Dobrze']].map(([k, w2]) => `<button class="${forma === k && !dzisId ? 'akt' : ''}" data-a="forma" data-id="${k}">${w2}</button>`).join('')}</div>`}<div style="margin-top:14px" class="bezk">${bezPrzycisk(DZIS)}</div>`}</div>${kartaTrener()}
+  <div><div class="ka"><h3>Trening na dziś<button data-a="idz" data-id="wybor">${jest ? 'Zrób jeszcze coś' : 'Zmień'}</button></h3>${jest ? planDzis(jest) + `<p style="font-weight:600;margin:18px 0 4px">Zrobione dzisiaj</p>` + jest.map((g) => `${kartaZr(g, g.iv ? `data-a="analiza" data-id="${g.iv}"` : '')}${g.iv && (g.bieg || g.ik === 'rower') ? `<button class="zm" data-a="analiza" data-id="${g.iv}"><span>Ocena trenera</span>${i('dal', 20)}</button>` : ''}`).join('') : bezT(DZIS) ? bezKarta(DZIS) : `<button style="width:100%" data-a="trening" data-id="${id}"><div class="h" style="font-size:25px">${T[id].n}</div><div class="tk" style="all:unset"><div class="l" style="display:flex;gap:18px;align-items:center;margin-top:10px">${i(IKT(id), 28)}<span><b class="dl" style="font-size:34px;line-height:1">${hm(T[id].min)}</b> h</span><span><b class="dl" style="font-size:34px;line-height:1">${pktPlan(id)}</b> pkt</span></div></div><p class="m" style="margin:8px 0 12px">${T[id].po}${id !== KAL[DZIS].p[0] ? ` W planie jest ${T[KAL[DZIS].p[0]].n}.${forma === 'slabo' || RANO.stan !== 'brak' || gotP().p < PROG_LEKKO ? ' Dziś proponuję coś lżejszego.' : ''}` : ''}</p>${profil(id, 'du')}</button><button class="cz kol" style="margin-top:14px" data-a="trening" data-id="${id}">Zobacz trening</button>${dzien(DZIS).forma ? '' : `<p style="font-weight:600;margin:18px 0 8px">Jak się dziś czujesz?</p><div class="seg">${[['slabo', 'Słabo'], ['srednio', 'Średnio'], ['dobrze', 'Dobrze']].map(([k, w2]) => `<button class="${forma === k && !dzisId ? 'akt' : ''}" data-a="forma" data-id="${k}">${w2}</button>`).join('')}</div>`}<div style="margin-top:14px" class="bezk">${bezPrzycisk(DZIS)}</div>`}</div>${kartaTrener()}
 ${KOMP() ? '' : dalej}</div>
   <div>${regen()}${cele()}</div></div></div>`;
 };
@@ -1316,7 +1316,7 @@ E.analiza = (iv) => {
   const pod = anPodobne(g, sz); const sP = (f) => srA(pod.map(f).filter((x) => x > 0));
   const por = pod.length >= MIN_PODOBNYCH ? [bieg && ['Tempo', naMin(Math.round(sek / g.km)), naMin(Math.round(srA(pod.map((x) => (x.ruch / x.metry) * 1000))))], ['Tętno', g.hr, Math.round(sP((x) => x.tetno))], bieg && kad && ['Kadencja', Math.round(kad), Math.round(sP((x) => kadB(x.kadencja, 1)))], bieg && ['Metrów na uderzenie serca', p2(naUderzenie((g.km * 1000) / sek, g.hr)), p2(sP((x) => naUderzenie(x.metry / x.ruch, x.tetno)))], bieg && !biez && g.dryf !== undefined && ['Dryf tętna', `${prz(g.dryf)}%`, `${prz(sP((x) => x.dryf))}%`]].filter((x) => x && x[1] && x[2] && x[2] !== 'NaN') : [];
   return `${gl}
-  ${bieg ? raportT(g, sz) : ''}
+  ${bieg ? raportT(g, sz) : g.ik === 'rower' ? raportR(g, sz) : ''}
   ${wk ? `<div class="ka">${wk}</div>` : ''}
   ${hr.length ? `<div class="ka"><h3>Czas w strefach tętna</h3><div class="pasS">${st.filter((x) => x[1]).map((x) => `<i style="flex:${x[1]};background:${x[2]}"></i>`).join('')}</div>${st.map((x) => `<div class="str2"><i style="background:${x[2]}"></i><span>${x[0]}</span><small class="m">${Math.round(((x[1] / hr.length) * sek) / 60)} min</small><b>${Math.round((x[1] / hr.length) * 100)}%</b></div>`).join('')}</div>` : ''}
   ${odc.length > 1 && bieg ? `<div class="ka"><h3>Kilometry</h3><table class="ant"><tr><th>km</th><th>Tempo</th><th>Tętno</th><th>Kadencja</th>${biez ? '' : '<th>W górę</th>'}</tr>${odc.map((o, n) => { const tp = o.sek / o.metry; return `<tr><td>${o.metry < 950 ? prz((n * 1000 + o.metry) / 1000) : n + 1}</td><td class="${najT.length > 2 && tp === fT ? 'naj' : najT.length > 2 && tp === wT ? 'naw' : ''}">${naMin(Math.round(tp * 1000))}</td><td>${o.tetno ? Math.round(o.tetno) : ''}</td><td>${o.kadencja ? Math.round(kadB(o.kadencja, 1)) : ''}</td>${biez ? '' : `<td>${o.wznios ? `${o.wznios} m` : ''}</td>`}</tr>`; }).join('')}</table>${najT.length > 2 ? '<p class="m" style="font-size:14px;margin-top:8px">Na zielono najszybszy kilometr, na pomarańczowo najwolniejszy.</p>' : ''}</div>` : ''}
@@ -1419,6 +1419,68 @@ function raportT(g, sz) {
   ${dob.length ? `<h4>Co wyszło dobrze</h4><ul class="ocl ok">${lista(dob)}</ul>` : ''}${pop.length ? `<h4>Co poprawić</h4><ul class="ocl uw">${lista(pop)}</ul>` : ''}
   <h4>Technika na następny bieg</h4>${techL.map((k) => `<div class="tech"><b>${TECH[k][0]}</b><p>${TECH[k][1]}</p></div>`).join('')}
   <h4>Co dalej</h4><ul class="ocl">${lista(dalej)}</ul>${f.biez ? '<p class="m" style="font-size:15px;margin-top:12px">Na bieżni zegarek liczy tempo z ruchu ręki. Jeśli dystans różni się od tego na bieżni, popraw go w zegarku po biegu, a Garmin sam się skalibruje.</p>' : ''}</div>`;
+}
+
+
+// ----- Ocena trenera po jeździe na rowerze i trenażerze (także Zwift) -----
+// Opiera się na tętnie, kadencji i czasie. Mocy w watach funkcja „intervals” na razie nie oddaje.
+const OCR = { mocnyUdzial: 25, srodekUdzial: 40, kadNiska: 75, kadDobra: 80, kadWysoka: 100, piciePo: 45 };
+const RODZ_R = {
+  spokojny: ['Spokojna jazda', 'budowanie wytrzymałości bez obciążania stawów'],
+  dlugi: ['Długa jazda', 'wytrzymałość na długim wysiłku i oszczędne gospodarowanie energią'],
+  mocny: ['Mocna jazda', 'podniesienie pułapu tlenowego i mocy nóg'],
+};
+const TECH_R = {
+  kadencja: ['Kadencja', 'Na płaskim trzymaj 80-95 obrotów na minutę. Gdy nogi zwalniają, zmień przełożenie na lżejsze, zamiast przepychać. Kolana dostają wtedy mniejsze obciążenie.'],
+  pozycja: ['Pozycja', 'Plecy długie, barki luźne, łokcie lekko ugięte. Co 10 minut wstań na kilkanaście sekund z siodełka, żeby odciążyć lędźwie.'],
+  lokcie: ['Dłonie i łokcie', 'Kierownicę trzymaj lekko i zmieniaj chwyt co kilka minut. Mocny ścisk przenosi napięcie na łokcie i kark.'],
+  siodelko: ['Siodełko', 'W najniższym położeniu pedału kolano ma być lekko ugięte. Jeśli biodra kołyszą się na boki, siodełko jest za wysoko. Ból z przodu kolana często oznacza, że jest za nisko.'],
+  chlodzenie: ['Chłodzenie', 'Na trenażerze ciało szybko się nagrzewa i tętno rośnie bez większej pracy nóg. Ustaw wentylator na klatkę piersiową i pij co 10-15 minut.'],
+};
+
+function raportR(g, sz) {
+  const hr = ((sz.wykres || {}).tetno || []).filter((x) => x > 0); const maxT = DANE.TETNO.maksymalne; const plan = zakresPlanu(g); const pid = KAL[g.d] && KAL[g.d].p.find((x) => IKT(x) === 'rower');
+  const udz = (a, b) => (hr.length ? Math.round((hr.filter((x) => x >= a && x < b).length / hr.length) * 100) : 0);
+  const mocno = udz(STREFY[3][1], 999); const srodek = udz(STREFY[2][1], STREFY[3][1]); const gora = plan ? plan.do : Math.round(maxT * UDZ_LATWY); const nad = udz(gora + 1, 999);
+  const planMocny = !!pid && T[pid].r === 'mocny'; const bylaMocna = mocno >= OCR.mocnyUdzial; const r = planMocny || bylaMocna ? 'mocny' : g.min >= OC.dlugiMin ? 'dlugi' : 'spokojny';
+  const dob = []; const pop = []; const tech = []; let wazne = 0;
+
+  // Intensywność względem planu, a bez planu względem rodzaju jazdy
+  if (!hr.length) {
+    pop.push('W tej jeździe nie ma tętna, więc nie ocenię, czy intensywność była dobra. Przed startem połącz ze Zwiftem pas na klatkę albo włącz w zegarku nadawanie tętna i wybierz go w Zwifcie jako czujnik.');
+  } else if (planMocny) {
+    if (bylaMocna) { dob.push(`Mocne odcinki wyszły mocno: ${mocno}% czasu w strefie 4 i wyżej.`); } else { pop.push(`Jak na mocny trening tętno było niskie: ${mocno}% czasu w strefie 4 i wyżej. Przy krótkich odcinkach tętno narasta z opóźnieniem, więc sprawdź też, czy nogi były naprawdę zmęczone.`); }
+  } else if (bylaMocna) {
+    if (pid) { pop.push(`W planie była spokojna jazda „${T[pid].n}”, a wyszła mocna: ${mocno}% czasu w strefie 4 i wyżej. Raz na jakiś czas to nic złego, ale licz ją jako mocny trening tygodnia.`); wazne += 1; } else { dob.push(`Solidna, mocna praca: ${mocno}% czasu w strefie 4 i wyżej. Jedna albo dwie takie jednostki w tygodniu wystarczą.`); }
+  } else if (nad <= OC.wZakresie) {
+    dob.push(`Intensywność trafiona: ${100 - nad}% czasu z tętnem do ${gora}. Tak buduje się wytrzymałość bez zbędnego zmęczenia.`);
+  } else if (srodek >= OCR.srodekUdzial) {
+    pop.push(`Aż ${srodek}% czasu w strefie 3. To za mocno na spokojną jazdę i za lekko na mocny trening. Następnym razem wybierz jedno: jedź tak, żeby swobodnie rozmawiać, albo zrób konkretne mocne odcinki.`); wazne += 1;
+  } else { pop.push(`Przez ${nad}% czasu tętno było powyżej ${gora}. Na spokojnej jeździe zmniejsz opór, gdy tętno zbliża się do tej granicy.`); }
+
+  // Dryf ma sens tylko przy dłuższej, równej jeździe
+  if (hr.length && r !== 'mocny' && g.min >= MIN_STALY && g.dryf !== undefined) {
+    if (g.dryf <= OC.dryfDobry) { dob.push(`Dryf tętna ${prz(g.dryf)}%: przy tym samym wysiłku tętno prawie nie rosło do końca.`); } else { pop.push(`Dryf tętna ${prz(g.dryf)}%: serce pracowało coraz ciężej przy podobnym wysiłku. Na trenażerze najczęstszą przyczyną jest przegrzanie, dlatego zacznij od wentylatora i picia.`); tech.push('chlodzenie'); }
+  }
+  const kad = (sz.trening || {}).kadencja || g.kad;
+  if (kad) {
+    if (kad < OCR.kadNiska) { pop.push(`Kadencja ${Math.round(kad)} obrotów na minutę jest niska. Wybierz lżejsze przełożenie i dojdź do około ${Math.round(kad) + 5}, potem stopniowo do 85.`); tech.unshift('kadencja'); } else if (kad >= OCR.kadDobra && kad <= OCR.kadWysoka) { dob.push(`Kadencja ${Math.round(kad)} obrotów na minutę jest dobra dla kolan i mięśni.`); }
+  }
+
+  const reszta = ['pozycja', 'lokcie', 'siodelko', 'chlodzenie', 'kadencja'].filter((x) => !tech.includes(x)); const n0 = Math.round(Date.parse(g.d) / 864e5) % reszta.length;
+  const techL = [...tech, ...reszta.slice(n0), ...reszta.slice(0, n0)].slice(0, 2);
+  const ocena = !hr.length ? ['sr', 'Jazda zaliczona, bez oceny tętna'] : pop.length > 1 || wazne ? ['sr', 'Dobry trening, z uwagami'] : pop.length ? ['sr', 'Dobry trening, z uwagą'] : ['ok', 'Bardzo dobry trening'];
+  const razem = (GDN[g.d] || []).filter((x) => x.ik === 'rower'); const dz = KAL[g.d]; const wcz = KAL[dd(g.d, -1)];
+  const kontekst = [razem.length > 1 && `Tego dnia były ${razem.length} jazdy, razem ${hm(sumaOd(razem, 'min'))} h.`, wcz && wcz.sl && 'Jechałeś dzień po służbie.', dz && dz.sl && 'To był dzień służby.'].filter(Boolean).join(' ');
+  const ciezki = r === 'mocny' || sumaOd(razem, 'min') >= OC.dlugiMin; const nast = Object.keys(KAL).sort().find((d) => d > g.d && KAL[d].p.length && !GDN[d]);
+  const dalej = [ciezki ? 'Następny dzień spokojnie albo wolne. Nogi po rowerze bywają ciężkie przy bieganiu, więc mocny bieg zostaw na później.' : 'Następnego dnia możesz trenować według planu.', ciezki ? 'W ciągu dwóch godzin zjedz posiłek z białkiem i węglowodanami, na przykład ryż z kurczakiem albo twaróg z pieczywem.' : 'Zjedz zwykły posiłek.', g.min >= OCR.piciePo || ciezki ? 'Na trenażerze traci się dużo wody. Wypij pół litra więcej niż zwykle.' : 'Uzupełnij płyny.', 'Rozciągnij przód bioder po minucie na stronę. Po siedzeniu na siodełku odciąża to lędźwie.', g.d >= DZIS && nast ? `Następny w planie: ${KAL[nast].p.map((x) => T[x].n).join(', ')}, ${DNP[nrD(nast)].toLowerCase()} ${dataS(nast)}.` : ''].filter(Boolean);
+  const lista = (l) => l.map((x) => `<li>${x}</li>`).join('');
+
+  return `<div class="ka ocena ${ocena[0]}"><h3>Ocena trenera</h3><div class="ocn">${ocena[1]}</div>
+  <p><b>Cel.</b> ${hr.length || pid ? `${RODZ_R[r][0]}: ${RODZ_R[r][1]}.` : 'Jazda na rowerze: wytrzymałość bez obciążania stawów.'}</p><p><b>Wykonanie.</b> ${hm(g.min)} h${g.km ? `, ${prz(g.km)} km` : ''}${g.hr ? `, średnie tętno ${g.hr}` : ''}. ${kontekst}</p>
+  ${dob.length ? `<h4>Co wyszło dobrze</h4><ul class="ocl ok">${lista(dob)}</ul>` : ''}${pop.length ? `<h4>Co poprawić</h4><ul class="ocl uw">${lista(pop)}</ul>` : ''}
+  <h4>Na następną jazdę</h4>${techL.map((k) => `<div class="tech"><b>${TECH_R[k][0]}</b><p>${TECH_R[k][1]}</p></div>`).join('')}
+  <h4>Co dalej</h4><ul class="ocl">${lista(dalej)}</ul></div>`;
 }
 
 
