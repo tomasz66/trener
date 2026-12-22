@@ -227,6 +227,8 @@ input.inp{resize:none}
 .skz{all:unset;cursor:pointer;color:var(--akc);font-weight:600;font-size:14px;margin-left:8px}@media(prefers-color-scheme:dark){.skz{color:#6cb8ff}}
 .ka h3 button[data-a=testy]{margin-left:auto}
 .filtr{all:unset;cursor:pointer;color:var(--akc);font-weight:600;font-size:15px;margin:2px 4px 12px;display:inline-block}@media(prefers-color-scheme:dark){.filtr{color:#6cb8ff}}
+.eop{font-size:19px;font-weight:600;line-height:1.35;margin-top:10px;max-width:330px}
+.eop::first-letter{text-transform:uppercase}
 
 @media (prefers-color-scheme:dark){
 /* ---------- CIEMNA PRÓBA: czerń, kolor dnia, biel ---------- */
