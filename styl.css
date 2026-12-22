@@ -229,6 +229,11 @@ input.inp{resize:none}
 .filtr{all:unset;cursor:pointer;color:var(--akc);font-weight:600;font-size:15px;margin:2px 4px 12px;display:inline-block}@media(prefers-color-scheme:dark){.filtr{color:#6cb8ff}}
 .eop{font-size:19px;font-weight:600;line-height:1.35;margin-top:10px;max-width:330px}
 .eop::first-letter{text-transform:uppercase}
+.ocp{font-weight:600;margin:10px 0 6px}.occ{display:flex;flex-wrap:wrap;gap:6px}.occ button{padding:9px 13px;border-radius:20px;background:var(--pow2);font-size:15px;font-weight:600}.occ button.akt{background:var(--akc);color:#fff}
+.cz[disabled]{opacity:.45}
+.pgl{display:flex;flex-wrap:wrap;gap:18px}.pgl span{display:flex;flex-direction:column}.pgl b{font-size:22px;font-variant-numeric:tabular-nums}.pgl small{font-size:13px;color:var(--m)}
+@media(prefers-color-scheme:dark){.occ button.akt{background:#6cb8ff;color:#000}}
+.wdz{margin:6px 0 18px}
 
 @media (prefers-color-scheme:dark){
 /* ---------- CIEMNA PRÓBA: czerń, kolor dnia, biel ---------- */

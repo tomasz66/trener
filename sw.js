@@ -1,0 +1,2 @@
+self.addEventListener('push', (e) => { const d = e.data ? e.data.json() : {}; e.waitUntil(self.registration.showNotification(d.t || 'Trener', { body: d.b || '', icon: 'ikona.png', badge: 'ikona.png', data: { u: d.u || './' } })); });
+self.addEventListener('notificationclick', (e) => { e.notification.close(); e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then((l) => { const w = l.find((x) => 'focus' in x); return w ? w.focus() : clients.openWindow(e.notification.data.u); })); });

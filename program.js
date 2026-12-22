@@ -578,7 +578,7 @@ E.dzis = () => {
   <div class="siatka"><div>${KOMP() ? dalej : ''}</div>
   <div><div class="ka"><h3>Trening na dziś<button data-a="idz" data-id="wybor">${jest ? 'Zrób jeszcze coś' : 'Zmień'}</button></h3>${jest ? planDzis(jest) + `<p style="font-weight:600;margin:18px 0 4px">Zrobione dzisiaj</p>` + jest.map((g) => kartaZr(g, g.iv ? `data-a="analiza" data-id="${g.iv}"` : '')).join('') : bezT(DZIS) ? bezKarta(DZIS) : `<button style="width:100%" data-a="trening" data-id="${id}"><div class="h" style="font-size:25px">${T[id].n}</div><div class="tk" style="all:unset"><div class="l" style="display:flex;gap:18px;align-items:center;margin-top:10px">${i(IKT(id), 28)}<span><b class="dl" style="font-size:34px;line-height:1">${hm(T[id].min)}</b> h</span><span><b class="dl" style="font-size:34px;line-height:1">${pktPlan(id)}</b> pkt</span></div></div><p class="m" style="margin:8px 0 12px">${T[id].po}${id !== KAL[DZIS].p[0] ? ` W planie jest ${T[KAL[DZIS].p[0]].n}.${forma === 'slabo' || RANO.stan !== 'brak' || gotP().p < PROG_LEKKO ? ' Dziś proponuję coś lżejszego.' : ''}` : ''}</p>${profil(id, 'du')}</button><button class="cz kol" style="margin-top:14px" data-a="trening" data-id="${id}">Zobacz trening</button><p style="font-weight:600;margin:18px 0 8px">Jak się dziś czujesz?</p><div class="seg">${[['slabo', 'Słabo'], ['srednio', 'Średnio'], ['dobrze', 'Dobrze']].map(([k, w2]) => `<button class="${forma === k && !dzisId ? 'akt' : ''}" data-a="forma" data-id="${k}">${w2}</button>`).join('')}</div><div style="margin-top:14px" class="bezk">${bezPrzycisk(DZIS)}</div>`}</div>${kartaTrener()}
 ${KOMP() ? '' : dalej}</div>
-  <div>${regen()}${cele()}<div class="ka"><h3>Wiedza na dziś</h3><button data-a="karta" data-id="${kw.id}"><b style="font-size:18px">${kw.t}</b><p class="m" style="margin-top:4px">${kw.l}</p></button></div></div></div></div>`;
+  <div>${regen()}${cele()}</div></div></div>`;
 };
 
 // Plan w telefonie: miesiąc na górze, pod nim wybrany tydzień jako karty
@@ -866,9 +866,10 @@ const stPost = E.postepy; E.postepy = () => { const l = Magazyn.lista('pomiar');
 const stDzis = E.dzis; E.dzis = () => {
   const tr = pamTrwa(); const ak = Object.keys(nauka).filter((u) => NAUKA[u] && krokN(u) < NAUKA[u].k.length); const ur = Object.keys(urazy).filter((u) => URAZY[u]); const o = Magazyn.lista('trening').find((x) => x.dane.bolalo && x.data >= dd(DZIS, -3) && URAZY[x.dane.bolalo] && !urazy[x.dane.bolalo]);
   const g = `${zapisDziala ? '' : '<div class="ka ost"><h3>Zapis nie działa</h3><p>Przeglądarka blokuje zapisywanie. Nic z dzisiejszych wpisów nie zostanie.</p></div>'}${tr ? `<div class="ka akte"><h3>Trening w trakcie</h3><p style="margin-bottom:12px">${T[tr.s.id].n}</p><div class="w"><button class="cz kol" data-a="wznowT">Wróć do treningu</button><button class="cz" style="background:var(--ink);box-shadow:none" data-a="porzuc">Porzuć</button></div></div>` : ''}${o ? `<button class="rz lew" data-a="uraz" data-id="${o.dane.bolalo}"><span class="sr"><span class="m">Zapisałeś ból, ${dataS(o.data)}</span><b>${URAZY[o.dane.bolalo].n}: zobacz spokojne ćwiczenia</b></span>${i('dal', 20)}</button>` : ''}`;
-  const d = `<div class="ka"><h3>Nauka<button data-a="idz" data-id="nauki">Wszystkie</button></h3>${(ak.length ? ak : ['zonglerka', 'rece']).slice(0, 2).map((u) => `<button class="rw" data-a="nauka" data-id="${u}"><span>${NAUKA[u].n}<small>${nauka[u] ? `Krok ${krokN(u) + 1}: ${NAUKA[u].k[krokN(u)][0].toLowerCase()}` : 'Zacznij od pierwszego kroku'}</small></span>${i('dal', 20)}</button>`).join('')}</div>${ur.length ? `<div class="ka"><h3>Po urazie</h3>${ur.map((u) => `<button class="rw" data-a="uraz" data-id="${u}"><span>${URAZY[u].n}<small>Etap ${urazy[u].e + 1}: ${URAZY[u].e[urazy[u].e][0].toLowerCase()}</small></span>${i('dal', 20)}</button>`).join('')}</div>` : ''}`;
-  return stDzis().replace('<div class="siatka">', `${g}<div class="siatka">`).replace('<div class="ka"><h3>Wiedza na dziś', `${d}<div class="ka"><h3>Wiedza na dziś`);
+  const d = `${ur.length ? `<div class="ka"><h3>Po urazie</h3>${ur.map((u) => `<button class="rw" data-a="uraz" data-id="${u}"><span>${URAZY[u].n}<small>Etap ${urazy[u].e + 1}: ${URAZY[u].e[urazy[u].e][0].toLowerCase()}</small></span>${i('dal', 20)}</button>`).join('')}</div>` : ''}`;
+  return stDzis().replace('<div class="siatka">', `${g}<div class="siatka">`).replace('<div class="ka"><h3>Fundamenty tygodnia', `${d}<div class="ka"><h3>Fundamenty tygodnia`);
 };
+function naukaKarta() { const ak = Object.keys(nauka).filter((u) => NAUKA[u] && krokN(u) < NAUKA[u].k.length); return `<div class="ka"><h3>Nauka<button data-a="idz" data-id="nauki">Wszystkie</button></h3>${(ak.length ? ak : ['zonglerka', 'rece']).slice(0, 2).map((u) => `<button class="rw" data-a="nauka" data-id="${u}"><span>${NAUKA[u].n}<small>${nauka[u] ? `Krok ${krokN(u) + 1}: ${NAUKA[u].k[krokN(u)][0].toLowerCase()}` : 'Zacznij od pierwszego kroku'}</small></span>${i('dal', 20)}</button>`).join('')}</div>`; }
 
 const raport = () => { const od = dd(DZIS, -28); const l = DANE.GAR.filter((g) => g.d >= od); const b = PRZEB.at(-1); const t = Magazyn.lista('trening').filter((x) => x.data >= od); const p = Magazyn.lista('pomiar')[0]; return [`Raport treningowy od ${dataK(od)} do ${dataK(DZIS)}`, `Kondycja ${Math.round(b.kondycja)}, zmęczenie ${Math.round(b.zmeczenie)}, świeżość ${zPlusem(b.swiezosc)}`, p ? `Ostatni pomiar (${dataS(p.data)}): ${[p.dane.waga && `${prz(p.dane.waga)} kg`, p.dane.pas && `pas ${prz(p.dane.pas)} cm`].filter(Boolean).join(', ')}` : '', '', 'Treningi:', ...l.map((g) => `${g.d} ${g.n}, ${g.min} min${g.km ? `, ${prz(g.km)} km` : ''}${g.hr ? `, tętno ${g.hr}` : ''}${g.up ? `, ${g.up} m w górę` : ''}`), ...Object.entries(bezDni()).filter(([k]) => k >= od && k <= DZIS && bezT(k)).map(([k, w]) => `${k} Bez treningu${w ? `, ${w.toLowerCase()}` : ''}`), '', t.some((x) => x.dane.uwagi || x.dane.bolalo) ? 'Uwagi i ból:' : '', ...t.filter((x) => x.dane.uwagi || x.dane.bolalo).map((x) => `${x.data} ${x.dane.nazwa}: ${[x.dane.bolalo && `bolało: ${BOLE[x.dane.bolalo] || x.dane.bolalo}`, x.dane.uwagi].filter(Boolean).join(', ')}`), '', 'Ciężary:', ...[...new Set(Magazyn.lista('ciezar').filter((x) => x.data >= od).map((x) => x.dane.cw))].map((c) => `${CW[c] ? CW[c].nazwa : c}: ${histKg(c).filter((x) => x.data >= od).map((x) => `${prz(x.dane.kg)} kg`).join(', ')}`)].filter((x, n, a) => x || a[n - 1]).join('\n'); };
 const komunikat = (t) => { const e = document.createElement('div'); e.className = 'kom'; e.setAttribute('role', 'status'); e.textContent = t; document.querySelectorAll('.kom').forEach((x) => x.remove()); document.body.append(e); setTimeout(() => e.remove(), 2600); };
@@ -1423,7 +1424,7 @@ function raportT(g, sz) {
 
 // ----- Trener na co dzień: rady rano i wieczorem, podsumowanie dnia i tygodnia, aktywne przerwy w sile -----
 const GODZ = () => { const q = new URLSearchParams(location.search).get('godz'); const d = new Date(); return q === null ? d.getHours() + d.getMinutes() / 60 : +q; };
-const RANO_OD = 8.25; // 8:15: od tej pory rady na nowy dzień, wcześniej jeszcze podsumowanie wczorajszego
+const RANO_OD = 6.5; // 6:30: od tej pory rady na nowy dzień (razem z porannym powiadomieniem), wcześniej jeszcze podsumowanie wczorajszego
 const WIECZOR = 15; // od tej godziny karta trenera pokazuje podsumowanie dnia zamiast rad na rano
 const SEN_DOBRY = 450; const SEN_MALO = 420; const SEN_ZLE = 360; // minuty snu: 7,5 h, 7 h, 6 h
 const HRV_NIZEJ = -10; const HRV_WYZEJ = 5; const SPOCZ_WYZEJ = 3; const MOCNY_PKT = 60; const ZMECZONY = -20;
@@ -1695,7 +1696,7 @@ const ZAM_BOL = {
   achilles: { pogo: 'lydkiz', skok: 'lydkiz', lydki: 'lydkiz', lydka1: 'lydkiz', lydkis: 'lydkiz', lyzwiarz: 'potwor' },
   bark: { nadglowe: 'grot', nadglowe2: 'grot', dipy: 'pompkik', kwyc: 'grot' },
 };
-const bolAktywne = () => { const od = dd(DZIS, -OKNO_BOLU); const n = {}; Magazyn.lista('trening').filter((x) => x.data >= od && x.dane.bolalo).forEach((x) => { n[x.dane.bolalo] = (n[x.dane.bolalo] || 0) + 1; }); return Object.entries(n).filter(([k, v]) => v >= ILE_BOLU && ZAM_BOL[k]).map(([k, v]) => [k, v]); };
+let bolAktywne = () => { const od = dd(DZIS, -OKNO_BOLU); const n = {}; Magazyn.lista('trening').filter((x) => x.data >= od && x.dane.bolalo).forEach((x) => { n[x.dane.bolalo] = (n[x.dane.bolalo] || 0) + 1; }); return Object.entries(n).filter(([k, v]) => v >= ILE_BOLU && ZAM_BOL[k]).map(([k, v]) => [k, v]); };
 const stStartS = startS;
 startS = function (id) {
   stStartS(id); if (!sesja || !sesja.cw || T[id].r !== 'sila' || id.startsWith('uraz_')) { return; }
@@ -1771,5 +1772,170 @@ const stPost2 = E.postepy;
 E.postepy = () => stPost2().replace('<div class="ka"><h3>Starty', `${testyKarta()}${silaKarta()}${tempoKarta()}${cialoPost()}<div class="ka"><h3>Starty`);
 let bzF = false;
 AK.filtry = () => { bzF = true; rysuj(true); };
+
+
+// ===== Dziś: ocena treningu z zegarka, lżejsza wersja dnia, pogoda i powietrze =====
+
+// ----- Ocena treningu z zegarka: same kliknięcia, zapis w dniu (rodzaj 'dzien', pole oc) -----
+// Przykład zapisu: dzien['2026-12-22'].oc['i201'] = { r: 7, b: 'lokiec', t: ['malosnu'] }
+const OCENY_DNI = 3;
+const WYSILEK = [[3, 'Lekko'], [5, 'W sam raz'], [7, 'Ciężko'], [9, 'Bardzo ciężko'], [10, 'Do granic']];
+const SAMOPOCZ = { energia: 'Pełen energii', zmeczony: 'Zmęczony', malosnu: 'Mało snu', nogi: 'Ciężkie nogi', stres: 'Stres', zimno: 'Zimno lub upał' };
+let ocT = null;
+const gidG = (g) => g.iv || `${g.d}-${g.g}`;
+function ocenyOd(od) {
+  const l = []; for (let iso = od; iso <= DZIS; iso = dd(iso, 1)) { const oc = (Magazyn.daj('dzien', iso) || {}).oc || {}; Object.entries(oc).forEach(([gid, v]) => { const g = (GDN[iso] || []).find((x) => gidG(x) === gid) || {}; l.push({ iso, gid, n: g.n, rola: g.rola, ik: g.ik, ...v }); }); }
+  Magazyn.lista('trening').filter((x) => x.data >= od && x.dane.trudnosc).forEach((x) => l.push({ iso: x.data, gid: x.id, n: x.dane.nazwa, rola: x.dane.rola, r: x.dane.trudnosc, b: x.dane.bolalo || '', t: [] }));
+  return l.sort((a, b) => (a.iso < b.iso ? -1 : 1));
+}
+const doOceny = () => { const l = []; for (let n = OCENY_DNI - 1; n >= 0; n -= 1) { const iso = dd(DZIS, -n); const oc = (Magazyn.daj('dzien', iso) || {}).oc || {}; const zap = Magazyn.lista('trening').filter((x) => x.data === iso); (GDN[iso] || []).filter((g) => g.min >= 10 && !oc[gidG(g)] && !zap.some((x) => x.dane.ik === g.ik)).forEach((g) => l.push([iso, g])); } return l; };
+function ocenaKarta() {
+  const l = doOceny(); if (!l.length) { return ''; }
+  const [iso, g] = l[0]; const gid = gidG(g); if (!ocT || ocT.gid !== gid) { ocT = { gid, iso, r: 0, b: 'nie', t: [] }; }
+  const kiedy = iso === DZIS ? 'dziś' : iso === dd(DZIS, -1) ? 'wczoraj' : dataS(iso);
+  const ch = (a, k, n, on) => `<button class="${on ? 'akt' : ''}" data-a="${a}" data-id="${k}">${n}</button>`;
+  return `<div class="ka ocz"><h3>Jak poszedł trening?${l.length > 1 ? `<span class="m" style="font-size:14px;font-weight:500">jeszcze ${l.length - 1}</span>` : ''}</h3><p class="m" style="margin:0 0 12px">${g.n}, ${kiedy}${g.g ? ` o ${g.g}` : ''}, ${hm(g.min)} h</p>
+  <p class="ocp">Jak ciężko było?</p><div class="occ">${WYSILEK.map(([r, n]) => ch('ocr', r, n, ocT.r === r)).join('')}</div>
+  <p class="ocp">Coś bolało?</p><div class="occ">${Object.entries(BOLE).map(([k, n]) => ch('ocb', k, n, ocT.b === k)).join('')}</div>
+  <p class="ocp">Jak się czułeś? <span class="m">możesz wybrać kilka</span></p><div class="occ">${Object.entries(SAMOPOCZ).map(([k, n]) => ch('oct', k, n, ocT.t.includes(k))).join('')}</div>
+  <div class="w" style="gap:8px;margin-top:14px"><button class="cz kol" style="flex:2" data-a="ocz" ${ocT.r ? '' : 'disabled'}>Zapisz</button><button class="cz" style="flex:1;background:var(--pow2);color:var(--t)" data-a="ocpom">Pomiń</button></div></div>`;
+}
+const zapOc = (v) => { const d = Magazyn.daj('dzien', ocT.iso) || {}; zapDzien(ocT.iso, { oc: { ...(d.oc || {}), [ocT.gid]: v } }); ocT = null; rysuj(true); };
+AK.ocr = (d) => { ocT.r = Number(d); rysuj(true); };
+AK.ocb = (d) => { ocT.b = d; rysuj(true); };
+AK.oct = (d) => { ocT.t = ocT.t.includes(d) ? ocT.t.filter((x) => x !== d) : [...ocT.t, d]; rysuj(true); };
+AK.ocz = () => { if (!ocT.r) { return; } zapOc({ r: ocT.r, b: ocT.b === 'nie' ? '' : ocT.b, t: ocT.t }); komunikat('Zapisane, dziękuję'); };
+AK.ocpom = () => zapOc({ r: 0, b: '', t: [], pom: 1 });
+
+// Ból z ocen treningów z zegarka liczy się tak samo jak ból zapisany w aplikacji
+bolAktywne = function () { const n = {}; ocenyOd(dd(DZIS, -OKNO_BOLU)).filter((x) => x.b).forEach((x) => { n[x.b] = (n[x.b] || 0) + 1; }); return Object.entries(n).filter(([k, v]) => v >= ILE_BOLU && ZAM_BOL[k]); };
+
+// ----- Jak Trener czyta oceny: proste reguły trenerskie, bez sztucznej inteligencji -----
+const CIEZKO = 9;
+const SPOKOJNY_CIEZKO = 7;
+const ILE_TAGOW = 2;
+function noweRady(iso) {
+  const r = []; const l = ocenyOd(dd(iso, -7)).filter((x) => x.r);
+  const dwa = l.slice(-2); if (dwa.length === 2 && dwa.every((x) => x.r >= CIEZKO)) { r.push(['uw', 'Dwa ostatnie treningi oceniłeś jako bardzo ciężkie. Organizm potrzebuje oddechu: dziś lżej albo krócej, nawet jeśli plan mówi inaczej.']); }
+  const sp = l.filter((x) => ['baza', 'mob'].includes(x.rola) && x.r >= SPOKOJNY_CIEZKO).at(-1); if (sp) { r.push(['uw', `Trening „${sp.n}” miał być spokojny, a oceniłeś go jako ciężki. To częsty znak zmęczenia. Przez 2 dni trzymaj tętno nisko i pilnuj snu.`]); }
+  const t = {}; l.forEach((x) => (x.t || []).forEach((k) => { t[k] = (t[k] || 0) + 1; }));
+  if (t.malosnu >= ILE_TAGOW) { r.push(['sr', `W tym tygodniu ${t.malosnu} razy zaznaczyłeś mało snu. Po służbie odeśpij przed treningiem, a mocniejsze jednostki przesuń na dzień po dobrej nocy.`]); }
+  if (t.nogi >= ILE_TAGOW) { r.push(['sr', 'Kilka razy z rzędu ciężkie nogi. Dorzuć 10 minut rolowania ud i łydek wieczorem, a najbliższy bieg zrób bardzo spokojnie.']); }
+  if (t.energia >= ILE_TAGOW && !r.length) { r.push(['ok', 'Ostatnio często masz dużo energii po treningach. Jeśli tak zostanie, w przyszłym tygodniu dołożę trochę więcej.']); }
+  return r;
+}
+const stRadyRano = radyRano;
+radyRano = function (iso) { return [...noweRady(iso), ...stRadyRano(iso)]; };
+
+// ----- Lżejsza wersja dnia: niska gotowość, krótka noc albo dwa bardzo ciężkie treningi -----
+const PROG_GOT = 40;
+const SEN_KROTKO = 360;
+function lzejszy(d) {
+  const id = d.p[0]; const t = T[id]; if (!t || t.r === 'mob' || t.min <= 25) { return null; }
+  if (d.k && T[d.k] && T[d.k].min < t.min && T[d.k].r !== 'mocny') { return d.k; }
+  return d.sl ? 'gumy' : 'mob';
+}
+function lzejKarta() {
+  const d = KAL[DZIS]; if (!d || GDN[DZIS] || bezT(DZIS) || d.lzej) { return ''; }
+  const g = gotP().p; const n = DANE.NOCE[DZIS] || {}; const dwa = ocenyOd(dd(DZIS, -7)).filter((x) => x.r).slice(-2);
+  const pow = g < PROG_GOT ? `gotowość ${g}%` : n.sen && n.sen < SEN_KROTKO ? `tylko ${hm(n.sen)} h snu` : dwa.length === 2 && dwa.every((x) => x.r >= CIEZKO) ? 'dwa bardzo ciężkie treningi z rzędu' : '';
+  const nowy = pow && lzejszy(d); if (!nowy) { return ''; }
+  return `<div class="ka uwg"><h3>Dziś lżej</h3><p>Powód: ${pow}. Zamiast „${T[d.p[0]].n}” proponuję ${T[nowy].n.toLowerCase()}, ${T[nowy].min} min. Mocniejszy trening przesuń na dzień po dobrej nocy.</p><button class="cz kol" style="margin-top:12px" data-a="lzej" data-id="${nowy}">Zamień na lżejszy</button></div>`;
+}
+AK.lzej = (nowy) => { const k = KAL[DZIS]; const st = k.p[0]; k.p = [nowy]; k.z = st; k.lzej = 1; dopasuj(k); odswiez(); komunikat(`Zamienione. ${T[st].n} czeka w „Zmień ten dzień”`); };
+
+// ----- Pogoda i powietrze: tylko oficjalne źródła -----
+// IMGW-PIB: stacja Katowice-Pyrzowice (temperatura, grunt, wiatr), posterunek Żarki (opad), ostrzeżenia dla powiatu.
+// GIOŚ: indeks jakości powietrza z najbliższej stacji z aktualnym indeksem, przez funkcję „poranek” (GIOŚ blokuje odczyt z przeglądarki).
+const IMGW = 'https://danepubliczne.imgw.pl/api/data';
+const STACJA_TEMP = '250190530';
+const STACJA_OPAD = '250190140';
+const POWIAT_IMGW = '2409';
+const NA_ZEWN = ['bieg', 'przysp', 'teren', 'gory', 'spacer', 'podbiegi', 'fartlek', 'ciagly'];
+const DO_SRODKA = { teren: ['trenspok', 'marsz'], gory: ['trenspok', 'marsz'], spacer: ['marsz', 'marsz'] };
+const POW_ZLE = ['Zły', 'Bardzo zły'];
+const POW_SREDNIE = ['Dostateczny'];
+let pogoda = null;
+async function pobierzPogode() {
+  const js = (u) => fetch(u).then((o) => (o.ok ? o.json() : null)).catch(() => null);
+  const [t, o, w] = await Promise.all([js(`${IMGW}/meteo/id/${STACJA_TEMP}`), js(`${IMGW}/meteo/id/${STACJA_OPAD}`), js(`${IMGW}/warningsmeteo`)]);
+  let pw = null; try { pw = (await Magazyn.funkcja('poranek', { powietrze: 1 })).powietrze || null; } catch { pw = null; }
+  const s = (t || [])[0] || {}; const z = (o || [])[0] || {};
+  pogoda = { temp: s.temperatura_powietrza !== null && s.temperatura_powietrza !== undefined ? Number(s.temperatura_powietrza) : null, grunt: s.temperatura_gruntu ? Number(s.temperatura_gruntu) : null, wiatr: s.wiatr_srednia_predkosc ? Number(s.wiatr_srednia_predkosc) : null, wilg: s.wilgotnosc_wzgledna ? Number(s.wilgotnosc_wzgledna) : null, opad: z.opad_10min ? Number(z.opad_10min) : 0, godz: (s.temperatura_powietrza_data || '').slice(11, 16), ostrz: (w || []).filter((x) => (x.teryt || []).includes(POWIAT_IMGW) && x.obowiazuje_do >= new Date().toISOString().slice(0, 10)), pw };
+  if (stos[stos.length - 1][0] === 'dzis') { rysuj(true); }
+}
+function ocenaPogody() {
+  if (!pogoda) { return null; } const p = pogoda; const pow = [];
+  const lod = p.ostrz.some((x) => /oblodzenie|gołoledź|marznąc/i.test(x.nazwa_zdarzenia)) || (p.grunt !== null && p.grunt <= 0.5 && (p.opad > 0 || p.wilg >= 95));
+  if (lod) { pow.push('ryzyko gołoledzi'); } if (p.temp !== null && p.temp <= -10) { pow.push(`mróz ${p.temp}°C`); } if (p.temp !== null && p.temp >= 27) { pow.push(`upał ${p.temp}°C`); }
+  p.ostrz.filter((x) => !/oblodzenie|gołoledź|marznąc/i.test(x.nazwa_zdarzenia)).forEach((x) => pow.push(`${x.nazwa_zdarzenia.toLowerCase()} (ostrzeżenie IMGW ${x.stopien} stopnia)`));
+  const pwz = p.pw && POW_ZLE.includes(p.pw.kat); const pws = p.pw && POW_SREDNIE.includes(p.pw.kat); if (pwz) { pow.push(`powietrze ${p.pw.kat.toLowerCase()}`); }
+  return { pow, zle: lod || pwz || (p.temp !== null && (p.temp <= -10 || p.temp >= 27)) || p.ostrz.some((x) => Number(x.stopien) >= 2), mocnyDoSrodka: pws };
+}
+function pogodaKarta() {
+  if (!pogoda) { return ''; } const p = pogoda; const oc = ocenaPogody(); const d = KAL[DZIS]; const id = d && d.p[0]; const b = id && (T[id].baz || id);
+  const zewn = id && !GDN[DZIS] && NA_ZEWN.includes(b); const rada = !zewn ? '' : oc.zle ? (DO_SRODKA[b] ? `Dziś lepiej w domu albo w pracy: ${T[DO_SRODKA[b][d.sl ? 1 : 0]].n.toLowerCase()}.` : 'Bieg zrób dziś na bieżni, w domu albo w pracy.') : oc.mocnyDoSrodka && T[id].r === 'mocny' ? 'Powietrze dostateczne: mocny bieg zrób na bieżni, spokojny może być na zewnątrz.' : '';
+  return `<div class="ka pog ${oc.zle && zewn ? 'uwg' : ''}"><h3>Pogoda i powietrze<span class="m" style="font-size:13px;font-weight:500">IMGW, GIOŚ${p.godz ? `, pomiar ${p.godz}` : ''}</span></h3><div class="pgl">${[p.temp !== null && [`${prz(p.temp)}°C`, 'powietrze'], p.grunt !== null && [`${prz(p.grunt)}°C`, 'przy gruncie'], p.wiatr !== null && [`${prz(p.wiatr)} m/s`, 'wiatr'], p.pw && [p.pw.kat, 'jakość powietrza']].filter(Boolean).map(([a, n]) => `<span><b>${a}</b><small>${n}</small></span>`).join('')}</div>${oc.pow.length ? `<p style="margin-top:10px"><b>Uwaga:</b> ${oc.pow.join(', ')}.</p>` : ''}${rada ? `<p style="margin-top:8px">${rada}</p>${oc.zle && DO_SRODKA[b] ? `<button class="cz kol" style="margin-top:12px" data-a="dosrodka" data-id="${DO_SRODKA[b][d.sl ? 1 : 0]}">Zamień</button>` : ''}` : ''}${p.pw ? `<p class="m" style="font-size:13px;margin-top:8px">Powietrze: stacja GIOŚ ${p.pw.st}.</p>` : ''}</div>`;
+}
+AK.dosrodka = (nowy) => { const k = KAL[DZIS]; const st = k.p[0]; k.p = [nowy]; k.z = st; dopasuj(k); odswiez(); komunikat(`Zamienione na: ${T[nowy].n.toLowerCase()}`); };
+
+// ----- Nauka i Wiedza na dziś przenoszę do zakładki Wiedza -----
+function wiedzaDzis() { const id = polecany(); const kw = KARTY.find((k) => k.id === { sila: 'spokojnie-80', baza: 'po-mocnym', mob: 'superkompensacja' }[T[id].r]) || KARTY[0]; return `<div class="ka"><h3>Wiedza na dziś</h3><button data-a="karta" data-id="${kw.id}"><b style="font-size:18px">${kw.t}</b><p class="m" style="margin-top:4px">${kw.l}</p></button></div>`; }
+const stWiedza = E.wiedza;
+E.wiedza = (...a) => { const h = stWiedza(...a); const k = h.indexOf('<div class="h h2">Działy'); const w = `<div class="wdz">${wiedzaDzis()}${naukaKarta()}</div>`; return k < 0 ? h : h.slice(0, k) + w + h.slice(k); };
+
+// ----- Wstawienie na ekran Dziś: najpierw ocena, potem lżej i pogoda, potem rady trenera -----
+const stDzis3 = E.dzis;
+E.dzis = () => { if (!pogoda) { pogoda = { pusta: 1, ostrz: [] }; pobierzPogode(); } const h = stDzis3(); const w = `${ocenaKarta()}${lzejKarta()}${pogoda.pusta ? '' : pogodaKarta()}`; return w ? h.replace('<div class="ka trd">', `${w}<div class="ka trd">`) : h; };
+
+
+// ===== Poranne powiadomienie o 6:30 i rady na cały dzień =====
+// Telefon zapisuje subskrypcję (ustawienia 'push') i krótki plan na 14 dni (ustawienia 'poranek').
+// Funkcja Supabase „poranek” o 6:30 wysyła z tego powiadomienie. Treść: plan dnia, śniadanie, ostrzeżenia IMGW.
+const VAPID_PUB = 'BOkXgu9EP65DP3RMk2qO44boTvwcYc2EYd9P4OybBc-u6RhVVZe5RdLrdYGErDoQsSVw1SNtnr3dvs7Ycj6QW3I';
+const DNI_POWIAD = 14;
+const pushMozna = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const zIOS = () => /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
+const b64u = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+
+// Krótki tekst na każdy dzień, np. „Wtorek, służba. Siła A 0:45. Śniadanie: owsianka z jabłkiem.”
+function tekstDnia(iso) {
+  const d = KAL[iso]; const tr = bezT(iso) ? 'Dzień bez treningu' : d ? d.p.map((id) => `${T[id].n} ${hm(T[id].min)}`).join(', ') : 'Bez planu';
+  let sn = ''; try { const m = menuNa(iso); sn = m && m[0] ? ` Śniadanie: ${PRZ[m[0][2]].nazwa.toLowerCase()}.` : ''; } catch { sn = ''; }
+  return `${DNP[nrD(iso)]}${d && d.sl ? ', służba' : ''}. ${tr}.${sn}`;
+}
+function zapiszPoranki() {
+  if (!(ust('push', {}).sub)) { return; }
+  const dni = {}; for (let n = 0; n < DNI_POWIAD; n += 1) { const iso = dd(DZIS, n); dni[iso] = tekstDnia(iso); }
+  const st = ust('poranek', {}); if (JSON.stringify(st.dni) !== JSON.stringify(dni)) { zapUst('poranek', { dni }); }
+}
+async function wlaczPush() {
+  if (!pushMozna()) { komunikat(zIOS() ? 'Najpierw dodaj Trenera do ekranu początkowego' : 'Ta przeglądarka nie obsługuje powiadomień'); return; }
+  if ((await Notification.requestPermission()) !== 'granted') { komunikat('Powiadomienia są zablokowane w ustawieniach telefonu'); return; }
+  try {
+    const r = await navigator.serviceWorker.ready; const s = (await r.pushManager.getSubscription()) || (await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUB) }));
+    zapUst('push', { sub: s.toJSON(), od: DZIS }); zapiszPoranki(); rysuj(true); komunikat('Poranne powiadomienie włączone');
+  } catch { komunikat('Nie udało się włączyć powiadomień'); }
+}
+AK.pushwl = () => { wlaczPush(); };
+AK.pushwyl = async () => { try { const r = await navigator.serviceWorker.ready; const s = await r.pushManager.getSubscription(); if (s) { await s.unsubscribe(); } } catch { /* trudno */ } zapUst('push', {}); rysuj(true); komunikat('Powiadomienia wyłączone'); };
+AK.pushproba = async () => { zapiszPoranki(); try { const o = await Magazyn.funkcja('poranek', { proba: 1 }); komunikat(o && o.wyslano ? 'Wysłane, za chwilę przyjdzie' : 'Funkcja „poranek” jeszcze nie działa'); } catch { komunikat('Funkcja „poranek” jeszcze nie działa'); } };
+function pushKarta() {
+  const on = !!ust('push', {}).sub;
+  const ios = zIOS() && !pushMozna() ? '<p class="m" style="margin-top:8px">Na iPhonie: w Safari dotknij Udostępnij, potem „Do ekranu początkowego”. Otwórz Trenera z nowej ikony i tam włącz powiadomienie.</p>' : '';
+  return `<div class="ka"><h3>Poranne powiadomienie</h3><p>Codziennie o 6:30: plan dnia, śniadanie i ostrzeżenia pogodowe IMGW. Zostaje w powiadomieniach na telefonie do końca dnia.</p>${ios}${on ? '<div class="w" style="gap:8px;margin-top:12px"><button class="cz kol" style="flex:1" data-a="pushproba">Wyślij próbne</button><button class="cz" style="flex:1;background:var(--pow2);color:var(--t)" data-a="pushwyl">Wyłącz</button></div>' : '<button class="cz kol" style="margin-top:12px" data-a="pushwl">Włącz</button>'}</div>`;
+}
+const stUst2 = E.ustawienia;
+E.ustawienia = (...a) => { const h = stUst2(...a); const k = h.indexOf('<div class="ka'); return k < 0 ? h + pushKarta() : h.slice(0, k) + pushKarta() + h.slice(k); };
+
+// ----- Rady „Na początek dnia” zostają do wieczora; po 15:00 dochodzi podsumowanie dnia -----
+const stKartaT = kartaTrener;
+kartaTrener = function () {
+  const h = GODZ(); const st = stKartaT(); zapiszPoranki();
+  const pw = !ust('push', {}).sub && pushMozna() ? '<button class="zm" data-a="pushwl" style="margin-top:8px"><span>Włącz poranne powiadomienie o 6:30</span>' + i('dal', 20) + '</button>' : '';
+  if (h < WIECZOR || h < RANO_OD) { return pw ? st.replace(/<\/div>$/, `${pw}</div>`) : st; }
+  return `<div class="ka trd"><h3>Na początek dnia<button data-a="podsum" data-id="${DZIS}">Więcej</button></h3>${listaR(radyRano(DZIS).slice(0, 4))}</div>${st}`;
+};
 
 skala(); rysuj();
