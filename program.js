@@ -1560,13 +1560,13 @@ function zamienniki(id, k, iso) {
   const m = menuNa(iso).map((x) => x[2]); const l = KOL[PRZ[id].ty].filter((x) => x !== id && !m.includes(x)); const s = (Math.round(Date.parse(iso) / DOBA) * 3 + k * 5) % Math.max(1, l.length);
   return [...l.slice(s), ...l.slice(0, s)].slice(0, ILE_ALT);
 }
-const altP = (id, k, iso) => `<div class="alt"><span class="m">Albo:</span>${zamienniki(id, k, iso).map((x) => `<button data-a="altpos" data-id="${x}" data-n="${k}" data-iso="${iso}">${kr(PRZ[x].nazwa)}</button>`).join('')}<button data-a="altwiecej" data-id="${k}" data-iso="${iso}">więcej</button></div>`;
+const altP = (id, k, iso) => `<div class="alt"><span class="m">Zamiast tego:</span>${zamienniki(id, k, iso).map((x) => `<button class="alt1" data-a="altpos" data-id="${x}" data-n="${k}" data-iso="${iso}">${obraz(PZD[x], 'ob mini')}<span><b>${kr(PRZ[x].nazwa)}</b><small>${PRZ[x].kcal} kcal, ${PRZ[x].bialko} g białka</small></span>${i('zam', 18)}</button>`).join('')}<button class="altw" data-a="altwiecej" data-id="${k}" data-iso="${iso}">Więcej propozycji</button></div>`;
 
 // Ekran Dziś: cała lista posiłków, bieżący wyróżniony, pod nim zamienniki
 function posilkiDzis() {
   const m = menuNa(DZIS); const z = zjedzone(DZIS); const b = biezacy(m, z);
   return `<div class="ka pdz2"><h3>Jedzenie dziś<button data-a="idz" data-id="jedzenie">Wszystko</button></h3>${m.map(([g, ro, id], k) => { const p = PRZ[id]; const zj = z.has(k);
-    return `<div class="pos ${k === b ? 'teraz' : ''} ${zj ? 'zj' : ''}"><button class="pos1" data-a="przepis" data-id="${id}">${k === b ? obraz(PZD[id]) : ''}<span class="sr"><span class="m">${ro}, ${g}${zj ? ', zjedzone' : k === b ? ', teraz' : ''}</span><b>${kr(p.nazwa)}</b><span class="m">${p.kcal} kcal, ${p.bialko} g białka</span></span>${zj ? i('ok', 20) : i('dal', 20)}</button>${zj ? '' : altP(id, k, DZIS)}</div>`; }).join('')}</div>`;
+    return `<section class="pos ${k === b ? 'teraz' : ''} ${zj ? 'zj' : ''}"><div class="posh"><b>${ro}</b><span>${zj ? 'zjedzone' : k === b ? 'teraz' : g}</span></div><button class="pos1" data-a="przepis" data-id="${id}">${obraz(PZD[id], 'ob srd')}<span class="sr"><b>${kr(p.nazwa)}</b><span class="m">${p.kcal} kcal, ${p.bialko} g białka</span></span>${zj ? i('ok', 20) : i('dal', 20)}</button>${zj ? '' : altP(id, k, DZIS)}</section>`; }).join('')}</div>`;
 }
 
 // Na zapas: dania na co najmniej 2 porcje, które dobrze stoją w lodówce; ryż i ryba krócej
@@ -1588,5 +1588,11 @@ Object.assign(AK, {
     for (let k = 0; k < n; k += 1) { const iso = dd(od, k); const m = menuNa(iso).map((x) => x[2]); m[OBIAD] = d; zapDzien(iso, { menu: m }); }
     wczytajDzien(); stos = [['jedzenie']]; rysuj(); komunikat(`${kr(PRZ[d].nazwa)}: obiad na ${n} ${naSl(n, 'dzień', 'dni', 'dni')}`); },
 });
+
+// Daniom bez własnego zdjęcia daję zdjęcie bardzo podobnej potrawy; reszta czeka na własne zdjęcia
+const PODOBNE = [[/^Kanapk|na grzance|Pasta rybna|Krakersy/, 'kanapki'], [/owsiank/i, 'owsianka'], [/[Zz]up/, 'zupa'], [/^Makaron|Gnocchi/, 'makaron'], [/[Ss]mażony ryż|Miska z tuńczykiem|z ryżem i jajkiem|z ryżem i wołowiną|z ryżem i brokułem/, 'ryz'], [/Łosoś|Dorsz|Ryba|Krewetki/, 'losos'], [/^Skyr|^Serek|^Twarożek|^Galaretka|^Koktajl/, 'miska'], [/Chili/, 'chili']];
+Object.keys(PRZ).forEach((id) => { if (FOTO[PZD[id]]) { return; } const x = PODOBNE.find(([r]) => r.test(PRZ[id].nazwa)); if (x && FOTO[x[1]]) { PZD[id] = x[1]; } });
+const PODOBNE_ID = { k3: 's9', k14: 's9', o32: 's9', k4: 'k13', s5: 'k13', s11: 's4', s14: 's4', s12: 's8', o16: 'o13', k9: 'o13', o30: 'o13', o24: 'o20', k5: 'o9', k6: 'o8', k7: 'o29', k12: 's15', p6: 'p18', k2: 'p13', k17: 'p13' };
+Object.entries(PODOBNE_ID).forEach(([id, z]) => { if (!FOTO[PZD[id]] && FOTO[PZD[z]]) { PZD[id] = PZD[z]; } });
 
 skala(); rysuj();
