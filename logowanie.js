@@ -79,12 +79,32 @@
     if (siec) { wczytaj(); } else { ekran('<p>Brak połączenia z bazą. Sprawdź internet i otwórz aplikację ponownie.</p>'); }
   }
   function logowanie() {
-    ekran('<form><label>E-mail<input class="inp" type="email" name="email" autocomplete="username" required></label><label>Hasło<input class="inp" type="password" name="haslo" autocomplete="current-password" required></label><p class="blad" role="alert"></p><button class="cz kol">Zaloguj</button></form>');
+    ekran('<form><label>E-mail<input class="inp" type="email" name="email" autocomplete="username" required></label><label>Hasło<input class="inp" type="password" name="haslo" autocomplete="current-password" required></label><p class="blad" role="alert"></p><button class="cz kol">Zaloguj</button></form><button class="zap" type="button">Nie pamiętam hasła</button>');
+    ek.querySelector('.zap').onclick = () => przypomnij(ek.querySelector('[name=email]').value.trim());
     ek.querySelector('form').onsubmit = async (e) => {
       e.preventDefault(); e.stopPropagation(); const f = new FormData(e.target); const b = ek.querySelector('button'); b.disabled = true;
       try { await Magazyn.zaloguj(f.get('email').trim(), f.get('haslo')); await wejdz(); } catch (x) { const el = ek.querySelector('.blad'); if (el) { el.textContent = /invalid login/i.test(x.message) ? 'Zły e-mail lub hasło.' : 'Nie udało się połączyć. Sprawdź internet i spróbuj ponownie.'; b.disabled = false; } }
     };
   }
-  Magazyn.start().then((jest) => (jest ? wejdz() : logowanie())).catch(() => ekran('<p>Przeglądarka blokuje zapisywanie. Wyłącz tryb prywatny i otwórz aplikację ponownie.</p>'));
+  // Przypomnienie hasła: Supabase wysyła mail z linkiem, link otwiera aplikację z formularzem nowego hasła
+  const HASLO_MIN = 8;
+  function przypomnij(email = '') {
+    ekran(`<form><p>Podaj e-mail, którym się logujesz. Wyślę na niego link do ustawienia nowego hasła.</p><label>E-mail<input class="inp" type="email" name="email" autocomplete="username" required value="${email.replace(/"/g, '')}"></label><p class="blad" role="alert"></p><button class="cz kol">Wyślij link</button></form><button class="zap" type="button">Wróć do logowania</button>`);
+    ek.querySelector('.zap').onclick = logowanie;
+    ek.querySelector('form').onsubmit = async (e) => {
+      e.preventDefault(); e.stopPropagation(); const b = ek.querySelector('button'); b.disabled = true;
+      try { await Magazyn.przypomnij(new FormData(e.target).get('email').trim()); ekran('<p>Wysłane. Otwórz mail od Supabase na tym telefonie i dotknij linku. Wrócisz tutaj i ustawisz nowe hasło.</p><p class="m">Jeśli maila nie ma, zajrzyj do spamu. Kolejny link można wysłać po kilku minutach.</p><button class="zap" type="button">Wróć do logowania</button>'); ek.querySelector('.zap').onclick = logowanie; } catch (x) { ek.querySelector('.blad').textContent = /rate|seconds/i.test(x.message) ? 'Link był wysłany przed chwilą. Odczekaj kilka minut.' : 'Nie udało się wysłać. Sprawdź internet i spróbuj ponownie.'; b.disabled = false; }
+    };
+  }
+  function noweHaslo() {
+    ekran(`<form><p>Ustaw nowe hasło. Co najmniej ${HASLO_MIN} znaków.</p><label>Nowe hasło<input class="inp" type="password" name="h1" autocomplete="new-password" minlength="${HASLO_MIN}" required></label><label>Powtórz hasło<input class="inp" type="password" name="h2" autocomplete="new-password" minlength="${HASLO_MIN}" required></label><p class="blad" role="alert"></p><button class="cz kol">Zapisz hasło</button></form>`);
+    ek.querySelector('form').onsubmit = async (e) => {
+      e.preventDefault(); e.stopPropagation(); const f = new FormData(e.target); const el = ek.querySelector('.blad'); const b = ek.querySelector('button');
+      if (f.get('h1') !== f.get('h2')) { el.textContent = 'Hasła się różnią.'; return; }
+      b.disabled = true;
+      try { await Magazyn.noweHaslo(f.get('h1')); history.replaceState(null, '', location.pathname); await wejdz(); } catch (x) { el.textContent = 'Nie udało się zapisać. Link mógł wygasnąć, wyślij nowy.'; b.disabled = false; }
+    };
+  }
+  Magazyn.start().then((jest) => (jest && Magazyn.ODZYSK ? noweHaslo() : jest ? wejdz() : logowanie())).catch(() => ekran('<p>Przeglądarka blokuje zapisywanie. Wyłącz tryb prywatny i otwórz aplikację ponownie.</p>'));
 })();
 

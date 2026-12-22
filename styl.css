@@ -179,6 +179,7 @@ nav button span{white-space:nowrap}@media(min-width:1100px){.s.szer .kafy{max-wi
 .wz-bieg .cz{font-size:17px}
 
 #start{position:fixed;inset:0;z-index:99;overflow:auto;background:var(--ink);color:var(--t);display:grid;place-items:center;padding:24px}#start[hidden]{display:none}.log{width:100%;max-width:380px;display:grid;gap:16px}.log h1{font-size:44px;margin:0}.log form{display:grid;gap:14px}.log label:not(.cz){display:grid;gap:6px;font-weight:600}.log .inp{background:var(--pow)}.log .cz{cursor:pointer}.log .blad{color:#a8201a;font-weight:600;margin:0;min-height:1.3em}
+.log .zap{background:none;border:0;color:var(--akc,#1a5be0);font:inherit;font-weight:600;padding:8px 0;cursor:pointer;justify-self:center}@media(prefers-color-scheme:dark){.log .zap{color:#6cb8ff}}
 
 /* ---------- Pas gotowości, kropki i strefy ---------- */
 .goto{position:relative;margin:calc(-16px - env(safe-area-inset-top)) -16px 14px;padding:calc(env(safe-area-inset-top) + 22px) 20px 4px;overflow:hidden}.goto .tlo,.goto .wyp{position:absolute;inset:0;-webkit-mask:linear-gradient(#000 50%,transparent 97%);mask:linear-gradient(#000 50%,transparent 97%)}.goto .tlo{background:var(--c2);opacity:.16}.goto .wyp{background:var(--c2);opacity:.26;width:var(--p)}@media(prefers-color-scheme:dark){.goto .wyp{opacity:1}}

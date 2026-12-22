@@ -4,6 +4,9 @@ const Magazyn = (() => {
   const KLUCZ = 'sb_publishable_8DCytm2QEotFhviBO4ljnw_AT4MAahy'; // publiczny z założenia, danych pilnuje logowanie
   const PROBA = new URLSearchParams(location.search).has('proba');
   const STRONA = 500;
+  // Link z maila „ustaw nowe hasło” niesie w adresie type=recovery; zapamiętujemy to, zanim klient wyczyści adres
+  const ODZYSK = /type=recovery/.test(location.hash);
+  const POWROT = location.origin + location.pathname;
   const klient = PROBA ? null : supabase.createClient(ADRES, KLUCZ);
   let kto = PROBA ? 'proba' : null;
   let wpisy = {};
@@ -38,6 +41,16 @@ const Magazyn = (() => {
     const { data, error } = await klient.auth.signInWithPassword({ email, password: haslo });
     if (error) { throw error; }
     otworz(data.user.id);
+  }
+
+  async function przypomnij(email) {
+    const { error } = await klient.auth.resetPasswordForEmail(email, { redirectTo: POWROT });
+    if (error) { throw error; }
+  }
+
+  async function noweHaslo(haslo) {
+    const { error } = await klient.auth.updateUser({ password: haslo });
+    if (error) { throw error; }
   }
 
   async function wyloguj() {
@@ -111,5 +124,5 @@ const Magazyn = (() => {
   }
 
   window.addEventListener('online', wyslij);
-  return { PROBA, start, zaloguj, wyloguj, pobierz, lista, daj, zapisz, zapiszWiele, usun, wszystko, funkcja, ustawStan: (f) => { naStan = f; } };
+  return { PROBA, ODZYSK, start, zaloguj, przypomnij, noweHaslo, wyloguj, pobierz, lista, daj, zapisz, zapiszWiele, usun, wszystko, funkcja, ustawStan: (f) => { naStan = f; } };
 })();
