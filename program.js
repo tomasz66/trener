@@ -93,7 +93,7 @@ const $ = (s) => document.querySelector(s);
 const { CW, PRZ, PROD, WIEDZA, FOTO } = DANE;
 const ROLE = { sila: 'Siła', baza: 'Spokojna baza', dlugi: 'Długi wysiłek', mocny: 'Mocny trening', mob: 'Mobilność' };
 const T = {
-  silaA: { n: 'Siła A', r: 'sila', min: 60, f: 'pompki', mono: 1, po: 'Całe ciało: nogi, plecy, klatka, barki, ramiona i brzuch. Ćwiczenia na nogi i górę ciała idą na zmianę.', cw: ['przysiad', 'wioslo', 'wycishl', 'mostek', 'nadglowe', 'brtri', 'pallof'] },
+  silaA: { n: 'Siła A', r: 'sila', min: 60, f: 'pompki', mono: 1, po: 'Całe ciało: krótkie skoki na start, potem nogi, plecy, klatka, barki, ramiona i brzuch. Ćwiczenia na nogi i górę ciała idą na zmianę.', cw: ['pogo', 'przysiad', 'wioslo', 'wycishl', 'mostek', 'nadglowe', 'brtri', 'pallof'] },
   siladom: { n: 'Siła w domu', r: 'sila', min: 40, f: 'kettle2', po: 'Jeden odważnik 16 kg wystarczy na całe ciało.', cw: ['goblet', 'pompki', 'wioslok', 'rdl1', 'lydka1', 'deska'] },
   bieg: { n: 'Bieg spokojny', r: 'baza', min: 45, f: 'park', po: 'Biegnij tak, żeby dało się rozmawiać pełnymi zdaniami.', et: [['Marsz i trucht', 5, 1], ['Spokojny bieg, tętno 120-140', 35, 2], ['Bardzo wolno', 5, 1]] },
   airbike: { n: 'Airbike spokojnie', r: 'baza', min: 40, f: 'rower', po: 'Wytrzymałość bez obciążania kolan.', et: [['Lekko', 5, 1], ['Równo, możesz rozmawiać', 30, 2], ['Lekko', 5, 1]] },
@@ -571,7 +571,7 @@ E.dzis = () => {
   const dalej = `${najblizsze(dd(DZIS, 1), DNI_NAJ - 1, 'Najbliższe dni')}
   ${posilkiDzis()}`; // na komputerze w lewej kolumnie, w telefonie pod treningiem
   return `<div class="s szer">${pasG()}${pasTyg(ponD(DZIS))}
-  <div class="siatka"><div>${trojka(PRZEB.at(-1))}${KOMP() ? dalej : ''}</div>
+  <div class="siatka"><div>${KOMP() ? dalej : ''}</div>
   <div><div class="ka"><h3>Trening na dziś<button data-a="idz" data-id="wybor">${jest ? 'Zrób jeszcze coś' : 'Zmień'}</button></h3>${jest ? planDzis(jest) + `<p style="font-weight:600;margin:18px 0 4px">Zrobione dzisiaj</p>` + jest.map((g) => kartaZr(g, g.iv ? `data-a="analiza" data-id="${g.iv}"` : '')).join('') : bezT(DZIS) ? bezKarta(DZIS) : `<button style="width:100%" data-a="trening" data-id="${id}"><div class="h" style="font-size:25px">${T[id].n}</div><div class="tk" style="all:unset"><div class="l" style="display:flex;gap:18px;align-items:center;margin-top:10px">${i(IKT(id), 28)}<span><b class="dl" style="font-size:34px;line-height:1">${hm(T[id].min)}</b> h</span><span><b class="dl" style="font-size:34px;line-height:1">${pktPlan(id)}</b> pkt</span></div></div><p class="m" style="margin:8px 0 12px">${T[id].po}${id !== KAL[DZIS].p[0] ? ` W planie jest ${T[KAL[DZIS].p[0]].n}.${forma === 'slabo' || RANO.stan !== 'brak' || gotP().p < PROG_LEKKO ? ' Dziś proponuję coś lżejszego.' : ''}` : ''}</p>${profil(id, 'du')}</button><button class="cz kol" style="margin-top:14px" data-a="trening" data-id="${id}">Zobacz trening</button><p style="font-weight:600;margin:18px 0 8px">Jak się dziś czujesz?</p><div class="seg">${[['slabo', 'Słabo'], ['srednio', 'Średnio'], ['dobrze', 'Dobrze']].map(([k, w2]) => `<button class="${forma === k && !dzisId ? 'akt' : ''}" data-a="forma" data-id="${k}">${w2}</button>`).join('')}</div><div style="margin-top:14px" class="bezk">${bezPrzycisk(DZIS)}</div>`}</div>${kartaTrener()}
 ${KOMP() ? '' : dalej}</div>
   <div>${regen()}${cele()}<div class="ka"><h3>Wiedza na dziś</h3><button data-a="karta" data-id="${kw.id}"><b style="font-size:18px">${kw.t}</b><p class="m" style="margin-top:4px">${kw.l}</p></button></div></div></div></div>`;
@@ -632,12 +632,11 @@ E.postepy = () => {
   return `<div class="s szer post"><div class="h h1" style="margin:0 2px 14px">Postępy</div>${KOMP() ? '' : trojka(a)}
   <div class="siatka"><div style="${KOMP() ? 'grid-column:span 2' : ''}"><div class="ka"><h3>Forma</h3>${wykresF()}<div class="seg" style="margin:14px 0 12px">${[[91, '3 miesiące'], [182, 'Pół roku'], [365, 'Rok']].map(([n, t]) => `<button class="${okres === n ? 'akt' : ''}" data-a="okres" data-id="${n}">${t}</button>`).join('')}</div><p>${opisF()}</p></div></div>
   <div>${KOMP() ? trojka(a) : ''}<div class="ka"><h3>Starty${plus('nowystart', 'Dodaj')}</h3>${starty.length ? starty.map((s, q) => { const n = odKiedy(s.d); return wiersz(s.n, `${dataK(s.d)}, ${s.g ? 'główny' : 'treningowy'}`, `${n < 0 ? 'za Tobą' : n === 0 ? 'dziś' : n === 1 ? 'jutro' : `za ${n} dni`} <button data-a="usunstart" data-id="${q}" aria-label="Usuń start" style="padding:8px;vertical-align:middle">${i('x', 18)}</button>`); }).join('') : '<p class="m">Nie masz wpisanego żadnego startu. Przed głównym startem plan skróci treningi przez ostatnie sześć dni.</p>'}</div>
-  <div class="ka"><h3>Buty${plus('nowebuty', 'Dodaj')}</h3>${buty.map((b) => { const km = b.km + BIEGI.filter((x) => x.data >= b.od).reduce((s, x) => s + x.km, 0); const p = Math.min(100, (km / b.lim) * 100); return `<div class="cel"><span>${b.n}, od ${dataK(b.od)}</span><div class="dl">${Math.round(km)} z ${b.lim} km</div><div class="pa"><i style="width:${p}%"></i></div></div>`; }).join('')}</div></div>
+  </div>
   <div class="ka"><h3>Godziny w tygodniu</h3><div class="sl7">${tyg.map(([p, m]) => `<div class="${p === ponD(DZIS) ? 'akt' : ''}" style="height:${(m / mxT) * 100}%" title="${zakres(p)}: ${czasS(m)}"></div>`).join('')}</div><div class="osie">${tyg.map(([, m]) => `<span>${prz(m / 60)}</span>`).join('')}</div><p class="m" style="font-size:15px;margin-top:8px">Ostatnie 12 tygodni, bieżący jeszcze trwa.</p></div>
   <div class="ka"><h3>Rekordy w biegu</h3>${r.dystanse.map((x) => wiersz(x.nazwa, `${prz(x.km)} km, ${dataK(x.data)}${x.wznios > 1000 ? `, ${x.wznios} m w górę` : ''}`, `<span class="dl" style="font-size:25px">${zegarS(x.sek)}</span>`)).join('')}${wiersz('Najdłuższy bieg', dataK(r.najdluzszy.data), `<span class="dl" style="font-size:25px">${prz(r.najdluzszy.km)} km</span>`)}${wiersz('Najwięcej w górę', dataK(r.najwyzszy.data), `<span class="dl" style="font-size:25px">${r.najwyzszy.wznios} m</span>`)}</div>
   <div class="ka"><h3>Jak mocno trenujesz</h3>${st.map(([n, m]) => pasek('', n, hm(m), m / mxS)).join('')}<p class="m" style="font-size:15px;margin-top:12px">Ostatnie 4 tygodnie, według średniego tętna całego treningu. Dokładny podział pojawi się po połączeniu z Intervals.</p></div>
-  <div class="ka" style="${KOMP() ? 'grid-column:span 2' : ''}"><h3>Dyscypliny w 2026 roku</h3>${dy.map(([k, m]) => pasek(k, DYSC[k], `${Math.round(m / 60)} h`, m / dy[0][1])).join('')}</div>
-  <div class="ka"><h3>Rok 2026</h3>${[['Czas ruchu', `${Math.round(suma(rok, 'min') / 60)} h`], ['Treningi', rok.length], ['Bieg', `${Math.round(suma(rok.filter((g) => g.bieg), 'km'))} km`], ['W górę', `${suma(rok, 'up').toLocaleString('pl-PL')} m`], ['Kalorie', `${Math.round(suma(rok, 'kcal') / 1000)} tys.`]].map(([n, v]) => `<div class="rg"><span>${n}</span><b class="dl">${v}</b></div>`).join('')}</div></div></div>`;
+  <div class="ka" style="${KOMP() ? 'grid-column:span 2' : ''}"><h3>Rok 2026</h3>${[['Czas ruchu', `${Math.round(suma(rok, 'min') / 60)} h`], ['Treningi', rok.length], ['Bieg', `${Math.round(suma(rok.filter((g) => g.bieg), 'km'))} km`], ['W górę', `${suma(rok, 'up').toLocaleString('pl-PL')} m`], ['Kalorie', `${Math.round(suma(rok, 'kcal') / 1000)} tys.`]].map(([n, v]) => `<div class="rg"><span>${n}</span><b class="dl">${v}</b></div>`).join('')}<div style="margin-top:16px">${dy.map(([k, m]) => pasek(k, DYSC[k], `${Math.round(m / 60)} h`, m / dy[0][1])).join('')}</div></div></div></div>`;
 };
 const stRys = rysuj; rysuj = function (z) { policzForme(); const e = stos[stos.length - 1][0]; if (KOMP() && e === 'plan') { stRys(z); if (!$('.kal')) { rysujK(); } return; } if ($('#kal').innerHTML) { $('#kal').innerHTML = ''; } stRys(z); };
 odswiez = function () { if ($('#kal').innerHTML) { rysujK(); } else { rysuj(true); } };
@@ -746,7 +745,7 @@ function bazaL() {
   return `<p class="m" style="margin:14px 4px 0">${l.length} ${naSl(l.length, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}</p>${Object.keys(PART).filter((k) => gr[k]).map((k) => `<div class="h h2" style="margin-top:20px">${PART[k]}</div><div class="siat">${gr[k].map((c) => wCw(c)).join('')}</div>`).join('') || '<p style="margin:10px 4px">Nic tu nie pasuje. Zdejmij jeden z filtrów.</p>'}`;
 }
 E.baza = () => `<div class="s szer"><div class="h h1" style="margin:0 2px 14px">Ćwiczenia</div><div class="kafy">${kaf('idz', 'wybor', 'Treningi', `${Object.values(T).filter((t) => !t.wer).length} gotowych`, 'zeg')}${kaf('gumy', 'guma', 'Z gumami', `${Object.keys(T).filter((t) => !T[t].wer && zeSprz(t, 'guma')).length} treningów`, 'mob')}${kaf('gumy', 'kettle', 'Z kettlebell', `${Object.keys(T).filter((t) => !T[t].wer && zeSprz(t, 'kettle')).length} treningów`, 'sila')}${AK.wyzwania ? kaf('wyzwania', '', 'Wyzwania', 'Podbiegi na bieżni', 'gory') : ''}${kaf('idz', 'urazy', 'Po urazie', `${Object.keys(URAZY).length} miejsc, po 3 etapy`, 'uraz')}${kaf('idz', 'nauki', 'Nauka', 'Żonglerka, stanie na rękach', 'nauka')}</div>
-  <label class="szuk">${i('szuk')}<input data-sz="baza" type="search" placeholder="Szukaj, np. łydka, kettlebell" value="${esc(bz.q)}" autocomplete="off"></label>${chip([['wszystkie', 'Całe ciało'], ...Object.entries(PART).filter(([k]) => k !== 'ca')], bz.p, 'bzp')}${chip([['wszedzie', 'Dowolny sprzęt'], ['dom', 'W domu'], ['praca', 'W pracy'], ['bez', 'Bez sprzętu'], ['guma', 'Z gumami'], ['kettle', 'Z kettlebell']], bz.m, 'bzm')}${chip([['wszystkie', 'Każdy cel'], ...Object.entries(CELE), ['ulub', 'Ulubione']], bz.c, 'bzc')}<div data-w="baza">${bazaL()}</div></div>`;
+  <label class="szuk">${i('szuk')}<input data-sz="baza" type="search" placeholder="Szukaj, np. łydka, kettlebell" value="${esc(bz.q)}" autocomplete="off"></label>${chip([['wszystkie', 'Całe ciało'], ...Object.entries(PART).filter(([k]) => k !== 'ca')], bz.p, 'bzp')}${bzF || bz.m !== 'wszedzie' || bz.c !== 'wszystkie' ? `${chip([['wszedzie', 'Dowolny sprzęt'], ['dom', 'W domu'], ['praca', 'W pracy'], ['bez', 'Bez sprzętu'], ['guma', 'Z gumami'], ['kettle', 'Z kettlebell']], bz.m, 'bzm')}${chip([['wszystkie', 'Każdy cel'], ...Object.entries(CELE), ['ulub', 'Ulubione']], bz.c, 'bzc')}` : '<button class="filtr" data-a="filtry">Filtry: sprzęt i cel</button>'}<div data-w="baza">${bazaL()}</div></div>`;
 function wykresC(c) {
   const l = histKg(c).slice(-12); if (!l.length) { return '<p class="m" style="margin:0 4px">Po pierwszym treningu zobaczysz tu swoje ciężary.</p>'; }
   const v = l.map((x) => x.dane.kg); const mx = Math.max(...v); const mn = Math.min(...v); const x = (n) => (l.length === 1 ? 177 : 14 + (n / (l.length - 1)) * 326); const y = (k) => 100 - ((k - mn) / (mx - mn || 1)) * 80;
@@ -1399,7 +1398,7 @@ function raportT(g, sz) {
   if (f.kad) { if (f.kad < OC.kadNiska) { pop.push(`Kadencja ${Math.round(f.kad)} kroków na minutę jest niska${f.krok ? ` przy kroku ${Math.round(f.krok * 100)} cm` : ''}. Podnieś ją o 6-8 kroków na minutę, do około ${Math.round(f.kad) + 7}, i trzymaj tak przez kilka tygodni. Nie biegnij przez to szybciej, tylko krótszym krokiem. Mniej obciążysz kolana, szczególnie na zbiegach.`); tech.unshift('kadencja'); } else if (f.kad >= OC.kadDobra) { dob.push(`Kadencja ${Math.round(f.kad)} kroków na minutę jest dobra. Krok jest krótki i szybki, kolana mniej pracują przy lądowaniu.`); } }
   if (f.kp && f.kk && f.kp - f.kk >= OC.kadSpadek) { pop.push(`Pod koniec kadencja spadła z ${Math.round(f.kp)} do ${Math.round(f.kk)}. Zmęczone nogi zaczynają stawiać dłuższy, cięższy krok. W ostatnich kilometrach myśl o szybkim rytmie stóp i wyprostowanej sylwetce.`); tech.push('sylwetka'); }
   if (r === 'gory' || f.upKm >= OC.gory) { tech.push('zbieg', 'podbieg'); } if (f.biez) { tech.push('bieznia'); } if (g.min >= OC.dlugiMin) { tech.push('jedzenie'); }
-  const reszta = ['sylwetka', 'rece', 'stopa', 'oddech', 'barki', 'luz', 'przyspieszenia', 'kadencja', 'buty'].filter((x) => !tech.includes(x)); const n0 = Math.round(Date.parse(g.d) / 864e5) % reszta.length; const techL = [...new Set([...tech, ...reszta.slice(n0), ...reszta.slice(0, n0)])].slice(0, 3);
+  const reszta = ['sylwetka', 'rece', 'stopa', 'oddech', 'barki', 'luz', 'przyspieszenia', 'kadencja'].filter((x) => !tech.includes(x)); const n0 = Math.round(Date.parse(g.d) / 864e5) % reszta.length; const techL = [...new Set([...tech, ...reszta.slice(n0), ...reszta.slice(0, n0)])].slice(0, 3);
   // Ocena ogólna
   const zle = wazne >= 2 || (latwy && f.nad > OC.nadZakres); const ocena = zle ? ['uw', 'Trening do poprawy'] : pop.length > 1 || wazne ? ['sr', 'Dobry trening, z uwagami'] : ['ok', 'Bardzo dobry trening'];
   const kontekst = [f.poSluzbie && 'Biegłeś dzień po służbie.', f.wSluzbe && 'To był dzień służby.', f.swiezosc !== null && f.swiezosc <= OC.zmeczony && `Świeżość przed treningiem wynosiła ${f.swiezosc}, czyli startowałeś zmęczony.`].filter(Boolean).join(' ');
@@ -1651,5 +1650,122 @@ document.addEventListener('touchend', (e) => {
   const nazwa = T[KAL[d.z].p[0]].n; zamienDni(d.z, k.dataset.id); komunikat(`${nazwa} przeniesiony na ${DNP[nrD(k.dataset.id)].toLowerCase()}, ${dataS(k.dataset.id)}`);
 }, { passive: false });
 document.addEventListener('touchcancel', () => { if (dot) { clearTimeout(dot.czas); dot = null; } document.querySelectorAll('.mi .ciag, .mi .nad').forEach((x) => x.classList.remove('ciag', 'nad')); });
+
+
+// ===== Drogowskaz: testy sprawności, siła, tempo przy tętnie, ciało, fundamenty tygodnia =====
+const DNI_TESTU = 56;
+const MAX_KOREKT = 2;
+
+// ----- Testy sprawności co 8 tygodni -----
+// k = klucz, n = nazwa, j = jednostka, cel = poziom zdrowego biegacza po czterdziestce, st = obie strony, kor = ćwiczenie na słabość
+const TESTY = [
+  { k: 'kostka', n: 'Kostka przy ścianie', j: 'cm', cel: 10, st: 1, kor: 'gkost', jak: 'Stań przodem do ściany. Ugnij kolano do ściany, pięta zostaje na ziemi. Odsuwaj stopę, aż kolano przestanie dotykać. Zapisz największą odległość palców od ściany.' },
+  { k: 'przysiad', n: 'Głęboki przysiad', j: 's', cel: 30, kor: 'glebokip', jak: 'Stopy na szerokość bioder, pięty na ziemi. Zejdź jak najniżej i trzymaj, najdłużej 60 sekund.' },
+  { k: 'noga', n: 'Jedna noga, oczy zamknięte', j: 's', cel: 20, st: 1, kor: 'rowno', jak: 'Ręce na biodrach, zamknij oczy. Czas kończy się, gdy druga stopa dotknie ziemi albo stopa podporowa się przesunie.' },
+  { k: 'lydka', n: 'Wspięcia na palce jedną nogą', j: 'razy', cel: 25, st: 1, kor: 'lydka1', jak: 'Na jednej nodze, palcem ręki trzymaj się ściany. Wspinaj się wysoko w rytmie raz na sekundę, aż do zmęczenia.' },
+  { k: 'deska', n: 'Deska bokiem', j: 's', cel: 60, st: 1, kor: 'deskab', jak: 'Na łokciu i boku stopy, biodra w linii z barkami. Trzymaj, aż biodra zaczną opadać.' },
+];
+const testyL = () => ust('testy', { l: [] }).l;
+const wynT = (w, t) => (t.st ? [w[t.k + 'L'], w[t.k + 'P']] : [w[t.k]]).filter((x) => x !== undefined && x !== '');
+const slabe = (w) => TESTY.filter((t) => { const v = wynT(w, t).map(Number); if (!v.length) { return false; } const mn = Math.min(...v); return mn < t.cel || (v.length === 2 && Math.max(...v) > mn * 1.15); });
+const testNaCzas = () => { const l = testyL(); return !l.length || odKiedy(l[0].d) <= -DNI_TESTU; };
+function testyKarta() {
+  const l = testyL(); const w = l[0]; const p = l[1];
+  const wiersz2 = (t) => { const v = w ? wynT(w, t) : []; const pv = p ? wynT(p, t) : []; const r = v.length && pv.length ? Math.min(...v.map(Number)) - Math.min(...pv.map(Number)) : null; const ok = v.length && !slabe(w).includes(t);
+    return `<div class="rg"><span><b>${t.n}</b><small>cel ${t.cel} ${t.j}${t.st ? ' na każdą stronę' : ''}</small></span><span style="text-align:right"><b class="dl">${v.length ? v.join(' / ') : '-'}</b>${r ? `<br><small class="${r > 0 ? 'lepiej' : 'gorzej'}">${r > 0 ? '+' : ''}${prz(r)} od ostatniego</small>` : v.length ? `<br><small class="${ok ? 'lepiej' : 'gorzej'}">${ok ? 'dobrze' : 'do poprawy'}</small>` : ''}</span></div>`; };
+  const sl = w ? slabe(w) : [];
+  return `<div class="ka"><h3>Testy sprawności<button data-a="testy">${w ? 'Nowy test' : 'Zrób test'}</button></h3>${w ? `<p class="m" style="margin:0 0 6px">Ostatnio ${dataK(w.d)}${testNaCzas() ? ', czas na kolejny' : `, następny za ${DNI_TESTU + odKiedy(w.d)} dni`}.</p>${TESTY.map(wiersz2).join('')}${sl.length ? `<p style="margin-top:10px">Do każdego treningu siły dokładam: ${sl.slice(0, MAX_KOREKT).map((t) => CW[t.kor].nazwa.toLowerCase()).join(' i ')}.</p>` : ''}` : '<p>Pięć prostych prób, razem 15 minut. Powtarzamy je co 8 tygodni i od razu widać, czy nogi, stopy i tułów są sprawniejsze. Słabą stronę dokładam do treningów siły.</p>'}</div>`;
+}
+E.testy = () => `<div class="s">${gora('Testy sprawności')}<p class="m" style="margin:0 4px 14px">Zrób je po krótkiej rozgrzewce, w butach albo boso, zawsze tak samo. Wpisz to, co masz. Pola możesz zostawić puste.</p><form data-f="testy">${TESTY.map((t) => `<div class="ka"><h3>${t.n}</h3><p class="m" style="margin:0 0 12px">${t.jak} Cel: ${t.cel} ${t.j}.</p><div class="w" style="gap:12px">${(t.st ? [['L', 'Lewa'], ['P', 'Prawa']] : [['', 'Wynik']]).map(([s, n]) => `<label style="flex:1"><span class="m" style="display:block;font-size:14px;margin-bottom:4px">${n}, ${t.j}</span><input class="inp" name="${t.k}${s}" type="number" inputmode="decimal" min="0" max="300" step="0.5"></label>`).join('')}</div></div>`).join('')}<button class="cz kol" type="submit">Zapisz wyniki</button></form></div>`;
+FORMY.testy = (f) => { const w = { d: DZIS }; TESTY.forEach((t) => { (t.st ? [t.k + 'L', t.k + 'P'] : [t.k]).forEach((k) => { const v = f.get(k); if (v !== '' && v !== null) { w[k] = Number(String(v).replace(',', '.')); } }); }); if (Object.keys(w).length < 2) { return false; } zapUst('testy', { l: [w, ...testyL().filter((x) => x.d !== DZIS)] }); komunikat('Wyniki zapisane'); stos = [['postepy']]; return true; };
+AK.testy = () => idz('testy');
+ZAKL.testy = 'post';
+
+// ----- Ciało pod kontrolą: ból z ostatnich 14 dni zmienia ćwiczenia w treningu siły -----
+const OKNO_BOLU = 14;
+const ILE_BOLU = 2;
+const ZAM_BOL = {
+  lokiec: { mlotek: 'lokiecizo', brbic: 'lokiecizo', mlotekw: 'lokiecizo', podciag: 'odwrotne', podciaganie: 'odwrotne', zwis: 'deskan', kolanaz: 'robakm' },
+  ledzwie: { sklon: 'noga1', ciagkb: 'noga1', rdl1: 'noga1', swing: 'mostek1', przysiad: 'wejscie', nadglowe2: 'nadglowe', farmer: 'pallof' },
+  kolano: { wykrok: 'mostek', wykrokh: 'mostek', bulgar: 'noga1', przysiad: 'krzeslo', pistolet: 'krzeslo', skok: 'mostek1', pogo: 'lydki', lyzwiarz: 'potwor' },
+  achilles: { pogo: 'lydkiz', skok: 'lydkiz', lydki: 'lydkiz', lydka1: 'lydkiz', lydkis: 'lydkiz', lyzwiarz: 'potwor' },
+  bark: { nadglowe: 'grot', nadglowe2: 'grot', dipy: 'pompkik', kwyc: 'grot' },
+};
+const bolAktywne = () => { const od = dd(DZIS, -OKNO_BOLU); const n = {}; Magazyn.lista('trening').filter((x) => x.data >= od && x.dane.bolalo).forEach((x) => { n[x.dane.bolalo] = (n[x.dane.bolalo] || 0) + 1; }); return Object.entries(n).filter(([k, v]) => v >= ILE_BOLU && ZAM_BOL[k]).map(([k, v]) => [k, v]); };
+const stStartS = startS;
+startS = function (id) {
+  stStartS(id); if (!sesja || !sesja.cw || T[id].r !== 'sila' || id.startsWith('uraz_')) { return; }
+  const zm = []; bolAktywne().forEach(([k]) => { sesja.cw = sesja.cw.map((c) => { const z = ZAM_BOL[k][c]; if (z && CW[z] && !sesja.cw.includes(z)) { zm.push(CW[z].nazwa); return z; } return c; }); });
+  const w = testyL()[0]; const dod = w ? slabe(w).map((t) => t.kor).filter((c) => CW[c] && !sesja.cw.includes(c)).slice(0, MAX_KOREKT) : [];
+  sesja.cw = [...sesja.cw, ...dod]; sesja.wyn = sesja.cw.map((_, n) => sesja.wyn[n] || []); ustaw(); rysuj(true);
+  const tx = [zm.length && `Ze względu na ból: ${zm.join(', ').toLowerCase()}`, dod.length && `Z testów: ${dod.map((c) => CW[c].nazwa.toLowerCase()).join(', ')}`].filter(Boolean); if (tx.length) { komunikat(tx.join('. ')); }
+};
+function cialoDzis() {
+  const a = bolAktywne(); if (!a.length) { return ''; }
+  return `<div class="ka uwg"><h3>Ciało pod kontrolą</h3>${a.map(([k, v]) => `<p>${BOLE[k]} ${k === 'ledzwie' ? 'bolały' : 'bolał'} ${v} razy w ostatnich 14 dniach. W treningach siły podmieniam ćwiczenia, które ${k === 'ledzwie' ? 'je' : 'go'} obciążają, na łagodniejsze. Wrócę do zwykłych, gdy ból ustąpi.</p>`).join('')}</div>`;
+}
+function cialoPost() {
+  const tyg = [...Array(8)].map((_, n) => dd(ponD(DZIS), -7 * (7 - n))); const l = Magazyn.lista('trening').filter((x) => x.data >= tyg[0] && x.dane.bolalo);
+  const miejsca = [...new Set(l.map((x) => x.dane.bolalo))];
+  return `<div class="ka"><h3>Ciało</h3>${miejsca.length ? `${miejsca.map((k) => `<div class="rg"><span>${BOLE[k] || k}</span><span class="bkr">${tyg.map((p) => { const n = l.filter((x) => x.dane.bolalo === k && x.data >= p && x.data <= dd(p, 6)).length; return `<i class="${n ? 'b' + Math.min(n, 3) : ''}" title="${zakres(p)}: ${n}"></i>`; }).join('')}</span></div>`).join('')}<p class="m" style="font-size:14px;margin-top:8px">Ostatnie 8 tygodni. Kropka to tydzień, w którym coś bolało po treningu.</p>` : '<p>W ostatnich 8 tygodniach nic nie bolało po treningach zapisanych w aplikacji.</p>'}</div>`;
+}
+
+// ----- Siła: ciężary głównych ćwiczeń -----
+const SILA_GL = ['przysiad', 'wykrok', 'wycisk', 'wycishl', 'wioslo', 'podciag', 'mostek', 'nadglowe'];
+function silaKarta() {
+  const l = SILA_GL.filter((c) => histKg(c).length);
+  if (!l.length) { return '<div class="ka"><h3>Siła</h3><p>Tu zobaczysz, jak rosną ciężary w przysiadzie, wykroku, wyciskaniu i przyciąganiu. Wystarczy, że każdy trening siły w pracy prowadzisz w aplikacji i na końcu klikasz Zapisz trening.</p></div>'; }
+  return `<div class="ka"><h3>Siła</h3>${l.map((c) => { const h = histKg(c); const r = h.at(-1).dane.kg - h[0].dane.kg; return `<div style="margin-bottom:14px"><div class="w mz"><b>${CW[c].nazwa}</b><span class="dl">${prz(h.at(-1).dane.kg)} kg${r ? ` <small class="${r > 0 ? 'lepiej' : 'gorzej'}">${r > 0 ? '+' : ''}${prz(r)} od ${dataK(h[0].data)}</small>` : ''}</span></div>${h.length > 1 ? wykresC(c) : ''}</div>`; }).join('')}</div>`;
+}
+
+// ----- Tempo i kadencja przy tym samym, spokojnym tętnie -----
+// Bieg 3 km lub dłuższy, średnie tętno 118-135, bez gór (najwyżej 20 m w górę na kilometr)
+const TETNO_OD = 118;
+const TETNO_DO = 135;
+const biegiWsz = () => { const m = new Map(); BIEGI.forEach((b) => m.set(`${b.data}-${Math.round(b.km * 10)}`, { d: b.data, km: b.km, sek: b.sek || b.min * 60, hr: b.tetno, up: b.wznios || 0 })); DANE.GAR.filter((g) => g.bieg).forEach((g) => m.set(`${g.d}-${Math.round(g.km * 10)}`, { d: g.d, km: g.km, sek: g.sek || g.min * 60, hr: g.hr, up: g.up || 0, kad: kadB(g.kad, 1) })); return [...m.values()]; };
+const MSC_D = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+const TEMPO_MAX = 450;
+const ILE_MSC = 3;
+const tempoKm = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+const mediana = (v) => { const s = [...v].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
+function tempoKarta() {
+  const ms = [...Array(12)].map((_, n) => { const d = new Date(Date.UTC(+DZIS.slice(0, 4), +DZIS.slice(5, 7) - 1 - (11 - n), 1)); return d.toISOString().slice(0, 7); });
+  const b = biegiWsz().filter((x) => x.km >= 3 && x.hr >= TETNO_OD && x.hr <= TETNO_DO && x.up / x.km <= 20 && x.sek / x.km <= TEMPO_MAX && x.d >= ms[0]);
+  const w = ms.map((m) => { const l = b.filter((x) => x.d.startsWith(m)); const k = l.filter((x) => x.kad).map((x) => x.kad); return { m, n: l.length, t: l.length ? mediana(l.map((x) => x.sek / x.km)) : 0, kad: k.length ? Math.round(mediana(k)) : 0 }; });
+  const z = w.filter((x) => x.n); if (z.length < 2) { return '<div class="ka"><h3>Tempo przy spokojnym tętnie</h3><p>Za mało spokojnych biegów, żeby pokazać zmianę.</p></div>'; }
+  const mx = Math.max(...z.map((x) => x.t)); const mn = Math.min(...z.map((x) => x.t)); const sr3 = (l) => mediana(b.filter((x) => l.some((m) => x.d.startsWith(m.m))).map((x) => x.sek / x.km)); const pocz = z.slice(0, ILE_MSC); const kon = z.slice(-ILE_MSC); const r = z.length >= ILE_MSC * 2 ? Math.round(sr3(kon) - sr3(pocz)) : Math.round(z.at(-1).t - z[0].t); const odM = MSC_D[+z[0].m.slice(5) - 1]; const kz = z.filter((x) => x.kad);
+  return `<div class="ka"><h3>Tempo przy spokojnym tętnie</h3><p class="m" style="margin:0 0 10px">Biegi od 3 km ze średnim tętnem ${TETNO_OD}-${TETNO_DO}, bez gór i marszu. Porównuję pierwsze i ostatnie 3 miesiące. Wyższy słupek to szybsze tempo przy tym samym wysiłku.</p><div class="tps">${w.map((x) => `<div><i style="height:${x.n ? 30 + ((mx - x.t) / (mx - mn || 1)) * 70 : 0}%"></i><small>${x.n ? tempoKm(x.t) : ''}</small><span>${MSCM[+x.m.slice(5) - 1].slice(0, 3).toLowerCase()}</span></div>`).join('')}</div>
+  <p style="margin-top:12px">${r < 0 ? `Od ${odM} biegasz szybciej o ${-r} s na kilometr przy tym samym tętnie. Wytrzymałość rośnie.` : r > 0 ? `Od ${odM} tempo przy tym samym tętnie spadło o ${r} s na kilometr. Często to zmęczenie, upał albo mało snu. Dołóż spokojnych biegów i pilnuj snu po służbie.` : 'Tempo przy tym samym tętnie trzyma się równo.'}</p>${kz.length ? `<div class="rg" style="margin-top:6px"><span><b>Kadencja</b><small>kroki na minutę, spokojne biegi</small></span><b class="dl">${kz.length > 1 ? `${kz[0].kad} → ${kz.at(-1).kad}` : kz[0].kad}</b></div><p class="m" style="font-size:14px">Cel 165-175. Krótszy, szybszy krok mniej obciąża kolana i Achillesy.</p>` : ''}</div>`;
+}
+
+// ----- Ostrzeżenie o kilometrach: tydzień o ponad 15% powyżej średniej z 4 poprzednich -----
+const WZROST_KM = 1.15;
+function ostrzKm() {
+  const b = biegiWsz(); const km = (p) => b.filter((x) => x.d >= p && x.d <= dd(p, 6)).reduce((s, x) => s + x.km, 0); const p = ponD(DZIS);
+  const sr = [1, 2, 3, 4].reduce((s, n) => s + km(dd(p, -7 * n)), 0) / 4; const t = km(p); if (sr < 5 || t <= sr * WZROST_KM) { return ''; }
+  return `<div class="ka uwg"><h3>Uwaga na kilometry</h3><p>W tym tygodniu masz już ${prz(t)} km biegu, a średnio ${prz(sr)} km. To o ${Math.round((t / sr - 1) * 100)}% więcej. Resztę biegów zrób spokojnie albo zamień na rower. Łydki i Achillesy potrzebują więcej czasu niż serce i płuca.</p></div>`;
+}
+
+// ----- Fundamenty tygodnia: podstawy zdrowych stawów po czterdziestce -----
+const SKOKI = ['pogo', 'skok', 'lyzwiarz', 'slam', 'padnij'];
+const DLUGI_MIN = 60;
+cele = function () {
+  const p = ponD(DZIS); const l = [...Array(7)].map((_, n) => dd(p, n)); const g = l.flatMap((x) => GDN[x] || []); const zap = Magazyn.lista('trening').filter((x) => x.data >= p && x.data <= l[6]);
+  const min = g.reduce((s, x) => s + x.min, 0); const sila = g.filter((x) => x.ik === 'sila').length; const mob = g.filter((x) => x.ik === 'mob').length + zap.filter((x) => x.dane.rola === 'mob').length;
+  const dl = g.filter((x) => ['bieg', 'rower', 'gory'].includes(x.ik) && x.min >= DLUGI_MIN && (!x.hr || x.hr <= TETNO_DO)).length;
+  const sk = l.filter((x) => (Magazyn.daj('dzien', x) || {}).skoki).length + zap.filter((x) => (x.dane.serie || []).some((s) => SKOKI.includes(s.cw) && s.w && s.w.length)).length;
+  const c = (n, a, b, u, dod = '') => `<div class="cel"><span>${n}${dod}</span><div class="dl">${a} z ${b}</div><div class="pa"><i class="${u >= 1 ? 'g' : ''}" style="width:${Math.min(100, u * 100)}%"></i></div></div>`;
+  return `<div class="ka"><h3>Fundamenty tygodnia</h3>${c('Czas ruchu', hm(min), '7:00', min / 420)}${c('Siła', sila, 2, sila / 2)}${c('Długi spokojny trening', dl, 1, dl)}${c('Mobilność', mob, 3, mob / 3)}${c('Krótkie skoki', Math.min(sk, 1), 1, sk, sk ? '' : ' <button class="skz" data-a="skoki">Zrobiłem</button>')}
+  <p class="m" style="font-size:14px;margin-top:10px">Skoki to 3 serie po 20 podskoków na sztywnych kostkach. Wzmacniają kości i ścięgna. Robisz je na początku Siły A.</p>${testNaCzas() ? '<button class="zm" data-a="testy" style="margin-top:10px"><span>Czas na testy sprawności<small>15 minut, raz na 8 tygodni</small></span>' + i('dal', 20) + '</button>' : ''}</div>`;
+};
+AK.skoki = () => { zapDzien(DZIS, { skoki: 1 }); rysuj(true); komunikat('Skoki zaliczone'); };
+
+// ----- Wstawienie kart do ekranów Dziś i Postępy -----
+const stDzis2 = E.dzis;
+E.dzis = () => { const h = stDzis2(); const d = cialoDzis() + ostrzKm(); return d ? h.replace('<div class="ka najb">', `${d}<div class="ka najb">`) : h; };
+const stPost2 = E.postepy;
+E.postepy = () => stPost2().replace('<div class="ka"><h3>Starty', `${testyKarta()}${silaKarta()}${tempoKarta()}${cialoPost()}<div class="ka"><h3>Starty`);
+let bzF = false;
+AK.filtry = () => { bzF = true; rysuj(true); };
 
 skala(); rysuj();

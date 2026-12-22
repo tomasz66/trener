@@ -220,6 +220,13 @@ input.inp{resize:none}
 @media(prefers-color-scheme:dark){.rpe button.akt{background:#6cb8ff;color:#000}.mi button.ciag{box-shadow:0 0 0 2px #6cb8ff}}
 .podp{font-size:13px;text-align:center;margin:8px 0 0}
 .rpe button{display:grid;place-items:center;padding:0}
+.lepiej{color:#137a32}.gorzej{color:#b4570b}@media(prefers-color-scheme:dark){.lepiej{color:var(--ok)}.gorzej{color:#ffb066}}
+.uwg{box-shadow:inset 4px 0 0 #e08a1e}
+.bkr{display:flex;gap:6px}.bkr i{width:14px;height:14px;border-radius:50%;background:var(--pow2)}.bkr i.b1{background:#f0b35a}.bkr i.b2{background:#e08a1e}.bkr i.b3{background:#c2410c}
+.tps{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:150px;align-items:end}.tps div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}.tps i{width:100%;max-width:22px;background:var(--akc);border-radius:5px 5px 2px 2px;opacity:.85}.tps small{font-size:9.5px;font-variant-numeric:tabular-nums}.tps span{font-size:11px;color:var(--m)}
+.skz{all:unset;cursor:pointer;color:var(--akc);font-weight:600;font-size:14px;margin-left:8px}@media(prefers-color-scheme:dark){.skz{color:#6cb8ff}}
+.ka h3 button[data-a=testy]{margin-left:auto}
+.filtr{all:unset;cursor:pointer;color:var(--akc);font-weight:600;font-size:15px;margin:2px 4px 12px;display:inline-block}@media(prefers-color-scheme:dark){.filtr{color:#6cb8ff}}
 
 @media (prefers-color-scheme:dark){
 /* ---------- CIEMNA PRÓBA: czerń, kolor dnia, biel ---------- */
