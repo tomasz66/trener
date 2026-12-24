@@ -169,6 +169,7 @@ nav button span{white-space:nowrap}@media(min-width:1100px){.s.szer .kafy{max-wi
 .kadry{display:flex;margin:0;padding:0 6px 10px}.kadry figure{flex:1;margin:0;min-width:0}.kadry canvas{height:auto;aspect-ratio:4/3}.kadry figcaption{text-align:center;font-size:14px;opacity:.75}
 .rz .ob.dwa{background:var(--pow);display:grid;align-items:center}.dwa span{display:block;width:100%;aspect-ratio:4/3;background-size:200% 100%;background-position:0 0;animation:dwa 3s steps(1) infinite}@keyframes dwa{50%{background-position:100% 0}}@media (prefers-reduced-motion:reduce){.dwa span{animation:none;background-position:100% 0}}
 .anim canvas,.kadry canvas{-webkit-mask:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.anim canvas{width:auto;max-width:100%;aspect-ratio:4/3;margin:0 auto}
 
 .bezp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.bezp button{padding:0 15px;min-height:44px;border-radius:12px;background:var(--ink);font-weight:600;font-size:16px}.bezp .akt{background:var(--gr);color:#fff}
 .bezk .zm{background:var(--ink);box-shadow:none;margin:0}.mi u .bz,.pas u .bz{width:12px;height:3px;border-radius:2px;background:var(--m)}.kk.bezd{color:var(--m)}

@@ -192,9 +192,12 @@ const E = {
 };
 const maKg = (c) => /suwnica|brama|hant|kettlebell|ciężar|piłka 8/.test(CW[c].sp);
 function serie(c, n = 0, t = null) { const o = t && t.daw && t.daw[c]; if (o) { const m = o.match(/(?:(\d+) x )?(\d+)( s)?/); return { ile: Number(m[1] || 1), pow: Number(m[2]), jed: m[3] ? 'sekund' : 'powtórzeń', uw: o.split(', ').slice(1).join(', ') }; } const d = CW[c].dawka; const p = d.match(/po (\d+)(?:-(\d+))?/); return { ile: n || parseInt(d, 10) || 3, pow: p ? Number(p[2] && c !== 'pompki' ? p[2] : p[1]) + (c === 'pompki' ? 4 : 0) : 10, jed: /sekund/.test(d) ? 'sekund' : 'powtórzeń' }; }
-const brakO = (c) => c !== 'pompki' && !(CW[c].obrazy || []).length;
-const obrazCw = (c) => brakO(c) ? '<span class="ob pust" style="font-size:14px;font-weight:600;text-align:center">zdjęcie<br>w drodze</span>' : `<span class="ob" style="background:var(--sila);position:relative;overflow:hidden">${c === 'pompki' ? `<img src="${FOTO.pompki}" alt="" style="position:absolute;height:92px;width:238px;max-width:none;left:0;top:4px;mix-blend-mode:multiply;filter:grayscale(1) contrast(1.28) brightness(1.16)">` : `<img src="${FOTO[CW[c].obrazy.at(-1)]}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">`}</span>`;
-const duzeCw = (c, h) => (brakO(c) ? `<div class="pust" style="height:${h};font-weight:600">Zdjęcie w przygotowaniu</div>` : c === 'pompki' ? `<div style="height:${h};display:flex;align-items:center;isolation:isolate;background:var(--sila)"><img src="${FOTO.pompki}" alt="Pompki: pozycja górna i dolna" style="width:100%;mix-blend-mode:multiply;filter:grayscale(1) contrast(1.28) brightness(1.16);-webkit-mask:linear-gradient(transparent,#000 24%,#000 80%,transparent)"></div>` : `<div style="height:${h};display:flex;align-items:center">${CW[c].obrazy.slice(0, 3).map((o, n, a) => `<img src="${FOTO[o]}" alt="${n === a.length - 1 && n ? 'Pozycja końcowa' : n ? 'Pozycja środkowa' : 'Pozycja początkowa'}" style="width:${100 / a.length}%;height:100%;object-fit:contain">`).join('')}</div>`);
+const brakO = (c) => !RUCHY[CW[c].ob];
+const obrazCw = (c) => (brakO(c) ? '<span class="ob pust" style="font-size:14px;font-weight:600;text-align:center">zdjęcie<br>w drodze</span>' : `<span class="ob dwa"><span style="background-image:url(foto/m-${CW[c].ob}.webp?w=${RUCHY[CW[c].ob][3]})"></span></span>`);
+// Animacja, a pod nią trzy nieruchome ujęcia w kolejności ruchu
+const kadryCw = (ob) => { const [n, wKolko] = RUCHY[ob]; const l = wKolko ? [0, 1, 2].map((x) => Math.round((x * n) / 3)) : [0, Math.round((n - 1) / 2), n - 1]; const op = wKolko ? ['1', '2', '3'] : ['Początek', 'W połowie', 'Koniec']; return `<div class="kadry">${l.map((k, x) => `<figure><canvas width="480" height="360" data-ob="${ob}" data-kadr="${k}"></canvas><figcaption>${op[x]}</figcaption></figure>`).join('')}</div>`; };
+const animCw = (c, h) => (brakO(c) ? `<div class="pust" style="height:${h};font-weight:600">Zdjęcie w przygotowaniu</div>` : `<button class="anim" data-a="ruch" style="height:${h}" aria-label="Ruch w ćwiczeniu, dotknij, żeby zatrzymać"><canvas width="480" height="360" data-ob="${CW[c].ob}" data-trzymaj="${/sekund|minut/.test(CW[c].dawka) ? 1 : 0}"></canvas><i></i></button>`);
+const duzeCw = (c, h) => animCw(c, h) + (brakO(c) ? '' : kadryCw(CW[c].ob));
 const wykres = (kg) => { const w = [0.78, 0.83, 0.83, 0.89, 0.94, 0.94, 1].map((x) => Math.round((kg * x) / 2.5) * 2.5); const mn = Math.min(...w) - 2.5; const pk = w.map((v, n) => [12 + n * 55, 130 - ((v - mn) / (kg - mn || 1)) * 100]); return `<div style="background:var(--pow);border-radius:30px;padding:18px"><div class="w mz"><span class="m">Przykładowe dane</span><b class="num" style="font-size:30px;color:var(--sila)">${prz(kg)} kg</b></div><svg viewBox="0 0 354 146" style="width:100%;margin-top:8px" role="img" aria-label="Ciężar rośnie z ${w[0]} do ${kg} kg"><polyline points="${pk.map((q) => q.join(',')).join(' ')}" fill="none" stroke="#f3f5f4" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>${pk.map((q, n) => `<circle cx="${q[0]}" cy="${q[1]}" r="${n === 6 ? 8 : 5}" fill="#f3f5f4"/>`).join('')}</svg></div>`; };
 const kartaW = (k) => `<button class="rz lew" data-a="karta" data-id="${k.id}"><span class="sr"><b>${k.t}</b><span class="m">${k.l}</span></span>${i('dal', 20)}</button>`;
 const bezOg = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
@@ -854,7 +857,7 @@ const planS = () => serie(sesja.cw[sesja.nr], sesja.poEt || sesja.nr >= (T[sesja
 ustaw = function () { const c = sesja.cw[sesja.nr]; sesja.pow = planS().pow; sesja.kg = maKg(c) ? Math.round(((KG[c] || 0) * (T[sesja.id].lzej ? 0.8 : 1)) / 0.5) * 0.5 : 0; };
 E.seria = () => {
   const c = sesja.cw[sesja.nr]; const s = planS(); const jest = sesja.wyn[sesja.nr]; const sek = s.jed === 'sekund'; const os = histKg(c).at(-1);
-  return `<div class="s pelny cie"><div class="gora" style="margin-bottom:0"><button class="ko" data-a="zakoncz" aria-label="Zakończ">${i('x')}</button><b>Ćwiczenie ${sesja.nr + 1} z ${sesja.cw.length}</b><button class="ko" data-a="zamcw" aria-label="Zamień ćwiczenie">${i('zam')}</button></div><div class="rys" style="margin-top:12px">${duzeCw(c, 'min(190px,21dvh)')}</div><div class="w mz" style="margin:8px 4px 4px"><div class="h" style="font-size:${CW[c].nazwa.length > 18 ? 25 : 36}px">${CW[c].nazwa}</div><button class="ko" data-a="opis" data-id="${c}" aria-label="Jak zrobić">${i('opis')}</button></div><p class="m" style="margin:0 4px 10px">${[s.uw, naKazda(c).slice(2), os && maKg(c) ? `ostatnio ${prz(os.dane.kg)} kg` : ''].filter(Boolean).join(', ')}</p>
+  return `<div class="s pelny cie"><div class="gora" style="margin-bottom:0"><button class="ko" data-a="zakoncz" aria-label="Zakończ">${i('x')}</button><b>Ćwiczenie ${sesja.nr + 1} z ${sesja.cw.length}</b><button class="ko" data-a="zamcw" aria-label="Zamień ćwiczenie">${i('zam')}</button></div><div class="rys" style="margin-top:12px">${animCw(c, 'min(210px,24dvh)')}</div><div class="w mz" style="margin:8px 4px 4px"><div class="h" style="font-size:${CW[c].nazwa.length > 18 ? 25 : 36}px">${CW[c].nazwa}</div><button class="ko" data-a="opis" data-id="${c}" aria-label="Jak zrobić">${i('opis')}</button></div><p class="m" style="margin:0 4px 10px">${[s.uw, naKazda(c).slice(2), os && maKg(c) ? `ostatnio ${prz(os.dane.kg)} kg` : ''].filter(Boolean).join(', ')}</p>
   <div class="w" style="gap:8px">${[...Array(s.ile)].map((_, n) => `<div class="ser ${n < jest.length ? 'go' : n === jest.length ? 'te' : ''}">${n < jest.length ? i('ok', 19) + jest[n][0] : n + 1}</div>`).join('')}</div>
   <div class="w mz" style="margin:auto 0 0"><button class="ko" style="width:62px;height:62px" data-a="pow" data-id="${sek ? -5 : -1}" aria-label="Mniej">${i('minus', 30)}</button><div class="num czasS" style="font-size:min(130px,15dvh)">${sesja.pow}</div><button class="ko" style="width:62px;height:62px" data-a="pow" data-id="${sek ? 5 : 1}" aria-label="Więcej">${i('plus', 30)}</button></div><p style="text-align:center;font-weight:600;margin-bottom:auto">${sek ? 'sekund' : 'powtórzeń'}</p>
   ${maKg(c) ? `<div class="w mz kgr"><button class="ko" data-a="kg" data-id="${-(KROK_KG(c) || 1)}" aria-label="Mniej kilogramów">${i('minus')}</button><b style="font-size:21px">${prz(sesja.kg)} kg</b><button class="ko" data-a="kg" data-id="${KROK_KG(c) || 1}" aria-label="Więcej kilogramów">${i('plus')}</button></div>` : ''}${sek ? `<button class="cz odl" style="flex:none;height:54px;margin-bottom:8px;background:#fff;color:var(--t)" data-a="odliczS">${i('zeg')}Odlicz ${sesja.pow} s</button>` : ''}<button class="cz" style="flex:none;height:64px;font-size:21px" data-a="zrob">${i('ok', 28)}Seria zrobiona</button></div>`;
@@ -2404,5 +2407,48 @@ rysuj = function (z) {
   pasEkran = ten; pasGlab = stos.length; pasY = ek.scrollTop;
 };
 }
+
+// Animacje ćwiczeń: jeden plik z klatkami na ćwiczenie, RUCHY[ob] = [ile klatek, czy w kółko, ile kolumn, odcisk pliku]
+//   zwykłe ćwiczenie: początek -> koniec, postój, z powrotem;  marsz i żonglerka: w kółko
+const KLATKA = [480, 360]; const ARK = {}; const RUCH = { od: 0, ob: '', stop: false, stan: 0 };
+const TEMPO = { szybko: 52, zwykle: 85, wolno: 115 };
+const SZYBKIE = /^(swing|pogo|skok|slam|lyzwiarz|padnij|k-zarzut|zong\d|skipa)$/;
+const MNIEJ = matchMedia('(prefers-reduced-motion: reduce)');
+const arkusz3d = (ob) => { if (!ARK[ob]) { const o = new Image(); o.src = `foto/a-${ob}.webp?w=${RUCHY[ob][3]}`; o.onerror = () => { delete ARK[ob]; }; ARK[ob] = o; } return ARK[ob]; };
+const gotowyA = (o) => o.complete && o.naturalWidth > 0;
+
+function malujK(p, o, nr) {
+  const [, , kol] = RUCHY[p.dataset.ob]; if (p.dataset.nr === String(nr)) { return; }
+  const c = p.getContext('2d'); c.clearRect(0, 0, ...KLATKA);
+  c.drawImage(o, (nr % kol) * KLATKA[0], Math.floor(nr / kol) * KLATKA[1], ...KLATKA, 0, 0, ...KLATKA); p.dataset.nr = nr;
+}
+
+// Numer klatki po czasie t (ms)
+function ktoraK(ob, t, trzymaj) {
+  const [n, wKolko] = RUCHY[ob]; const k = SZYBKIE.test(ob) ? TEMPO.szybko : trzymaj ? TEMPO.wolno : TEMPO.zwykle;
+  if (wKolko) { return Math.floor(t / k) % n; }
+
+  const post = SZYBKIE.test(ob) ? 350 : 650; const kon = trzymaj ? 2200 : post; const r = (n - 1) * k; let x = t % (2 * r + post + kon);
+  if (x < post) { return 0; } x -= post;
+  if (x < r) { return Math.round(x / k); } x -= r;
+  if (x < kon) { return n - 1; }
+  return Math.max(0, n - 1 - Math.round((x - kon) / k));
+}
+
+let klatkaId = 0;
+function krokA(teraz) {
+  klatkaId = 0; const l = document.querySelectorAll('canvas[data-ob]'); if (!l.length) { return; }
+  l.forEach((p) => {
+    const o = arkusz3d(p.dataset.ob); if (!gotowyA(o)) { return; }
+    if (p.dataset.kadr) { malujK(p, o, Number(p.dataset.kadr)); return; }
+    if (RUCH.ob !== p.dataset.ob) { Object.assign(RUCH, { ob: p.dataset.ob, od: teraz, stop: MNIEJ.matches, stan: 0 }); }
+    if (!RUCH.stop) { RUCH.stan = teraz - RUCH.od; }
+    malujK(p, o, ktoraK(p.dataset.ob, RUCH.stan, p.dataset.trzymaj === '1')); p.parentElement.classList.toggle('stop', RUCH.stop);
+  });
+  klatkaId = requestAnimationFrame(krokA);
+}
+const ruszA = () => { if (!klatkaId) { klatkaId = requestAnimationFrame(krokA); } };
+new MutationObserver(ruszA).observe(document.body, { childList: true, subtree: true });
+AK.ruch = () => { RUCH.stop = !RUCH.stop; if (!RUCH.stop) { RUCH.od = performance.now() - RUCH.stan; } };
 
 skala(); rysuj();
