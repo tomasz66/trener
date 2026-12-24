@@ -2844,7 +2844,7 @@ Object.assign(AK, {
   zausunt: (d) => { const l = zaL(); l.splice(Number(d), 1); zaZap(l); zamA(); rysuj(true); komunikat('Usunięte'); },
 });
 // Wejście w Postępach i w Kokpicie na ekranie Rok
-const zaStPost = E.postepy; E.postepy = () => zaStPost().replace('<div class="ka"><h3>Dziennik', (x) => { const n = zaL().length; return `<div class="ka"><h3>Zawody<button data-a="zawody">Otwórz</button></h3><p class="m">${n ? `Oficjalne wyniki: ${n}. Zobacz czasy, miejsca i przygotowania przed startem.` : 'Oficjalne wyniki i przygotowania przed każdym startem.'}</p></div>${x}`; });
+const zaStPost = E.postepy; E.postepy = () => zaStPost().replace('Postępy</div>', (x) => { const n = zaL().length; return `${x}<button class="zm zawej" data-a="zawody"><span>Zawody<small>${n ? `${n} ${naSl(n, 'start', 'starty', 'startów')}, czasy i miejsca` : 'Wczytaj swoje wyniki'}</small></span>${i('dal', 20)}</button>`; });
 KOK_F.rok = () => { const n = zaL().length; return kokRok().replace(/<\/ul><\/section><\/div>$/, `</ul><button class="kkza" data-a="zawody"><span>Zawody${n ? `<small>${n} ${naSl(n, 'start', 'starty', 'startów')}</small>` : ''}</span>${i('dal', 18)}</button></section></div>`); };
 
 skala(); rysuj();
