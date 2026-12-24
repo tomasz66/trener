@@ -312,3 +312,16 @@ html{color-scheme:dark}body{background:#000}body{color:#fff;font-family:-apple-s
 .f3 .c td svg{margin:0;vertical-align:0}.f3 .c td>*{margin-left:5px;vertical-align:middle}.f3 .c td,.f3 .c th{padding-top:6px;padding-bottom:6px}.f3 .b{grid-column:1/6}.f3 .c{grid-column:6/10}
 @media(max-width:1300px){.kkd button{padding:0 11px}}
 
+.kokw{margin:12px 0}
+@media(max-width:1099px){
+#kok{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}#kok main{padding:calc(env(safe-area-inset-top) + 18px) 14px calc(env(safe-area-inset-bottom) + 112px);max-width:680px}
+.kkg h1{font-size:25px}.kkg p{gap:4px 16px}#kok .kkr{display:flex;flex-direction:column;gap:12px;margin-top:14px}.kk2{padding:14px;backdrop-filter:none;-webkit-backdrop-filter:none;background:#0d1f3dd9}
+.kk2 header{flex-wrap:wrap;gap:2px 12px}.kkw text{font-size:12px}.kkw text.e{font-size:12px}.kks{min-height:150px}.f2 .kks{height:120px}.kks{gap:4px}.kks small{font-size:12px}.kks>div:nth-child(odd):not(.ten) small{visibility:hidden}
+.kk2 td,.kk2 th{padding-left:6px}.f1 .b td:first-child{max-width:112px}.f1 .b td svg{margin-right:5px}
+#kok .f2 .kkm{grid-auto-rows:54px;gap:3px}#kok .f2 .kkm button{padding:4px;align-items:center;gap:3px}.kkm em,.kkm button small{display:none}#kok .f2 .kkm u{width:100%;height:8px;padding:0;border-radius:4px;font-size:0;box-sizing:border-box;flex:none}.kkm u s{display:none}.kkm>small{text-align:center}
+.kkc{grid-template-columns:1fr 1fr}.kkc>div{grid-column:1/3}.kkc svg{height:300px}.leg{grid-template-columns:1fr 1fr}
+.kkq2 .ms,.kr2{grid-template-columns:repeat(26,minmax(0,1fr))}.kr2{grid-template-rows:repeat(7,12px)}
+.kkd{left:8px;right:8px;transform:none;bottom:calc(env(safe-area-inset-bottom) + 8px);justify-content:space-between;gap:0;padding:5px;border-radius:26px;background:#0b1830f5}.kkd button{flex:1 1 auto;flex-direction:column;gap:2px;justify-content:center;height:52px;padding:0 7px!important;font-size:12px;border-radius:20px}.kkd button:last-child{flex:0 0 44px}
+.kkh{max-width:calc(100vw - 24px)}
+}
+
