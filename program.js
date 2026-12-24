@@ -2364,4 +2364,45 @@ document.addEventListener('touchcancel', () => { poc = null; pocZnak(''); });
 // Po odświeżeniu wracamy na tę samą zakładkę
 try { const x = JSON.parse(sessionStorage.getItem(POC_WIDOK) || 'null'); if (x && Date.now() - x.t < POC_WAZNY_MS && E[x.w[0]]) { stos = [x.w]; } } catch { /* zostaje Dziś */ }
 
+// ===== Górny pasek pod ręką =====
+// Przy pierwszym ruchu do góry pojawia się pasek z „Wróć” i zostaje, aż zmienisz ekran albo dojedziesz na samą górę.
+//   ruch w dół -> nic,  ruch w górę -> pasek,  dalej w dół -> pasek zostaje
+{
+const PAS_PROG = 6;      // tyle pikseli w górę liczy się jako ruch
+const PAS_OD = 90;       // wyżej widać jeszcze zwykły nagłówek
+const miejsca = new WeakMap();
+let pasY = 0; let pasEkran = null; let pasGlab = 0;
+
+const pasUsun = () => { const p = $('#pasek'); if (p) { p.remove(); } };
+function pasPokaz() {
+  const s = $('#ek').firstElementChild; const w = s && s.querySelector('[data-a=wroc]');
+  // W trakcie serii, przerwy i biegu ekran ma własne przyciski
+  if (!w || $('#pasek') || s.matches('.pelny,.wz-bieg') || s.querySelector('.wz-bieg')) { return; }
+
+  const rzad = w.parentElement; const t = s.querySelector('.h.h1') || s.querySelector('.gora b') || s.querySelector('.kt .h'); const pr = [...rzad.children].find((x) => x !== w && x.matches('.ko'));
+  const p = document.createElement('div'); p.id = 'pasek';
+  const b = document.createElement('b'); b.textContent = t ? t.textContent : '';
+  const wst = document.createElement('button'); wst.className = 'ko'; wst.dataset.a = 'wroc'; wst.setAttribute('aria-label', 'Wróć'); wst.innerHTML = i('wst');
+  p.append(wst, b, pr ? pr.cloneNode(true) : Object.assign(document.createElement('span'), { className: 'pus' })); $('#ek').after(p);
+}
+$('#ek').addEventListener('scroll', () => {
+  const ek = $('#ek'); const y = ek.scrollTop; const dno = ek.scrollHeight - ek.clientHeight;
+  if (y < PAS_OD) { pasUsun(); pasY = y; return; }
+  // Odbicie na samym dole strony to nie jest ruch palca do góry
+  if (y >= dno - 2) { pasY = dno - 2; return; }
+  if (y > pasY) { pasY = y; } else if (pasY - y >= PAS_PROG) { pasY = y; pasPokaz(); }
+}, { passive: true });
+
+// „Wróć” oddaje to samo miejsce na liście, z którego ktoś wyszedł
+const pasRys = rysuj;
+rysuj = function (z) {
+  const ek = $('#ek'); if (pasEkran) { miejsca.set(pasEkran, ek.scrollTop); }
+  const byl = !!$('#pasek'); const ten = stos[stos.length - 1]; const wraca = !z && ten !== pasEkran && stos.length < pasGlab && miejsca.has(ten);
+  pasUsun(); pasRys(z); if (wraca) { ek.scrollTop = miejsca.get(ten); }
+
+  if (z && byl && ek.scrollTop >= PAS_OD) { pasPokaz(); }
+  pasEkran = ten; pasGlab = stos.length; pasY = ek.scrollTop;
+};
+}
+
 skala(); rysuj();

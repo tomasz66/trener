@@ -16,7 +16,7 @@ async function nowaWersja() {
     await c.put(u, p);
   }));
   await c.put(STRONA, o); const strona = new URL(STRONA, self.registration.scope).href;
-  await Promise.all((await c.keys()).filter((k) => k.url !== strona && !l.includes(k.url)).map((k) => c.delete(k)));
+  await Promise.all((await c.keys()).filter((k) => k.url !== strona && !l.includes(k.url) && !/\/foto\//.test(k.url)).map((k) => c.delete(k)));
   return true;
 }
 async function zPamieci(q) {
