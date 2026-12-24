@@ -247,6 +247,10 @@ input.inp{resize:none}
 @media(prefers-color-scheme:dark){.occ button.akt{background:#6cb8ff;color:#000}}
 .wdz{margin:6px 0 18px}
 
+.occ label{position:relative;cursor:pointer}.occ input{position:absolute;opacity:0;width:100%;height:100%;margin:0}.occ label span{display:block;padding:9px 13px;border-radius:20px;background:var(--pow2);font-size:15px;font-weight:600}.occ input:checked+span{background:var(--akc);color:#fff}.occ input:focus-visible+span{outline:2px solid var(--akc);outline-offset:2px}
+.uwk{margin:10px 4px;white-space:pre-line;overflow-wrap:anywhere}.dzw{display:block;width:100%;text-align:left}.dzw small{display:block;margin-top:3px;font-size:15px}.dzw p{margin-top:8px;white-space:pre-line;overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){.occ input:checked+span{background:#6cb8ff;color:#000}}
+
 @media (prefers-color-scheme:dark){
 /* ---------- CIEMNA PRÓBA: czerń, kolor dnia, biel ---------- */
 :root{--ink:#000;--pow:#1c1c1e;--pow2:#2f2f32;--t:#fff;--m:#a1a1a6;--na:#fff;--sila:#1c1c1e;--baza:#1c1c1e;--dlugi:#1c1c1e;--mocny:#1c1c1e;--mob:#1c1c1e;--akc:#0a84ff;--ok:#2fd64a;--gr:#3a3a3c;--kon:#2ba8ff;--zme:#ff5c9a;--swi:#ffb02e;--lin:#2f2f32;--cien:none}

@@ -593,7 +593,7 @@ E.dzis = () => {
   ${posilkiDzis()}`; // na komputerze w lewej kolumnie, w telefonie pod treningiem
   return `<div class="s szer">${pasG()}${pasTyg(ponD(DZIS))}
   <div class="siatka"><div>${KOMP() ? dalej : ''}</div>
-  <div><div class="ka"><h3>Trening na dziś<button data-a="idz" data-id="wybor">${jest ? 'Zrób jeszcze coś' : 'Zmień'}</button></h3>${jest ? planDzis(jest) + `<p style="font-weight:600;margin:18px 0 4px">Zrobione dzisiaj</p>` + jest.map((g) => `${kartaZr(g, g.iv ? `data-a="analiza" data-id="${g.iv}"` : '')}${g.iv && (g.bieg || g.ik === 'rower') ? `<button class="zm" data-a="analiza" data-id="${g.iv}"><span>Ocena trenera</span>${i('dal', 20)}</button>` : ''}${bzPrz(g)}`).join('') + `<div class="bezk">${opcjeDnia()}</div>` : bezT(DZIS) ? bezDzis() : `<button style="width:100%" data-a="trening" data-id="${id}"><div class="h" style="font-size:25px">${T[id].n}</div><div class="tk" style="all:unset"><div class="l" style="display:flex;gap:18px;align-items:center;margin-top:10px">${i(IKT(id), 28)}<span><b class="dl" style="font-size:34px;line-height:1">${hm(T[id].min)}</b> h</span><span><b class="dl" style="font-size:34px;line-height:1">${pktPlan(id)}</b> pkt</span></div></div><p class="m" style="margin:8px 0 12px">${T[id].po}${id !== KAL[DZIS].p[0] ? ` W planie jest ${T[KAL[DZIS].p[0]].n}.${forma === 'slabo' || RANO.stan !== 'brak' || gotP().p < PROG_LEKKO ? ' Dziś proponuję coś lżejszego.' : ''}` : ''}</p>${profil(id, 'du')}</button><button class="cz kol" style="margin-top:14px" data-a="trening" data-id="${id}">Zobacz trening</button>${dzien(DZIS).forma ? '' : `<p style="font-weight:600;margin:18px 0 8px">Jak się dziś czujesz?</p><div class="seg">${[['slabo', 'Słabo'], ['srednio', 'Średnio'], ['dobrze', 'Dobrze']].map(([k, w2]) => `<button class="${forma === k && !dzisId ? 'akt' : ''}" data-a="forma" data-id="${k}">${w2}</button>`).join('')}</div>`}${domDzis()}<div style="margin-top:14px" class="bezk">${opcjeDnia()}${bezPrzycisk(DZIS)}</div>`}</div>${kartaTrener()}
+  <div><div class="ka"><h3>Trening na dziś<button data-a="idz" data-id="wybor">${jest ? 'Zrób jeszcze coś' : 'Zmień'}</button></h3>${jest ? planDzis(jest) + `<p style="font-weight:600;margin:18px 0 4px">Zrobione dzisiaj</p>` + jest.map((g) => `${kartaZr(g, g.iv ? `data-a="analiza" data-id="${g.iv}"` : '')}${g.iv && (g.bieg || g.ik === 'rower') ? `<button class="zm" data-a="analiza" data-id="${g.iv}"><span>Ocena trenera</span>${i('dal', 20)}</button>` : ''}${uwDzis(g)}`).join('') + `<div class="bezk">${opcjeDnia()}</div>` : bezT(DZIS) ? bezDzis() : `<button style="width:100%" data-a="trening" data-id="${id}"><div class="h" style="font-size:25px">${T[id].n}</div><div class="tk" style="all:unset"><div class="l" style="display:flex;gap:18px;align-items:center;margin-top:10px">${i(IKT(id), 28)}<span><b class="dl" style="font-size:34px;line-height:1">${hm(T[id].min)}</b> h</span><span><b class="dl" style="font-size:34px;line-height:1">${pktPlan(id)}</b> pkt</span></div></div><p class="m" style="margin:8px 0 12px">${T[id].po}${id !== KAL[DZIS].p[0] ? ` W planie jest ${T[KAL[DZIS].p[0]].n}.${forma === 'slabo' || RANO.stan !== 'brak' || gotP().p < PROG_LEKKO ? ' Dziś proponuję coś lżejszego.' : ''}` : ''}</p>${profil(id, 'du')}</button><button class="cz kol" style="margin-top:14px" data-a="trening" data-id="${id}">Zobacz trening</button>${dzien(DZIS).forma ? '' : `<p style="font-weight:600;margin:18px 0 8px">Jak się dziś czujesz?</p><div class="seg">${[['slabo', 'Słabo'], ['srednio', 'Średnio'], ['dobrze', 'Dobrze']].map(([k, w2]) => `<button class="${forma === k && !dzisId ? 'akt' : ''}" data-a="forma" data-id="${k}">${w2}</button>`).join('')}</div>`}${domDzis()}<div style="margin-top:14px" class="bezk">${opcjeDnia()}${bezPrzycisk(DZIS)}</div>`}</div>${kartaTrener()}
 ${KOMP() ? '' : dalej}</div>
   <div>${regen()}${cele()}</div></div></div>`;
 };
@@ -614,7 +614,7 @@ dzienH = function (iso) {
   // Plan porównujemy tylko z treningiem tego samego rodzaju
   const zPlanu = (x) => (d && iso >= PLAN_OD ? d.p.find((id) => IKT(id) === x.ik) : undefined); const inny = d && iso >= PLAN_OD && g.length ? d.p.filter((id) => !g.some((x) => x.ik === IKT(id))) : [];
   const bz = g.length || iso > KONIEC_PLANU ? '' : `<div style="margin-top:14px">${bezPrzycisk(iso)}</div>`;
-  const wyk = g.map((x) => `<section>${kartaZr(x, x.iv ? `data-a="analiza" data-id="${x.iv}"` : '')}${tab(x, zPlanu(x))}${x.iv ? `<button class="zm" data-a="analiza" data-id="${x.iv}"><span>Analiza treningu</span>${i('dal', 20)}</button>` : ''}${x.app ? `<button class="zm" data-a="wpis" data-id="${x.app}"><span>Zobacz serie i popraw</span>${i('dal', 20)}</button>` : ''}</section>`).join('');
+  const wyk = g.map((x) => `<section>${kartaZr(x, x.iv ? `data-a="analiza" data-id="${x.iv}"` : '')}${tab(x, zPlanu(x))}${x.iv ? `<button class="zm" data-a="analiza" data-id="${x.iv}"><span>Analiza treningu</span>${i('dal', 20)}</button>` : ''}${x.app ? `<button class="zm" data-a="wpis" data-id="${x.app}"><span>Zobacz serie i popraw</span>${i('dal', 20)}</button>` : ''}${uwPrz(x)}</section>`).join('');
   if (!d) { return `${gl}${bz}${wyk || `<p class="m" style="margin-top:14px">${iso > KONIEC_PLANU ? 'Ten dzień rozpiszę około 10 stycznia, na podstawie tego, co zrobisz do tego czasu.' : 'Bez treningu z zegarka.'}</p>`}`; }
   const dalej = [['z', 'Zamiennik'], ['k', 'Gdy mało czasu']].filter(([q]) => d[q] && d[q] !== d.p[0]);
   return `${gl}${bz}${wyk}${inny.length ? `<p class="m" style="margin:12px 4px">W planie było: ${inny.map((x) => T[x].n).join(', ')}</p>` : ''}${g.length ? '' : d.p.map((id) => `<section>${kartaPlan(id, `data-a="trening" data-id="${id}"`)}${rozpiska(id)}</section>`).join('')}
@@ -1249,7 +1249,7 @@ const anTrwa = {}; const anBlad = {};
 // Garmin podaje kadencję biegu na jedną nogę, czyli o połowę mniejszą
 const kadB = (v, bieg) => (v && bieg && v < 120 ? v * 2 : v);
 const tempoS = (mps) => (mps > 0 ? Math.round(1000 / mps) : null); // sekundy na kilometr
-const anDaj = (iv) => { try { return JSON.parse(localStorage.getItem(AN_PRZED + iv)); } catch { return null; } };
+const anDaj = (iv) => { try { return przeliczSz(iv, JSON.parse(localStorage.getItem(AN_PRZED + iv))); } catch { return null; } };
 function anZapisz(iv, sz) {
   const klucze = Object.keys(localStorage).filter((k) => k.startsWith(AN_PRZED)); if (klucze.length >= AN_MAKS) { localStorage.removeItem(klucze[0]); }
   try { localStorage.setItem(AN_PRZED + iv, JSON.stringify(sz)); } catch { /* pełna pamięć: analiza i tak się pokaże */ }
@@ -1298,7 +1298,7 @@ function wnioski(g, sz) {
     const z = procW(ten, srA(pod)); const ile = `${pod.length} ${naSl(pod.length, 'podobnym biegu', 'podobnych biegach', 'podobnych biegach')} z ostatnich 90 dni`;
     if (z >= PROG.efLepiej) { w.push(['ok', 'Forma idzie w górę', `Na jedno uderzenie serca pokonujesz ${p2(ten)} m, o ${z}% więcej niż średnio w ${ile}.`]); } else if (z <= PROG.efGorzej) { w.push(['uw', 'Słabszy dzień', `Na jedno uderzenie serca wyszło ${p2(ten)} m, o ${-z}% mniej niż średnio w ${ile}. Zdarza się po służbie, przy upale albo zmęczeniu. Jeśli powtórzy się w trzech biegach z rzędu, odpuść mocny trening.`]); }
   }
-  if (biez && bieg) { w.push(['in', 'Bieżnia', 'Na bieżni zegarek liczy tempo z ruchu ręki. Jeśli dystans różni się od tego na bieżni, po biegu popraw go w zegarku. Garmin wtedy sam się skalibruje.']); }
+  if (biez && bieg) { w.push(['in', 'Bieżnia', bzSkad(g)]); }
   return [...w.filter((x) => x[0] === 'uw'), ...w.filter((x) => x[0] === 'ok'), ...w.filter((x) => x[0] === 'in')].slice(0, 5);
 }
 
@@ -1437,7 +1437,7 @@ function raportT(g, sz) {
   <p><b>Cel.</b> ${nazwa}${f.plan ? ` z planu, tętno ${zak}` : ''}: ${cel}.</p><p><b>Wykonanie.</b> ${wyk}${f.nad !== null && latwy ? ` W zakresie tętna ${100 - f.nad}% czasu.` : ''} ${kontekst}</p><p>${podsum}</p>
   ${dob.length ? `<h4>Co wyszło dobrze</h4><ul class="ocl ok">${lista(dob)}</ul>` : ''}${pop.length ? `<h4>Co poprawić</h4><ul class="ocl uw">${lista(pop)}</ul>` : ''}
   <h4>Technika na następny bieg</h4>${techL.map((k) => `<div class="tech"><b>${TECH[k][0]}</b><p>${TECH[k][1]}</p></div>`).join('')}
-  <h4>Co dalej</h4><ul class="ocl">${lista(dalej)}</ul>${f.biez ? '<p class="m" style="font-size:15px;margin-top:12px">Na bieżni zegarek liczy tempo z ruchu ręki. Jeśli dystans różni się od tego na bieżni, popraw go w zegarku po biegu, a Garmin sam się skalibruje.</p>' : ''}</div>${wokolT({ s: 'bieg', min: g.min, mocny: r === 'mocny' || r === 'interwaly', srodek: f.biez, g })}`;
+  <h4>Co dalej</h4><ul class="ocl">${lista(dalej)}</ul>${f.biez ? `<p class="m" style="font-size:15px;margin-top:12px">${bzSkad(g)}</p>` : ''}</div>${wokolT({ s: 'bieg', min: g.min, mocny: r === 'mocny' || r === 'interwaly', srodek: f.biez, g })}`;
 }
 
 
@@ -1581,7 +1581,7 @@ function raportR(g, sz) {
   if (sw !== null && sw <= OC.zmeczony) { tlo.push(`Świeżość wynosiła ${sw}, czyli startowałeś zmęczony.`); }
 
   // Odczucie z formularza „Jak poszedł trening?” zestawione z tętnem
-  const odcz = ((dzien(g.d).oc || {})[gidG(g)] || {}).r;
+  const odcz = uwagiT(g).r;
   if (odcz && hr.length) {
     const lekko = odcz <= 5; const spok = r !== 'mocny' && mocno < 10;
     tlo.push(lekko && spok ? `Twoje odczucie (${odcz} na 10) zgadza się z tętnem: to był lekki dzień i taki miał zostać.` : !lekko && spok ? `Oceniłeś wysiłek na ${odcz} na 10, choć tętno było spokojne. Tak bywa przy niewyspaniu albo zmęczonych nogach, dlatego jutro nie dokładaj.` : lekko ? `Oceniłeś wysiłek tylko na ${odcz} na 10 przy wysokim tętnie. To znak, że nogi miały zapas.` : `Odczucie ${odcz} na 10 pasuje do mocnej jazdy.`);
@@ -2100,43 +2100,25 @@ const BZ_TETNO_ROZN = 3;
 const BZ_POD_GORE = 3; // % nachylenia, od którego tętno wyraźnie rośnie
 
 const bzTak = (g) => !!(g && g.bieg && (g.bieznia || /bieżni/i.test(g.ty || '')));
-const bzNota = (g) => ((dzien(g.d).bz || {})[gidG(g)]) || null;
+const bzNota = (g) => polD(g, 'bz') || null;
 const bzKm = (g, b) => (b && b.dk) || g.km || 0;
 
 // Metry w górę: wpisane albo policzone z dystansu i nachylenia (6 km przy 5% = 300 m)
 const bzUp = (g, b) => { if (!b) { return 0; } if (b.up) { return b.up; } return Math.round(bzKm(g, b) * 10 * (b.n || 0)); };
 const bzOpis = (g, b) => [b.n !== undefined && `${prz(b.n)}%`, bzUp(g, b) && `${bzUp(g, b)} m w górę`].filter(Boolean).join(', ');
-const bzPrz = (g) => { if (!bzTak(g)) { return ''; } const b = bzNota(g); return `<button class="zm" data-a="bznota" data-id="${g.iv || gidG(g)}"><span>${b ? 'Notatka z bieżni' : 'Dopisz nachylenie i notatkę'}${b ? `<small>${bzOpis(g, b)}</small>` : ''}</span>${i('dal', 20)}</button>`; };
-const bzSzukaj = (id) => DANE.GAR.find((x) => x.iv === id || gidG(x) === id);
+const bzPrz = (g) => (bzTak(g) ? uwPrz(g) : '');
+// Skąd dystans: z bieżni, gdy wpisany w uwagach, inaczej z zegarka
+const bzSkad = (g) => (g.kmZ && g.kmZ !== g.km ? `Dystans i tempo liczę z bieżni: ${km2(g.km)} km. Zegarek pokazał ${km2(g.kmZ)} km.` : 'Na bieżni zegarek liczy tempo z ruchu ręki. Jeśli bieżnia pokazała inny dystans, wpisz go w uwagach do tego biegu, a przeliczę całą analizę.');
 
-// ----- Arkusz z notatką -----
+// Pole liczbowe w okienku uwag (uwagi.js)
 const bzPole = (n, nazwa, w, dod) => `<label class="pl"><span>${n}</span><input class="inp" name="${nazwa}" type="text" inputmode="decimal" pattern="[0-9]+([,.][0-9]+)?" value="${w ?? ''}" ${dod}></label>`;
-AK.bznota = (id) => {
-  const g = bzSzukaj(id); if (!g) { return; }
-  const b = bzNota(g) || {};
-  arkusz(`<form data-f="bznota" data-id="${id}"><div class="h" style="font-size:26px;margin:0 4px 4px">Notatka z bieżni</div><p class="m" style="margin:0 4px 16px">${g.n}, ${dataS(g.d)}${g.km ? `, ${prz(g.km)} km z zegarka` : ''}</p>
-  ${bzPole('Średnie nachylenie w %', 'n', b.n, 'min="0" max="40" step="0.5" required')}
-  ${bzPole('Najwyższe nachylenie w % (jeśli było zmienne)', 'mx', b.mx, 'min="0" max="40" step="0.5"')}
-  ${bzPole('Metry w górę z bieżni (puste = policzę sam)', 'up', b.up, 'min="0" max="5000" step="1"')}
-  ${bzPole('Dystans z bieżni w km (dokładniejszy niż zegarek)', 'dk', b.dk, 'min="0" max="60" step="0.01"')}
-  <label class="pl"><span>Uwagi, np. jak się biegło, buty, upał na sali</span><input class="inp" name="u" type="text" maxlength="200" value="${esc(b.u || '')}"></label>
-  <button class="cz kol" style="margin-top:6px">Zapisz</button></form>`);
-};
-FORMY.bznota = (f, id) => {
-  const g = bzSzukaj(id); if (!g) { return false; }
-  const num = (k) => { const v = Number(String(f.get(k) || '').replace(',', '.')); return v > 0 ? v : undefined; };
-  const b = { n: Number(String(f.get('n')).replace(',', '.')) || 0, mx: num('mx'), up: num('up'), dk: num('dk'), u: esc((f.get('u') || '').trim()) };
-  zapDzien(g.d, { bz: { ...(dzien(g.d).bz || {}), [gidG(g)]: b } });
-  komunikat('Zapisane');
-  return true;
-};
 
 // ----- „Jak poszedł trening?”: przy bieżni od razu pytanie o nachylenie -----
 const bzStOcena = ocenaKarta;
 ocenaKarta = function () {
   const h = bzStOcena(); const l = doOceny(); if (!h || !l || !bzTak(l[1])) { return h; }
   const ch = NACHYLENIA.map((n) => `<button class="${ocT.nach === n ? 'akt' : ''}" data-a="ocnach" data-id="${n}">${n}%</button>`).join('');
-  return h.replace('<div class="w" style="gap:8px;margin-top:14px">', `<p class="ocp">Nachylenie bieżni średnio <span class="m">resztę dopiszesz w notatce</span></p><div class="occ">${ch}</div>$&`);
+  return h.replace('<div class="w" style="gap:8px;margin-top:14px">', `<p class="ocp">Nachylenie bieżni średnio <span class="m">jeśli pamiętasz</span></p><div class="occ">${ch}</div>$&`);
 };
 AK.ocnach = (d) => { ocT.nach = ocT.nach === Number(d) ? undefined : Number(d); rysuj(true); };
 const bzStOcz = AK.ocz;
@@ -2152,8 +2134,8 @@ const bzStAnaliza = E.analiza;
 E.analiza = (iv) => {
   const h = bzStAnaliza(iv); const g = DANE.GAR.find((x) => x.iv === iv); if (!bzTak(g)) { return h; }
   const b = bzNota(g); const p = h.indexOf('<div class="ka anl">'); const k = h.indexOf('</div></div>', p); if (p < 0 || k < 0) { return h; }
-  const tempo = b && b.dk ? `<p class="m" style="margin-top:6px">Tempo z dystansu bieżni: ${naMin(Math.round((g.sek || g.min * 60) / b.dk))} /km</p>` : '';
-  const karta = `<div class="ka"><h3>Bieżnia</h3>${b ? `<p>${bzOpis(g, b)}${b.mx ? `, najwyżej ${prz(b.mx)}%` : ''}${b.u ? `. ${b.u}` : ''}</p>${tempo}${b.n >= BZ_POD_GORE ? `<p class="m" style="margin-top:6px">Przy nachyleniu ${prz(b.n)}% tętno jest wyższe niż na płaskim przy tym samym tempie. Uwagi o zbyt wysokim tętnie poniżej biorą się po części z podbiegu.</p>` : ''}` : '<p class="m">Dopisz nachylenie, a policzę metry w górę i dodam bieg do statystyk bieżni w Postępach.</p>'}<div style="margin-top:10px">${bzPrz(g)}</div></div>`;
+  const tempo = `<p class="m" style="margin-top:6px">${bzSkad(g)}</p>`;
+  const karta = `<div class="ka"><h3>Bieżnia</h3>${b ? `<p>${bzOpis(g, b)}${b.mx ? `, najwyżej ${prz(b.mx)}%` : ''}</p>${tempo}${b.n >= BZ_POD_GORE ? `<p class="m" style="margin-top:6px">Przy nachyleniu ${prz(b.n)}% tętno jest wyższe niż na płaskim przy tym samym tempie. Uwagi o zbyt wysokim tętnie poniżej biorą się po części z podbiegu.</p>` : ''}` : '<p class="m">Dopisz nachylenie, a policzę metry w górę i dodam bieg do statystyk bieżni w Postępach.</p>'}<div style="margin-top:10px">${bzPrz(g)}</div></div>`;
   return h.slice(0, k + 12) + karta + h.slice(k + 12);
 };
 
@@ -2162,14 +2144,14 @@ const WYS_N = Object.fromEntries(WYSILEK);
 function bzBiegi() {
   const od = dd(DZIS, -BZ_DNI);
   return DANE.GAR.filter((g) => g.d >= od && bzTak(g)).map((g) => {
-    const b = bzNota(g); const km = bzKm(g, b); const oc = (dzien(g.d).oc || {})[gidG(g)] || {};
+    const b = bzNota(g); const km = bzKm(g, b); const oc = uwagiT(g);
     return { g, b, km, up: bzUp(g, b), t: km ? Math.round((g.sek || g.min * 60) / km) : 0, r: oc.r || 0 };
   });
 }
 
 // Ten sam bieg (nachylenie, tempo) w odstępie czasu: spadek tętna = lepsza forma
 function bzWniosek(l) {
-  const z = l.filter((x) => x.b && x.g.hr && x.t);
+  const z = l.filter((x) => x.b && x.b.n !== undefined && x.g.hr && x.t);
   for (const n of [...new Set(z.map((x) => Math.round(x.b.n)))]) {
     const p = z.filter((x) => Math.round(x.b.n) === n); if (p.length < 2) { continue; }
 
@@ -2185,9 +2167,9 @@ function bzWniosek(l) {
 function bieznKarta() {
   const l = bzBiegi(); if (!l.length) { return ''; }
 
-  const zN = l.filter((x) => x.b); const km = l.reduce((s, x) => s + x.km, 0); const up = l.reduce((s, x) => s + x.up, 0);
+  const zN = l.filter((x) => x.b && x.b.n !== undefined); const km = l.reduce((s, x) => s + x.km, 0); const up = l.reduce((s, x) => s + x.up, 0);
   const srN = zN.length ? zN.reduce((s, x) => s + (x.b.n || 0), 0) / zN.length : 0;
-  const wiersz = (x) => `<button class="zm" data-a="bznota" data-id="${x.g.iv || gidG(x.g)}"><span>${dataS(x.g.d)}, ${prz(x.km)} km${x.t ? `, ${naMin(x.t)} /km` : ''}<small>${[x.b ? bzOpis(x.g, x.b) : 'bez notatki', x.g.hr && `tętno ${x.g.hr}`, x.r && WYS_N[x.r] && WYS_N[x.r].toLowerCase()].filter(Boolean).join(', ')}</small></span>${i('dal', 20)}</button>`;
+  const wiersz = (x) => `<button class="zm" data-a="bznota" data-id="${x.g.iv || gidG(x.g)}"><span>${dataS(x.g.d)}, ${km2(x.km)} km${x.t ? `, ${naMin(x.t)} /km` : ''}<small>${[x.b ? bzOpis(x.g, x.b) : 'bez notatki', x.g.hr && `tętno ${x.g.hr}`, x.r && WYS_N[x.r] && WYS_N[x.r].toLowerCase()].filter(Boolean).join(', ')}</small></span>${i('dal', 20)}</button>`;
   return `<div class="ka"><h3>Bieżnia</h3><p class="m" style="margin:0 0 10px">Ostatnie ${BZ_DNI} dni. Nachylenie i metry w górę z Twoich notatek.</p>
   <div class="ka anl" style="margin:0 0 12px;padding:0;box-shadow:none;background:none"><div><small>Biegi</small><b class="dl">${l.length}</b></div><div><small>Dystans</small><b class="dl">${prz(Math.round(km * 10) / 10)}</b> <small>km</small></div><div><small>W górę</small><b class="dl">${up}</b> <small>m</small></div><div><small>Nachylenie średnio</small><b class="dl">${zN.length ? prz(Math.round(srN * 10) / 10) : '-'}</b> <small>%</small></div></div>
   <p style="margin-bottom:10px">${bzWniosek(l)}</p>
@@ -2195,6 +2177,169 @@ function bieznKarta() {
 }
 const bzStPost = E.postepy;
 E.postepy = () => bzStPost().replace('<div class="ka"><h3>Starty', `${bieznKarta()}<div class="ka"><h3>Starty`);
+
+
+// ===== Moja ocena i uwagi: jedno okienko dla każdego treningu, dystans z bieżni, dziennik =====
+// Zapis w dniu: oc[gid] = ocena, kom[gid] = komentarz, bz[gid] = dane z bieżni.
+// Trening zapisany w aplikacji trzyma ocenę i komentarz we własnym wpisie (trudnosc, bolalo, uwagi).
+const KOM_MAX = 1000;
+const DK_ROZN = [0.5, 1.5]; // dystans z bieżni wobec zegarka; poza tym zakresem to raczej literówka, np. 42 zamiast 4,2
+const DZ_OKRESY = [['30', '30 dni'], ['90', '90 dni'], ['365', 'Rok'], ['0', 'Wszystko']];
+const KM_M = 1000;
+const ODC_MIN_M = 100; // krótszej resztki na końcu biegu nie pokazujemy jako odcinka
+const DZ_STRONA = 40;
+const FORMA_N = { slabo: 'Słabo', srednio: 'Średnio', dobrze: 'Dobrze' };
+
+const uwId = (g) => g.iv || g.app || gidG(g);
+const uwSzukaj = (id) => DANE.GAR.find((g) => uwId(g) === id || gidG(g) === id);
+const km2 = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
+const liczbaP = (v) => { const n = Number(String(v || '').replace(',', '.')); return n > 0 ? n : undefined; };
+
+// Numer z zegarka (iv) może dojść już po ocenie, dlatego szukamy pod oboma kluczami
+const polD = (g, pole) => { const p = dzien(g.d)[pole] || {}; return p[g.iv] ?? p[`${g.d}-${g.g}`]; };
+const zapPol = (g, pole, v) => { const p = { ...(dzien(g.d)[pole] || {}) }; delete p[`${g.d}-${g.g}`]; p[gidG(g)] = v; return { [pole]: p }; };
+const wpisAp = (g) => Magazyn.lista('trening').find((x) => (g.app ? x.id === g.app : x.data === g.d && x.dane.ik === g.ik && Math.abs((x.dane.min || 0) - g.min) <= Math.max(15, g.min * 0.4)));
+
+function uwagiT(g) {
+  const o = polD(g, 'oc'); const w = wpisAp(g); const b = bzNota(g) || {}; const a = w ? w.dane : {};
+  // Dawna notatka z bieżni zapisana była ze znakami &#..;
+  const stara = (b.u || '').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n));
+  return { r: (o && o.r) || a.trudnosc || 0, b: (o && o.b) || a.bolalo || '', t: (o && o.t) || a.samop || [], kom: polD(g, 'kom') ?? (a.uwagi || stara), jest: !!(o || w) };
+}
+function zapUwagi(g, { r, b, t, kom }) {
+  const w = wpisAp(g);
+  if (w) { zap('trening', w.id, w.data, { ...w.dane, ...(r ? { trudnosc: r } : {}), bolalo: b, samop: t, uwagi: kom }); }
+  const oc = w ? {} : zapPol(g, 'oc', { r, b, t });
+  zapDzien(g.d, { ...oc, ...zapPol(g, 'kom', kom) });
+}
+const uwOpis = (u) => [u.r && `wysiłek ${u.r} na 10`, u.b && `bolało: ${(BOLE[u.b] || u.b).toLowerCase()}`, ...u.t.map((k) => (SAMOPOCZ[k] || k).toLowerCase())].filter(Boolean).join(', ');
+
+// ----- Dystans z bieżni zastępuje dystans z zegarka wszędzie: listy, statystyki, analiza, ocena -----
+function zastosujKm(g) {
+  const b = bzNota(g); const z = g.kmZ ?? g.km; const nowy = (b && b.dk) || z; if (nowy === g.km) { return; }
+
+  const st = g.km; const sek = g.sek || g.min * 60; g.kmZ = z; g.km = nowy;
+  if (g.krok && z) { g.krokZ = g.krokZ ?? g.krok; g.krok = g.krokZ * (nowy / z); }
+  DANE.TR.filter((t) => t.data === g.d && t.bieg && t.km === st && Math.abs((t.sek || t.min * 60) - sek) < 60).forEach((t) => { t.km = nowy; });
+  BG.filter((x) => x.d === g.d && x.km === st && Math.abs(x.sek - sek) < 60).forEach((x) => { x.km = nowy; });
+}
+
+// Kilometry liczone od nowa z wykresu, bo „kilometr” z zegarka ma po poprawce np. 830 m
+function noweOdcinki(w) {
+  const m = w.metry; const c = w.czas; const l = []; if (!m || !c) { return null; }
+  let od = 0; let t0 = c[0] || 0; let m0 = m[0] || 0; let cel = m0 + KM_M;
+  const sr = (x, a, b) => { const q = (x || []).slice(a, b + 1).filter((v) => v > 0); return q.length ? Math.round(srA(q) * 10) / 10 : null; };
+  for (let n = 1; n < m.length; n += 1) {
+    while (m[n] >= cel && m[n] > m[n - 1]) {
+      const t = c[n - 1] + ((cel - m[n - 1]) / (m[n] - m[n - 1])) * (c[n] - c[n - 1]);
+      l.push({ metry: KM_M, sek: Math.round(t - t0), tetno: sr(w.tetno, od, n), kadencja: sr(w.kadencja, od, n), wznios: 0 }); od = n; t0 = t; m0 = cel; cel += KM_M;
+    }
+  }
+  const reszta = m.at(-1) - m0; if (reszta >= ODC_MIN_M) { l.push({ metry: Math.round(reszta), sek: Math.round(c.at(-1) - t0), tetno: sr(w.tetno, od, m.length), kadencja: sr(w.kadencja, od, m.length), wznios: 0 }); }
+  return l;
+}
+function przeliczSz(iv, sz) {
+  if (!sz) { return sz; }
+  const skala2 = (g) => (g && g.kmZ && g.km !== g.kmZ ? g.km / g.kmZ : 1); const raz = (o, pola, k) => { const n = { ...o }; pola.forEach((p) => { if (n[p]) { n[p] *= k; } }); return n; };
+  const podobne = (sz.podobne || []).map((x) => { const k = skala2(DANE.GAR.find((g) => g.iv && g.iv === String(x.id))); return k === 1 ? x : raz(x, ['metry', 'krok', 'gap'], k); });
+  const k = skala2(DANE.GAR.find((g) => g.iv === iv)); if (k === 1) { return { ...sz, podobne }; }
+
+  const wy = { ...(sz.wykres || {}) }; ['metry', 'predkosc'].forEach((p) => { if (wy[p]) { wy[p] = wy[p].map((v) => (v === null ? null : v * k)); } });
+  const okr = sz.okrazenia || []; const auto = okr.length > 1 && okr.slice(0, -1).every((o) => o.metry >= KM_AUTO[0] && o.metry <= KM_AUTO[1]);
+  return { ...sz, podobne, wykres: wy, trening: raz(sz.trening || {}, ['metry', 'krok', 'gap'], k), odcinki: noweOdcinki(wy) || (sz.odcinki || []).map((o) => raz(o, ['metry'], k)), okrazenia: auto ? [] : okr.map((o) => raz(o, ['metry', 'predkosc'], k)) };
+}
+DANE.GAR.filter(bzTak).forEach(zastosujKm);
+
+// Sprawdza wpisany dystans; zwraca false, gdy wygląda na pomyłkę
+function dkDobry(g, dk) {
+  const z = g.kmZ ?? g.km; if (!dk || !z || (dk / z >= DK_ROZN[0] && dk / z <= DK_ROZN[1])) { return true; }
+  komunikat(`Sprawdź dystans: ${km2(dk)} km, a zegarek pokazał ${km2(z)} km`); return false;
+}
+
+// ----- Okienko: komentarz, ocena i dane z bieżni -----
+const uwWybor = (typ, nazwa, l, on) => `<div class="occ">${l.map(([k, n]) => `<label><input type="${typ}" name="${nazwa}" value="${k}" ${on(k) ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>`;
+AK.uwagi = AK.bznota = (id) => {
+  const g = uwSzukaj(id); if (!g) { return; }
+  const u = uwagiT(g); const b = bzNota(g) || {}; const bl = u.r ? WYSILEK.reduce((a, x) => (Math.abs(x[0] - u.r) < Math.abs(a - u.r) ? x[0] : a), WYSILEK[0][0]) : 0;
+  const biez = !bzTak(g) ? '' : `<p class="ocp" style="margin-top:20px">Dane z bieżni</p>
+  ${bzPole('Dystans z bieżni w km', 'dk', b.dk && km2(b.dk), `placeholder="${km2(g.kmZ ?? g.km)} z zegarka"`)}
+  ${bzPole('Średnie nachylenie w %', 'n', b.n, '')}${bzPole('Najwyższe nachylenie w %', 'mx', b.mx, '')}${bzPole('Metry w górę (puste = policzę sam)', 'up', b.up, '')}`;
+  pokaz(`<form data-f="uwagi" data-id="${id}"><div class="h" style="font-size:26px;margin:0 4px 4px">Moja ocena i uwagi</div><p class="m" style="margin:0 4px 16px">${g.n}, ${dataS(g.d)}, ${hm(g.min)} h</p>
+  <label class="pl"><span>Komentarz</span><textarea class="inp" name="kom" rows="4" maxlength="${KOM_MAX}" placeholder="Jak było, co zapamiętać na następny raz">${esc(u.kom)}</textarea></label>
+  <p class="ocp">Jak ciężko było?</p>${uwWybor('radio', 'r', WYSILEK, (k) => k === bl)}
+  <p class="ocp">Coś bolało?</p>${uwWybor('radio', 'b', Object.entries(BOLE), (k) => k === (u.b || 'nie'))}
+  <p class="ocp">Jak się czułeś? <span class="m">możesz wybrać kilka</span></p>${uwWybor('checkbox', 't', Object.entries(SAMOPOCZ), (k) => u.t.includes(k))}
+  ${biez}<button class="cz kol" style="margin-top:18px">Zapisz</button></form>`);
+};
+FORMY.uwagi = (f, id) => {
+  const g = uwSzukaj(id); if (!g) { return false; }
+  const dk = liczbaP(f.get('dk')); if (!dkDobry(g, dk)) { return false; }
+
+  const b = f.get('b') || 'nie'; zapUwagi(g, { r: Number(f.get('r')) || 0, b: b === 'nie' ? '' : b, t: f.getAll('t'), kom: (f.get('kom') || '').trim() });
+  if (bzTak(g)) {
+    const nach = String(f.get('n') || '').trim(); const nota = { n: nach === '' ? undefined : liczbaP(nach) || 0, mx: liczbaP(f.get('mx')), up: liczbaP(f.get('up')), dk };
+    if (Object.values(nota).some((v) => v !== undefined) || bzNota(g)) { zapDzien(g.d, zapPol(g, 'bz', nota)); zastosujKm(g); }
+  }
+  komunikat('Zapisane'); setTimeout(odswiez, 0);
+  return true;
+};
+
+// Przycisk w rozpisce dnia: zawsze dostępny, z podglądem tego, co już zapisane
+const uwPrz = (g) => {
+  const u = uwagiT(g); const op = [uwOpis(u), bzTak(g) && bzNota(g) && bzOpis(g, bzNota(g))].filter(Boolean).join(', '); const jest = op || u.kom;
+  return `${u.kom ? `<p class="uwk">${esc(u.kom)}</p>` : ''}<button class="zm" data-a="uwagi" data-id="${uwId(g)}"><span>${jest ? 'Moja ocena i uwagi' : 'Dodaj ocenę i uwagi'}${op ? `<small>${op}</small>` : ''}</span>${i('dal', 20)}</button>`;
+};
+// Na Dziś tylko przy treningu, którego jeszcze nie oceniono i o który nie pyta formularz powyżej
+const uwDzis = (g) => { const l = doOceny(); return uwagiT(g).jest || (l && l[1] === g) ? '' : uwPrz(g); };
+
+// ----- Formularz „Jak poszedł trening?”: komentarz i dystans z bieżni -----
+const uwStOcena = ocenaKarta;
+ocenaKarta = function () {
+  const h = uwStOcena(); const l = doOceny(); if (!h || !l) { return h; }
+  const g = l[1]; const pole2 = bzTak(g) ? `<label class="pl" style="margin-top:14px"><span>Dystans z bieżni w km, jeśli inny niż w zegarku (${km2(g.kmZ ?? g.km)})</span><input class="inp" data-uw="dk" type="text" inputmode="decimal" value="${esc(ocT.dk || '')}"></label>` : '';
+  return h.replace('<div class="w" style="gap:8px;margin-top:14px">', (x) => `${pole2}<label class="pl" style="margin-top:14px"><span>Komentarz</span><textarea class="inp" data-uw="kom" rows="3" maxlength="${KOM_MAX}" placeholder="Jak było, co zapamiętać na następny raz">${esc(ocT.kom || '')}</textarea></label>${x}`);
+};
+document.addEventListener('input', (e) => { const k = e.target.dataset.uw; if (k && ocT) { ocT[k] = e.target.value; } });
+const uwStOcz = AK.ocz;
+AK.ocz = () => {
+  if (!ocT || !ocT.r) { return; }
+  const g = (GDN[ocT.iso] || []).find((x) => gidG(x) === ocT.gid); const dk = liczbaP(ocT.dk); if (g && !dkDobry(g, dk)) { return; }
+
+  if (g && dk) { zapDzien(g.d, zapPol(g, 'bz', { ...(bzNota(g) || {}), dk })); zastosujKm(g); }
+  if (g && (ocT.kom || '').trim()) { zapDzien(g.d, zapPol(g, 'kom', ocT.kom.trim())); }
+  uwStOcz();
+};
+
+// ----- Dziennik: wszystkie oceny i komentarze w jednym miejscu -----
+let dzOkres = '30'; let dzIle = DZ_STRONA;
+const dzOd = () => (dzOkres === '0' ? '' : dd(DZIS, -Number(dzOkres)));
+const dzLista = () => DANE.GAR.filter((g) => g.d >= dzOd() && g.d <= DZIS).map((g) => ({ g, u: uwagiT(g) }));
+const dzMa = ({ u }) => u.r || u.b || u.t.length || u.kom;
+const dzLiczby = (g) => [`${hm(g.min)} h`, g.km && `${km2(g.km)} km`, g.bieg && g.km && `${naMin(Math.round((g.sek || g.min * 60) / g.km))} /km`, g.hr && `tętno ${g.hr}`].filter(Boolean).join(', ');
+const dzIleRazy = (l) => { const n = {}; l.forEach((k) => { n[k] = (n[k] || 0) + 1; }); return Object.entries(n).sort((a, b) => b[1] - a[1]); };
+function dzForma() { const od = dzOd(); return dzIleRazy(Magazyn.lista('dzien').filter((x) => x.data >= od && x.data <= DZIS && x.dane.forma).map((x) => x.dane.forma)); }
+E.dziennik = () => {
+  const l = dzLista(); const z = l.filter(dzMa).reverse(); const oc = z.filter((x) => x.u.r); const suma = (k, w = l) => w.reduce((s, x) => s + (x.g[k] || 0), 0); const biegi = l.filter((x) => x.g.bieg);
+  const kaf = [['Treningi', l.length, ''], ['Czas', hm(suma('min')), 'h'], ['Dystans biegu', prz(suma('km', biegi)), 'km'], ['Średni wysiłek', oc.length ? prz(srA(oc.map((x) => x.u.r))) : '-', oc.length ? 'na 10' : '']];
+  const razy = (t, w) => (w.length ? `<p style="margin-top:12px"><b>${t}</b><br>${w.map(([n, ile]) => `${n}: ${ile}`).join(', ')}</p>` : '');
+  const wiersz2 = ({ g, u }) => `<button class="ka dzw" data-a="uwagi" data-id="${uwId(g)}"><b>${g.n}</b><small class="m">${dataK(g.d)}, ${dzLiczby(g)}</small>${uwOpis(u) ? `<small>${uwOpis(u)}</small>` : ''}${u.kom ? `<p>${esc(u.kom)}</p>` : ''}</button>`;
+  return `<div class="s">${gora('Dziennik')}${chip(DZ_OKRESY, dzOkres, 'dzokres')}
+  <div class="ka" style="margin-top:14px"><div class="anl">${kaf.map(([a, b, c]) => `<div><small>${a}</small><b class="dl">${b}</b> <small>${c}</small></div>`).join('')}</div>
+  ${razy('Samopoczucie po treningu', dzIleRazy(z.flatMap((x) => x.u.t)).map(([k, n]) => [SAMOPOCZ[k] || k, n]))}${razy('Co bolało', dzIleRazy(z.map((x) => x.u.b).filter(Boolean)).map(([k, n]) => [BOLE[k] || k, n]))}${razy('Jak się czułeś w ciągu dnia', dzForma().map(([k, n]) => [FORMA_N[k] || k, n]))}</div>
+  ${z.length ? `<button class="zm" data-a="dzkopia"><span>Skopiuj do analizy<small>Tekst możesz wkleić w rozmowie z Claude</small></span>${i('dal', 20)}</button>${z.slice(0, dzIle).map(wiersz2).join('')}${z.length > dzIle ? '<button class="zm" data-a="dzwiecej"><span>Pokaż starsze</span></button>' : ''}` : '<p class="m" style="margin:14px 4px">W tym okresie nie ma jeszcze ocen ani komentarzy. Dodasz je w Planie, po dotknięciu dnia.</p>'}</div>`;
+};
+ZAKL.dziennik = 'post';
+Object.assign(AK, {
+  dziennik: () => { dzIle = DZ_STRONA; idz('dziennik'); },
+  dzokres: (d) => { dzOkres = d; dzIle = DZ_STRONA; rysuj(true); },
+  dzwiecej: () => { dzIle += DZ_STRONA; rysuj(true); },
+  dzkopia: async () => {
+    const w = dzLista().map(({ g, u }) => { const b = bzTak(g) && bzNota(g); const n = DANE.NOCE[g.d] || {}; return [`${g.d} ${g.n}`, dzLiczby(g), b && bzOpis(g, b), n.sen && `sen ${hm(n.sen)} h`, n.hrv && `HRV ${n.hrv}`, uwOpis(u), u.kom && `komentarz: ${u.kom.replace(/\s+/g, ' ')}`].filter(Boolean).join(' | '); });
+    try { await navigator.clipboard.writeText(w.join('\n')); komunikat('Skopiowane'); } catch { komunikat('Nie udało się skopiować'); }
+  },
+});
+const uwStPost = E.postepy;
+E.postepy = () => uwStPost().replace('<div class="ka"><h3>Starty', (x) => { const n = DANE.GAR.filter((g) => dzMa({ u: uwagiT(g) })).length; return `<div class="ka"><h3>Dziennik<button data-a="dziennik">Otwórz</button></h3><p class="m">${n ? `Treningi z Twoją oceną lub komentarzem: ${n}. Zobacz podsumowanie z wybranego okresu.` : 'Tu zbiorą się Twoje oceny i komentarze z treningów.'}</p></div>${x}`; });
 
 
 // ===== Zmiany w ostatniej chwili: brak służby i trening grupowy u kolegi =====
