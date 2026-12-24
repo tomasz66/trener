@@ -349,11 +349,19 @@ Object.assign(T, {
   ciagly: { n: 'Bieg w równym tempie', r: 'mocny', min: 50, f: 'park', po: 'Tempo, które utrzymasz przez godzinę zawodów.', et: [['Rozgrzewka', 15, 1], ['Równe, żwawe tempo', 20, 3, 'tętno 150-160'], ['Trucht', 15, 1]] },
 });
 // Trening grupowy u kolegi: wpisuje się go jednym dotknięciem w danym dniu
-const ET_GR = (co, sila) => [['Rozgrzewka z grupą', 10, 1, 'do tego Twoje 5 minut na biodra i plecy'], ['Część główna', 40, sila ? 3 : 4, co], ['Schłodzenie', 10, 1, 'marsz i rozciąganie bioder']];
+const ET_GR = (co, sila) => [['Rozgrzewka z grupą', 10, 1, 'do tego Twoje 5 minut na biodra i plecy'], ['Część główna', 50, sila ? 3 : 4, co], ['Schłodzenie', 10, 1, 'marsz i rozciąganie bioder']];
 Object.assign(T, {
-  grcross: { n: 'Cross z grupą', r: 'mocny', min: 60, f: 'liny', ik: 'serce', wer: 1, po: 'Poniedziałkowy cross u kolegi. Zacznij na 80%, przyspiesz dopiero w drugiej połowie.', et: ET_GR('ćwiczenia według prowadzącego, pierwsza runda spokojnie') },
-  grsila: { n: 'Siła z grupą', r: 'sila', min: 60, f: 'kettle2', ik: 'sila', wer: 1, po: 'Trening siłowy u kolegi. Zostaw 2 powtórzenia zapasu w każdej serii, a przy uginaniu rąk pilnuj łokcia.', et: ET_GR('ciężary według prowadzącego, plecy proste przy podnoszeniu z ziemi', 1) },
-  grmocny: { n: 'Mocny crossfit z grupą', r: 'mocny', min: 60, f: 'liny', ik: 'serce', wer: 1, po: 'Piątkowy, najmocniejszy trening tygodnia. Gdy technika zaczyna się psuć, zmniejsz ciężar, a tempo zostaw.', et: ET_GR('bardzo intensywnie, przerwy według prowadzącego') },
+  grcross: { n: 'Cross z grupą', r: 'mocny', min: 70, f: 'liny', ik: 'serce', wer: 1, po: 'Poniedziałkowy cross u kolegi. Zacznij na 80%, przyspiesz dopiero w drugiej połowie.', et: ET_GR('ćwiczenia według prowadzącego, pierwsza runda spokojnie') },
+  grsila: { n: 'Siła z grupą', r: 'sila', min: 70, f: 'kettle2', ik: 'sila', wer: 1, po: 'Trening siłowy u kolegi. Zostaw 2 powtórzenia zapasu w każdej serii, a przy uginaniu rąk pilnuj łokcia.', et: ET_GR('ciężary według prowadzącego, plecy proste przy podnoszeniu z ziemi', 1) },
+  grmocny: { n: 'Mocny crossfit z grupą', r: 'mocny', min: 70, f: 'liny', ik: 'serce', wer: 1, po: 'Piątkowy, najmocniejszy trening tygodnia. Gdy technika zaczyna się psuć, zmniejsz ciężar, a tempo zostaw.', et: ET_GR('bardzo intensywnie, przerwy według prowadzącego') },
+});
+// Domowe odpowiedniki, gdy nie ma czasu jechać. cwl = ćwiczenia pokazywane ze zdjęciami na ekranie treningu.
+const RUNDA_D = '10 przysiadów z kettlem, 8 pompek, 8 przyciągnięć kettla na rękę, 30 s kolano do klatki; gdy zostanie czas, zacznij od nowa';
+const BLOK_D = 'zmiana co minutę, 40 s pracy i 20 s przerwy: padnij i powstań, przysiad z kettlem, kolano do klatki, skok łyżwiarza; całość 2 razy';
+Object.assign(T, {
+  domcross: { n: 'Cross w domu', r: 'mocny', min: 40, f: 'kettle2', ik: 'serce', po: 'Domowa wersja crossu. Pięć rund po 4 minuty, pierwszą zrób spokojnie, a w każdej następnej staraj się powtórzyć ten sam wynik.', cwl: ['goblet', 'pompki', 'wioslok', 'wspinacz'], et: [['Rozgrzewka', 7, 1, 'marsz w miejscu, krążenia ramion, wymachy nóg, 10 przysiadów bez ciężaru'], ...[1, 2, 3, 4, 5].flatMap((n) => [[`Runda ${n}`, 4, 4, RUNDA_D], ['Przerwa', 1, 1, 'chodź i oddychaj nosem']]), ['Schłodzenie', 8, 1, 'marsz, potem rozciąganie bioder i ud']] },
+  domsila: { ...T.siladom, n: 'Siła w domu', wer: 1 },
+  dommocny: { n: 'Mocne interwały w domu', r: 'mocny', min: 45, f: 'liny', ik: 'serce', po: 'Domowa wersja mocnego crossfitu: dwa bloki ćwiczeń, a między nimi sprinty na trenażerze. Gdy dół pleców się odzywa, pomiń padnij i powstań.', cwl: ['padnij', 'goblet', 'wspinacz', 'lyzwiarz'], et: [['Rozgrzewka', 8, 1, 'lekko na trenażerze 5 min, potem wymachy nóg i 10 przysiadów'], ['Blok 1: ćwiczenia', 8, 4, BLOK_D], ['Przerwa', 2, 1, 'woda i spokojny marsz'], ['Blok 2: trenażer', 8, 4, '8 razy 30 s mocno i 30 s bardzo lekko'], ['Przerwa', 2, 1, 'woda i spokojny marsz'], ['Blok 3: ćwiczenia', 8, 4, BLOK_D], ['Schłodzenie', 9, 1, 'marsz, potem rozciąganie bioder i ud']] },
 });
 
 
@@ -1453,7 +1461,7 @@ const PO_CW = {
 const PRZED_PO_CO = {
   rower: 'Siodełko zamyka biodra i zaokrągla plecy, dlatego najpierw rozruszaj właśnie te miejsca. Zajmie to 5 minut.',
   bieg: 'Pięć minut na biodra, pośladki i kostki, zanim zaczną przyjmować uderzenia o ziemię.',
-  grupa: 'Zrób to przed wspólną rozgrzewką. Dół pleców i łokieć lubią wejść w ciężary przygotowane.',
+  grupa: 'Zrób to jeszcze przed rozgrzewką. Dół pleców i łokieć lubią wejść w ciężary przygotowane.',
 };
 const START_SPORT = {
   rower: (m) => (m ? ['Pierwsze 15 minut na rowerze', '10 minut lekko, a potem 3 razy minuta mocniej i minuta lekko. Dopiero wtedy zacznij pierwszy mocny odcinek.'] : ['Pierwsze 10 minut na rowerze', 'Kręć lekko, 85-95 obrotów na minutę. W siódmej i dziewiątej minucie przyspiesz nogi na 20 sekund bez dokładania oporu.']),
@@ -1463,7 +1471,7 @@ const START_SPORT = {
 const KONIEC_SPORT = {
   rower: ['Ostatnie 5 minut na rowerze', 'Zmniejsz opór i kręć lekko, aż tętno spadnie poniżej 110. Zsiądź i od razu się rozciągnij.'],
   bieg: ['Ostatnie 5 minut biegu', 'Przejdź w trucht, a potem w marsz, aż oddech się uspokoi.'],
-  grupa: ['Zaraz po treningu', 'Pochodź 5 minut, zanim usiądziesz do auta.'],
+  grupa: ['Zaraz po treningu', 'Pochodź 5 minut, zanim usiądziesz.'],
 };
 // Posiłki po treningu z Twoich przepisów: szybkie, z węglowodanami i dużą porcją białka
 const PO_MOCNYM = ['o25', 'o26', 'o20', 'o34']; const PO_LEKKIM = ['o15', 'o30', 'o12', 'o10']; const PO_RANO = ['s1', 's19', 's7', 's17']; const RANO_DO_MIN = 630;
@@ -1568,6 +1576,13 @@ function raportR(g, sz) {
   if (wcz && wcz.sl) { tlo.push('Jechałeś dzień po służbie.'); } if (dz && dz.sl) { tlo.push('To był dzień służby.'); }
   if (noc.sen && noc.sen < OCR.senMalo) { tlo.push(`Poprzednia noc była krótka (${hm(noc.sen)} h snu), a to samo w sobie podnosi tętno.`); }
   if (sw !== null && sw <= OC.zmeczony) { tlo.push(`Świeżość wynosiła ${sw}, czyli startowałeś zmęczony.`); }
+
+  // Odczucie z formularza „Jak poszedł trening?” zestawione z tętnem
+  const odcz = ((dzien(g.d).oc || {})[gidG(g)] || {}).r;
+  if (odcz && hr.length) {
+    const lekko = odcz <= 5; const spok = r !== 'mocny' && mocno < 10;
+    tlo.push(lekko && spok ? `Twoje odczucie (${odcz} na 10) zgadza się z tętnem: to był lekki dzień i taki miał zostać.` : !lekko && spok ? `Oceniłeś wysiłek na ${odcz} na 10, choć tętno było spokojne. Tak bywa przy niewyspaniu albo zmęczonych nogach, dlatego jutro nie dokładaj.` : lekko ? `Oceniłeś wysiłek tylko na ${odcz} na 10 przy wysokim tętnie. To znak, że nogi miały zapas.` : `Odczucie ${odcz} na 10 pasuje do mocnej jazdy.`);
+  }
 
   // Następna jazda: po mocnej spokojna, po spokojnej mocna, jeśli tydzień jeszcze na to pozwala
   const razemMin = sumaOd(razem, 'min'); const ciezki = r === 'mocny' || razemMin >= OC.dlugiMin; const mocneT = DANE.GAR.filter((x) => x.d > dd(g.d, -7) && x.d <= g.d && (x.rola === 'akcent' || (x.hr && x.hr >= STREFY[3][1]))).length + (r === 'mocny' ? 1 : 0);
@@ -2183,7 +2198,8 @@ E.postepy = () => bzStPost().replace('<div class="ka"><h3>Starty', `${bieznKarta
 
 // ----- Trening grupowy: rodzaj zależy od dnia tygodnia -----
 const GRUPA = { 0: 'grcross', 2: 'grsila', 4: 'grmocny', 6: 'grsila' }; // poniedziałek, środa, piątek, niedziela
-const czyGr = (id) => Object.values(GRUPA).includes(id); const grDnia = (iso) => (KAL[iso] ? KAL[iso].p.find(czyGr) : null);
+const GR_DOM = { grcross: 'domcross', grsila: 'domsila', grmocny: 'dommocny' };
+const czyGr = (id) => Object.entries(GR_DOM).flat().includes(id); const grDnia = (iso) => (KAL[iso] ? KAL[iso].p.find(czyGr) : null);
 const grZap = () => ust('grupowe', { dni: {} }).dni; const LEKKIE = ['baza', 'mob'];
 const swiezyDzis = (iso) => { if (iso === DZIS) { dzisId = null; zapDzien(DZIS, { wybrany: null }); } };
 
@@ -2195,9 +2211,10 @@ const stPrzelicz = przelicz; przelicz = function () { stPrzelicz(); uznajGr(); }
 uznajGr();
 Object.assign(AK, {
   // Trening z planu ustępuje miejsca grupowemu, a ciężki dzień po nim zamieniam na lżejszy
-  grupa: (iso) => {
-    const d = KAL[iso]; const id = GRUPA[nrD(iso)]; const j = dd(iso, 1); const dj = KAL[j]; const z = { p: d.p.map(opisT) };
-    const ciezko = id === 'grsila' ? ['sila'] : ['sila', 'mocny', 'dlugi']; let info = '';
+  grupawyb: (iso) => { const gr = GRUPA[nrD(iso)]; pokaz(`<div class="h" style="font-size:26px;margin:0 4px 14px">${T[gr].n.replace(' z grupą', '')}: gdzie dziś?</div>`.replace('dziś', iso === DZIS ? 'dziś' : 'tego dnia') + [[gr, 'Idę do kolegi'], [GR_DOM[gr], 'Zrobię taki w domu']].map(([id, n]) => `<button class="zm" data-a="grupa" data-id="${iso}" data-n="${id}"><span>${n}<small>${T[id].min} min</small></span>${i('dal', 20)}</button>`).join('')); },
+  grupa: (iso, b) => {
+    zamA(); const d = KAL[iso]; const id = b.dataset.n; const j = dd(iso, 1); const dj = KAL[j]; const z = { p: d.p.map(opisT) };
+    const ciezko = T[id].r === 'sila' ? ['sila'] : ['sila', 'mocny', 'dlugi']; let info = '';
     if (dj && !GDN[j] && !grDnia(j) && ciezko.includes(T[dj.p[0]].r)) {
       const nowy = [dj.k, dj.z].find((x) => x && LEKKIE.includes(T[x].r)) || 'mob';
       z.jutro = { p: dj.p.map(opisT), z: dj.z && opisT(dj.z) }; dj.z = dj.p[0]; dj.p = [nowy]; dopasuj(dj); z.jutro.n = opisT(dj.p[0]); info = `. Dzień później lżej: ${T[dj.p[0]].n.toLowerCase()}`;
@@ -2231,10 +2248,10 @@ function domowe(id) {
 // ----- Wiersze na Dziś i w rozpisce dnia; po kliknięciu znikają z Dziś, cofnięcie jest w rozpisce dnia -----
 const wierszO = (a, iso, n, o, ik) => `<button class="zm" data-a="${a}" data-id="${iso}"><span>${n}<small>${o}</small></span>${i(ik, 20)}</button>`;
 const mozeGr = (iso) => { const d = KAL[iso]; return d && iso >= DZIS && !d.sl && GRUPA[nrD(iso)] && !grDnia(iso); };
-const wierszGr = (iso) => (mozeGr(iso) ? wierszO('grupa', iso, 'Idę na trening grupowy', { grcross: 'dziś cross', grsila: 'dziś siła', grmocny: 'dziś mocny crossfit' }[GRUPA[nrD(iso)]].replace('dziś', iso === DZIS ? 'dziś' : DNP[nrD(iso)].toLowerCase() + ':'), 'serce') : '');
+const wierszGr = (iso) => (mozeGr(iso) ? wierszO('grupawyb', iso, 'Trening jak u kolegi', { grcross: 'dziś cross', grsila: 'dziś siła', grmocny: 'dziś mocny crossfit' }[GRUPA[nrD(iso)]].replace('dziś', iso === DZIS ? 'dziś' : DNP[nrD(iso)].toLowerCase() + ':'), 'serce') : '');
 const opcjeDnia = () => { const d = KAL[DZIS]; return `${d.sl && d.dyz && !GDN[DZIS] ? wierszO('wolne', DZIS, 'Nie mam dziś służby', 'dostaniesz trening do domu', 'dzis') : ''}${wierszGr(DZIS)}`; };
 const domDzis = () => { const d = KAL[DZIS]; if (!d.dyz || d.sl || grDnia(DZIS)) { return ''; } const l = [['z', d.z], ['k', d.k]].filter(([, x]) => x && x !== d.p[0]); return l.length ? `<p style="font-weight:600;margin:18px 0 4px">Możesz też zrobić w domu</p>${l.map(([q, x]) => `<button class="zm" data-a="podmien" data-id="${DZIS}" data-q="${q}"><span>${T[x].n}<small>${T[x].min} min, ${krotko(x)}</small></span>${i('zam', 20)}</button>`).join('')}` : ''; };
-const zmianyDnia = (iso) => { const d = KAL[iso]; return `${wierszGr(iso)}${grDnia(iso) && grZap()[iso] ? wierszO('grupanie', iso, 'Jednak nie idę z grupą', 'wróci trening z planu', 'odl') : ''}${d.dyz ? wierszO('wolne', iso, d.sl ? 'Nie mam tego dnia służby' : 'Jednak idę na służbę', d.sl ? 'dostaniesz trening do domu' : 'wróci trening w pracy', 'odl') : ''}`; };
+const zmianyDnia = (iso) => { const d = KAL[iso]; return `${wierszGr(iso)}${grDnia(iso) && grZap()[iso] ? wierszO('grupanie', iso, 'Jednak nie robię tego treningu', 'wróci trening z planu', 'odl') : ''}${d.dyz ? wierszO('wolne', iso, d.sl ? 'Nie mam tego dnia służby' : 'Jednak idę na służbę', d.sl ? 'dostaniesz trening do domu' : 'wróci trening w pracy', 'odl') : ''}`; };
 
 // Na trening z grupą idziesz z własnego wyboru, więc Trener go nie podmienia
 const stLzej = lzejKarta; lzejKarta = function () { return grDnia(DZIS) ? '' : stLzej(); };
@@ -2242,7 +2259,8 @@ const stLzej = lzejKarta; lzejKarta = function () { return grDnia(DZIS) ? '' : s
 // ----- Na ekranie treningu: przygotowanie, ćwiczenia po, jedzenie i picie -----
 const stTrW = E.trening; E.trening = (id) => {
   const h = stTrW(id); const t = T[id]; const s = czyGr(id) ? 'grupa' : IKT(id) === 'rower' ? 'rower' : ''; if (!s) { return h; }
-  return h.replace(/<\/div>\s*$/, `<div style="margin-top:18px">${wokolT({ s, min: t.min, mocny: t.r === 'mocny', srodek: true })}</div></div>`);
+  const l = t.cwl ? `<div class="h h2">Ćwiczenia</div>${t.cwl.map((c) => wCw(c)).join('')}` : '';
+  return h.replace(/<\/div>\s*$/, `${l}<div style="margin-top:18px">${wokolT({ s, min: t.min, mocny: t.r === 'mocny', srodek: true })}</div></div>`);
 };
 
 
