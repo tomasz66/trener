@@ -2596,4 +2596,141 @@ const ruszA = () => { if (!klatkaId) { klatkaId = requestAnimationFrame(krokA); 
 new MutationObserver(ruszA).observe(document.body, { childList: true, subtree: true });
 AK.ruch = () => { RUCH.stop = !RUCH.stop; if (!RUCH.stop) { RUCH.od = performance.now() - RUCH.stan; } };
 
+
+// ===== Kokpit: cały trening na jednym dużym ekranie (tylko komputer) =====
+// Cztery ekrany: Forma, Plan, Sezon, Siła. Wszystko liczone z tych samych danych co reszta Trenera.
+const KOK = { dniFormy: 120, dniSportu: 90, tygodni: 14, dniSily: 28, tygKg: 8, prog: [1, 8, 16], cwNaWykres: 3, faza: { szczyt: 28, budowa: 84 } };
+const KOK_EK = [['forma', 'Forma', 'post'], ['plan', 'Plan', 'plan'], ['sezon', 'Sezon', 'gory'], ['sila', 'Siła', 'sila']];
+const KOK_KOL = { kondycja: '#3987e5', zmeczenie: '#c98500', swiezosc: '#199e70' };
+const KOK_SERIA = ['#3987e5', '#199e70', '#c98500'];
+let kokE = null;
+
+const kokK = (kl, tyt, znak, h) => `<section class="kk2 ${kl}"><header><h3>${tyt}</h3>${znak ? `<em>${znak}</em>` : ''}</header>${h}</section>`;
+const kokL = (v, j = '', m = 0) => `<p class="kkl"><b data-licz="${v}" data-m="${m}">${m ? prz(v) : Math.round(v)}</b> ${j}</p>`;
+const kokGl = (nad, a, b, pod) => `<div class="kkg"><small>${nad}</small><h1>${a} <span>${b}</span></h1><p>${pod.filter(Boolean).map((x) => `<i>${x}</i>`).join('')}</p></div>`;
+const kokSuma = (l, k) => l.reduce((s, x) => s + (x[k] || 0), 0);
+const tysS = (x) => Math.round(x).toLocaleString('pl-PL');
+
+// Wykres liniowy ze wspólną skalą; pod każdym punktem niewidoczny pasek z podpowiedzią
+function kokLinie(serie, etyk, tip, o = {}) {
+  const W = 720; const H = o.h || 210; const P = o.p || 118; const n = etyk.length; const w2 = serie.flatMap((s) => s.d.filter((v) => v !== null)); if (n < 2 || !w2.length) { return ''; }
+  const mx = Math.max(...w2); const mn = Math.min(o.zero ? 0 : mx, ...w2); const X = (k) => 30 + (k / (n - 1)) * (W - 30 - P); const Y = (v) => 12 + (1 - (v - mn) / (mx - mn || 1)) * (H - 40);
+  const kon = serie.map((s) => { const k = s.d.findLastIndex((v) => v !== null); return { ...s, x: X(k), y: Y(s.d[k]), v: s.d[k] }; }).sort((a, b) => a.y - b.y); kon.forEach((s, k) => { s.ty = k ? Math.max(s.y, kon[k - 1].ty + 17) : s.y; });
+  const li = serie.map((s) => `<polyline pathLength="1" points="${s.d.map((v, k) => (v === null ? '' : `${X(k).toFixed(1)},${Y(v).toFixed(1)}`)).filter(Boolean).join(' ')}" stroke="${s.k}"/>`).join('');
+  const sz = (W - 30 - P) / (n - 1);
+  return `<svg class="kkw" viewBox="0 0 ${W} ${H}" role="img" aria-label="${serie.map((s) => s.n).join(', ')}">${[mx, (mx + mn) / 2, mn].map((v) => `<line x1="30" x2="${W - P}" y1="${Y(v)}" y2="${Y(v)}" class="s"/><text x="24" y="${Y(v) + 4}" text-anchor="end">${Math.round(v)}</text>`).join('')}${li}
+  ${kon.map((s) => `<circle cx="${s.x}" cy="${s.y}" r="4" fill="${s.k}"/><text class="e" x="${s.x + 11}" y="${s.ty + 4}">${s.n} ${s.f ? s.f(s.v) : Math.round(s.v)}</text>`).join('')}
+  ${[0, Math.floor((n - 1) / 2), n - 1].map((k, q) => `<text x="${X(k)}" y="${H - 6}" text-anchor="${['start', 'middle', 'end'][q]}">${etyk[k]}</text>`).join('')}
+  ${etyk.map((_, k) => `<rect class="h" x="${X(k) - sz / 2}" y="0" width="${sz}" height="${H - 24}" data-tip="${esc(tip(k))}"/>`).join('')}</svg>`;
+}
+const kokSlupki = (l) => { const mx = Math.max(1, ...l.map((x) => x.v + (x.p || 0))); return `<div class="kks">${l.map((x) => `<div data-tip="${esc(x.tip)}" class="${x.ten ? 'ten' : ''}"><span><u style="height:${((x.p || 0) / mx) * 100}%"></u><i style="height:${(x.v / mx) * 100}%"></i></span><small>${x.n}</small></div>`).join('')}</div>`; };
+const kokPaski = (l) => { const mx = Math.max(1, ...l.map((x) => x[1])); return `<div class="kkp">${l.map(([n, v, t]) => `<div><span>${n}</span><b>${t}</b><i><u style="width:${(v / mx) * 100}%"></u></i></div>`).join('')}</div>`; };
+
+// ----- Forma -----
+function kokForma() {
+  const l = PRZEB.slice(-KOK.dniFormy); const a = PRG[DZIS] && GDN[DZIS] ? PRG[DZIS] : l.at(-1); const sw = Math.round(a.swiezosc); const k28 = PRG[dd(a.d, -28)]; const zm = k28 ? Math.round(a.kondycja) - Math.round(k28.kondycja) : 0;
+  const kier = zm >= 2 ? 'Kondycja rośnie' : zm <= -2 ? 'Kondycja spada' : 'Kondycja się trzyma'; const opis = sw > 5 ? 'Jesteś wypoczęty' : sw >= -10 ? 'Zmęczenie w normie' : sw >= -20 ? 'Zbiera się zmęczenie' : 'Potrzebujesz odpoczynku';
+  const nd = [...Array(5)].map((_, n) => dd(DZIS, -n)).find((d) => DANE.NOCE[d]); const noc2 = nd ? DANE.NOCE[nd] : null; const tydz2 = (GDN_od(ponD(DZIS)));
+  const ost = [...DANE.GAR].filter((g) => g.d <= DZIS).slice(-12).reverse(); const sp = DANE.GAR.filter((g) => g.d > dd(DZIS, -KOK.dniSportu) && g.d <= DZIS); const razem = kokSuma(sp, 'min');
+  const dys = Object.keys(DYSC).map((k) => [DYSC[k], kokSuma(sp.filter((g) => g.ik === k), 'min')]).filter((x) => x[1]).sort((x, y) => y[1] - x[1]);
+  const tyg = [...Array(KOK.tygodni)].map((_, n) => dd(ponD(DZIS), -7 * (KOK.tygodni - 1 - n))).map((p) => { const g = GDN_od(p); const v = kokSuma(g, 'pkt'); return { v, n: p === ponD(DZIS) ? 'ten' : `${+p.slice(8)}.${p.slice(5, 7)}`, ten: p === ponD(DZIS), tip: `${zakres(p)}: ${v} pkt, ${czasS(kokSuma(g, 'min'))}` }; });
+  return `${kokGl(`${DNP[nrD(DZIS)]}, ${dataS(DZIS)}`, `${kier}: ${Math.round(a.kondycja)}.`, `${opis}, świeżość ${zPlusem(sw)}.`, [`${tydz2.length} ${naSl(tydz2.length, 'trening', 'treningi', 'treningów')} w tym tygodniu`, noc2 && noc2.sen && `ostatni sen ${hm(noc2.sen)} h`, noc2 && noc2.hrv && `HRV ${noc2.hrv}`])}
+  <div class="kkr f1">${kokK('a', 'Kondycja, zmęczenie i świeżość', `${KOK.dniFormy} dni`, kokLinie(['kondycja', 'zmeczenie', 'swiezosc'].map((k, n) => ({ n: ['Kondycja', 'Zmęczenie', 'Świeżość'][n], k: KOK_KOL[k], d: l.map((x) => x[k]), f: k === 'swiezosc' ? (v) => zPlusem(Math.round(v)) : null })), l.map((x) => dataS(x.d)), (k) => `${dataS(l[k].d)}: kondycja ${Math.round(l[k].kondycja)}, zmęczenie ${Math.round(l[k].zmeczenie)}, świeżość ${zPlusem(Math.round(l[k].swiezosc))}`))}
+  ${kokK('b', 'Ostatnie treningi', '', `<table><tr><th>Trening</th><th>Data</th><th>km</th><th>Czas</th><th>Tętno</th><th>Pkt</th></tr>${ost.map((g) => `<tr data-a="kokdzien" data-id="${g.d}"><td>${i(g.ik, 17)}${g.n}</td><td>${+g.d.slice(8)}.${g.d.slice(5, 7)}</td><td>${g.km ? prz(g.km) : ''}</td><td>${hm(g.min)}</td><td>${g.hr || ''}</td><td>${g.pkt || ''}</td></tr>`).join('')}</table>`)}
+  ${kokK('c', 'Na co idzie czas', `${KOK.dniSportu} dni`, kokL(razem / 60, 'godzin') + kokPaski(dys.map(([n, v]) => [n, v, `${Math.round(v / 60)} h`])))}
+  ${kokK('d', 'Obciążenie w tygodniu', `${KOK.tygodni} tygodni`, kokL(kokSuma(tydz2, 'pkt'), 'pkt w tym tygodniu') + kokSlupki(tyg))}</div>`;
+}
+const GDN_od = (p) => [...Array(7)].flatMap((_, n) => GDN[dd(p, n)] || []);
+
+// ----- Plan -----
+function kokPlan() {
+  const m = DZIS.slice(0, 7); const p1 = `${m}-01`; const ile = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate(); const mies = DANE.GAR.filter((g) => g.d.startsWith(m) && g.d <= DZIS);
+  // Plan liczymy od dnia, w którym powstał; dni przyszłe i dzisiejszy niezrobiony nie obniżają wyniku
+  const dniP = Object.keys(KAL).filter((d) => d.startsWith(m) && d >= PLAN_OD && (d < DZIS || GDN[d])); const wPl = dniP.flatMap((d) => KAL[d].p.map((id) => (GDN[d] || []).some((g) => g.ik === IKT(id)))); const zr = wPl.filter(Boolean).length;
+  const nd = Object.keys(KAL).sort().find((d) => d >= DZIS && !GDN[d] && !bezT(d) && KAL[d].p.length); const id = nd && KAL[nd].p[0]; const t = id && T[id];
+  const dzien2 = (iso) => { const g = GDN[iso] || []; const d = KAL[iso]; return `<button class="${iso === DZIS ? 'dz' : ''}" data-a="kokdzien" data-id="${iso}"><b>${+iso.slice(8)}${d && d.sl ? '<em>służba</em>' : ''}</b>${g.length ? g.slice(0, 2).map((x) => `<u class="zr">${x.n}<s>${hm(x.min)}</s></u>`).join('') + (g.length > 2 ? `<small>i jeszcze ${g.length - 2}</small>` : '') : bezT(iso) ? '<small>bez treningu</small>' : d && iso >= DZIS ? d.p.slice(0, 2).map((x) => `<u>${T[x].n}<s>${hm(T[x].min)}</s></u>`).join('') : ''}</button>`; };
+  const tyg = [...Array(12)].map((_, n) => dd(ponD(DZIS), 7 * (n - 7))).map((p) => { const s = sumaT(p); return { v: s.zr || 0, p: s.plan || 0, ten: p === ponD(DZIS), n: p === ponD(DZIS) ? 'ten' : `${+p.slice(8)}.${p.slice(5, 7)}`, tip: `${zakres(p)}: zrobione ${czasS(s.zr || 0)}${s.plan ? `, w planie ${czasS(s.plan)}` : ''}` }; });
+  const kr = !t ? '' : t.et ? t.et.slice(0, 5).map((e) => `<li><span>${e[0]}</span><b>${e[1]} min</b></li>`).join('') : (t.cw || []).slice(0, 5).map((c) => `<li><span>${CW[c].nazwa}</span></li>`).join('');
+  return `${kokGl(`${MSCM[+m.slice(5) - 1]} ${m.slice(0, 4)}`, wPl.length ? `${zr} z ${wPl.length} treningów z planu za Tobą.` : 'Plan gotowy.', t ? `Następny: ${t.n}, ${nd === DZIS ? 'dziś' : nd === dd(DZIS, 1) ? 'jutro' : dataS(nd)}.` : '', [`${czasS(kokSuma(mies, 'min'))} ruchu w tym miesiącu`, `${mies.length} ${naSl(mies.length, 'trening', 'treningi', 'treningów')}`])}
+  <div class="kkr f2">${kokK('a', 'Kalendarz', 'kliknij dzień, żeby go otworzyć', `<div class="kkm">${DN.map((x) => `<small>${x}</small>`).join('')}${'<span></span>'.repeat(nrD(p1))}${[...Array(ile)].map((_, n) => dzien2(dd(p1, n))).join('')}</div>`)}
+  ${kokK('b', 'Plan w tym miesiącu', '', wPl.length ? kokL((zr / wPl.length) * 100, '% wykonane') + `<div class="kkx"><i style="width:${(zr / wPl.length) * 100}%"></i></div><p class="kkn">Liczę treningi z planu od ${dataS(PLAN_OD)}. Trening innego rodzaju niż zaplanowany nie zalicza się do wyniku.</p>` : '<p class="kkn">Za wcześnie na podsumowanie.</p>')}
+  ${kokK('c', 'Następny trening', nd ? dataS(nd) : '', t ? `${kokL(t.min, 'min')}<p>${t.n}</p><ul>${kr}</ul>` : '<p class="kkn">Brak treningów w planie.</p>')}
+  ${kokK('d', 'Tydzień po tygodniu', 'jasne: zrobione, obrys: w planie', kokSlupki(tyg))}</div>`;
+}
+
+// ----- Sezon -----
+function kokSezon() {
+  const przed = starty.filter((s) => s.d >= DZIS); const s0 = przed.find((s) => s.g) || przed[0]; const od = `${DZIS.slice(0, 7)}-01`; const doD = new Date(Date.UTC(+od.slice(0, 4) + 1, +od.slice(5, 7) - 1, 1)).toISOString().slice(0, 10); const ile = (Date.parse(doD) - Date.parse(od)) / DOBA; const X = (d) => Math.max(0, Math.min(100, ((Date.parse(d) - Date.parse(od)) / DOBA / ile) * 100));
+  const fazy = !s0 ? [] : [['Baza', DZIS, dd(s0.d, -KOK.faza.budowa)], ['Budowa', dd(s0.d, -KOK.faza.budowa), dd(s0.d, -KOK.faza.szczyt)], ['Szlif i odpoczynek', dd(s0.d, -KOK.faza.szczyt), s0.d]].map(([n, a, b]) => [n, a < DZIS ? DZIS : a, b]).filter(([, a, b]) => b > a);
+  const os = `<div class="kko"><div class="m">${[...Array(12)].map((_, n) => `<small>${MSCM[(+od.slice(5, 7) - 1 + n) % 12]}</small>`).join('')}</div><div class="t">${fazy.map(([n, a, b], k) => `<i class="f${k}" style="left:${X(a)}%;width:${X(b) - X(a)}%" data-tip="${n}: ${dataS(a)} - ${dataS(b)}">${X(b) - X(a) > 7 ? n : ''}</i>`).join('')}<b class="dzis" style="left:${X(DZIS)}%"></b>${przed.filter((s) => s.d < doD).map((s, k) => `<span class="${X(s.d) > 82 ? 'l' : ''} p${k % 2}" style="left:${X(s.d)}%">${s.n}<small>${dataS(s.d)}</small></span>`).join('')}</div></div>`;
+  const rok = DZIS.slice(0, 4); const sumR = (r, d) => BG.filter((b) => b.d.startsWith(r) && b.d.slice(5) <= d).reduce((s, b) => s + b.km, 0); const r1 = String(+rok - 1); const kon = [...Array(12)].map((_, n) => `${String(n + 1).padStart(2, '0')}-31`); const ten = +DZIS.slice(5, 7);
+  const km = kon.map((d, n) => [n < ten ? sumR(rok, d) : null, sumR(r1, d)]); const teraz = sumR(rok, DZIS.slice(5)); const wtedy = sumR(r1, DZIS.slice(5));
+  const dawne = Object.keys(DANE.BG.ZAW).filter((d) => PRG[dd(d, -1)] && d < DZIS && d > dd(DZIS, -365)).sort().reverse(); const kDzis = Math.round(PRZEB.at(-1).kondycja);
+  const n0 = s0 ? Math.round((Date.parse(s0.d) - Date.parse(DZIS)) / DOBA) : 0;
+  return `${kokGl(`Sezon ${MSCM[+od.slice(5, 7) - 1].toLowerCase()} ${rok} - ${MSCM[(+od.slice(5, 7) + 10) % 12].toLowerCase()} ${dd(doD, -1).slice(0, 4)}`, s0 ? `${n0} ${naSl(n0, 'dzień', 'dni', 'dni')} do startu.` : 'Nie masz jeszcze startu.', s0 ? `${s0.n}, ${dataS(s0.d)}.` : 'Wpisz pierwszy, a rozłożę przygotowania.', [`kondycja dziś ${kDzis}`, `${tysS(teraz)} km biegu w ${rok} roku`])}
+  <div class="kkr f3">${kokK('a', 'Najbliższe 12 miesięcy', s0 ? 'okresy to propozycja' : '', `${os}${s0 ? '' : '<button class="kkb" data-a="kokstart">Dodaj start</button>'}`)}
+  ${kokK('b', `Kilometry biegu, ${rok} i ${r1}`, '', `${kokL(teraz, `km, rok temu o tej porze ${tysS(wtedy)} km`)}${kokLinie([{ n: rok, k: KOK_SERIA[0], d: km.map((x) => x[0]), f: tysS }, { n: r1, k: '#8fa1bd', d: km.map((x) => x[1]), f: tysS }], MSCM, (k) => `Do końca miesiąca ${MSCM[k].toLowerCase()}: ${r1} ${tysS(km[k][1])} km${km[k][0] === null ? '' : `, ${rok} ${tysS(km[k][0])} km`}`, { zero: 1, h: 230 })}`)}
+  ${kokK('c', 'Z jaką kondycją startowałeś', 'ostatni rok', dawne.length ? kokPaski([['Dziś', kDzis, String(kDzis)], ...dawne.slice(0, 6).map((d) => { const k = Math.round(PRG[dd(d, -1)].kondycja); return [`${DANE.BG.ZAW[d][0]}<small>${dataS(d)}</small>`, k, String(k)]; })]) : '<p class="kkn">Brak startów w ostatnim roku.</p>')}
+  ${kokK('d', 'Najlepsze czasy', 'według Garmina', `<ul>${DANE.BG.REK.map(([n, s, d]) => `<li><span>${n}<small>${dataK(d)}</small></span><b>${zegarS(s)}</b></li>`).join('')}</ul>`)}</div>`;
+}
+
+// ----- Siła: mapa mięśni z serii zapisanych w aplikacji -----
+// Połowa sylwetki; druga połowa to odbicie. Klucz = partia z bazy ćwiczeń, 'x' = ciało bez pomiaru
+const CIALO = {
+  przod: [['x', 'M100 8c11 0 17 8 17 19 0 12-7 23-17 23zM100 49h9c0 8 2 11 9 14l-18 8z'], ['ba', 'M121 66c14 1 24 9 25 24 0 8-2 13-4 17-5-5-9-14-13-20-4-7-8-13-14-18z'], ['kl', 'M102 70c8-2 14-2 20 3 6 6 8 14 6 21-3 8-14 11-26 8z'], ['br', 'M102 106h13c2 0 3 2 3 4v12h-16zM102 125h16v14h-16zM102 142h16v14h-16zM102 159h15c-1 14-6 24-15 31zM121 104c4-1 7-3 9-6 1 14-2 26-1 38 1 9 2 16 3 23-5 4-8 7-11 12-1-22 1-45 0-67z'], ['bc', 'M142 110c5 7 8 17 8 28 0 7-3 12-7 12-6-5-9-14-9-24 0-8 3-13 8-16zM145 155c6-1 10 4 12 14 2 13 4 25 5 38h-8c-6-14-13-37-9-52z'], ['bi', 'M133 163c4 8 6 16 6 25l-23 8c3-14 9-25 17-33zM102 197l10 1c1 18-1 33-6 47-3-13-4-31-4-48z'], ['ud', 'M115 201l25-9c5 24 3 50-3 72-2 9-5 16-9 20-6 1-11-1-14-7-5-11-5-22-2-34 3-14 4-27 3-42z'], ['x', 'M154 211h9c3 8 4 17 1 25-5 4-10 0-11-7zM114 289c5 3 13 3 18-1 1 6 1 10-1 15-5 3-11 3-16 0-2-5-2-9-1-14z'], ['ly', 'M114 307c5 3 12 3 18 0 5 14 4 32 0 48-2 9-4 17-5 27h-9c0-11-2-20-4-30-3-16-4-31 0-45z'], ['x', 'M117 386h11c1 9 6 15 12 21 1 4-2 6-7 6h-14c-4-8-4-17-2-27z']],
+  tyl: [['x', 'M100 8c11 0 17 8 17 19 0 12-7 23-17 23z'], ['ba', 'M124 67c13 1 21 9 22 23 0 8-2 13-4 17-8-6-14-14-22-23 2-6 3-11 4-17z'], ['pl', 'M102 49h7c1 8 4 12 13 16-1 7-3 13-7 19-3 8-7 18-13 27zM118 88c6 7 12 13 17 17-1 12-5 22-10 31-5 8-11 14-23 20v-37c7-9 12-20 16-31z'], ['tr', 'M142 110c6 7 9 17 8 28-1 8-4 12-8 11-5-5-8-13-8-23 0-7 3-12 8-16z'], ['bc', 'M145 153c6-1 10 5 12 16 2 13 4 25 5 38h-8c-6-14-13-37-9-54z'], ['dp', 'M102 160c10-4 18-10 24-18 1 9 3 15 5 21-9 3-19 8-29 18z'], ['po', 'M102 185c9-9 20-15 31-18 7 11 9 24 7 37-9 11-26 14-38 8z'], ['tu', 'M106 217c12 3 24 0 34-8 2 21-1 43-6 61-2 6-4 11-6 15h-13c-3-9-6-18-7-29-2-13-3-26-2-39z'], ['x', 'M154 211h9c3 8 4 17 1 25-5 4-10 0-11-7zM115 289h14l1 11h-15z'], ['ly', 'M114 304h17c6 14 6 30 1 46-2 10-4 20-5 32h-9c0-12-3-22-5-32-3-16-4-32 1-46z'], ['x', 'M117 386h11c1 9 4 15 8 22 0 4-3 5-7 5h-11c-3-8-3-17-1-27z']],
+};
+const kokStop = (n) => (n >= KOK.prog[2] ? 3 : n >= KOK.prog[1] ? 2 : n >= KOK.prog[0] ? 1 : 0);
+const kokCialo = (str, s) => { const h = CIALO[str].map(([k, d]) => `<path d="${d}" class="${k === 'x' ? 'x' : `s${kokStop(s[k] || 0)}`}" ${k === 'x' ? '' : `data-tip="${PART[k]}: ${s[k] || 0} ${naSl(s[k] || 0, 'seria', 'serie', 'serii')}"`}/>`).join(''); return `<figure><svg viewBox="32 0 136 420" role="img" aria-label="Sylwetka, ${str === 'tyl' ? 'tył' : 'przód'}"><g>${h}</g><g transform="matrix(-1 0 0 1 200 0)">${h}</g></svg><figcaption>${str === 'tyl' ? 'Tył' : 'Przód'}</figcaption></figure>`; };
+function kokSila() {
+  const od = dd(DZIS, -KOK.dniSily); const tr = Magazyn.lista('trening').filter((x) => (x.dane.serie || []).length && x.data <= DZIS); const s = {}; let ile = 0;
+  tr.filter((x) => x.data > od).forEach((x) => x.dane.serie.forEach(({ cw, w: w2 }) => { if (!CW[cw]) { return; } ile += w2.length; CW[cw].part.forEach((p) => { s[p] = (s[p] || 0) + w2.length; }); }));
+  const zeg2 = DANE.GAR.filter((g) => g.d > od && g.d <= DZIS && g.ik === 'sila').length; const part = Object.keys(PART).filter((k) => k !== 'ca').map((k) => [k, s[k] || 0]).sort((a, b) => b[1] - a[1]); const brak = part.filter((x) => !x[1]).map((x) => PART[x[0]].toLowerCase());
+  const kgT = (p) => tr.filter((x) => x.data >= p && x.data <= dd(p, 6)).reduce((a, x) => a + x.dane.serie.reduce((q, y) => q + y.w.reduce((z, [n, kg]) => z + n * (kg || 0), 0), 0), 0);
+  const tyg = [...Array(KOK.tygKg)].map((_, n) => dd(ponD(DZIS), -7 * (KOK.tygKg - 1 - n))).map((p) => { const v = kgT(p); return { v, ten: p === ponD(DZIS), n: p === ponD(DZIS) ? 'ten' : `${+p.slice(8)}.${p.slice(5, 7)}`, tip: `${zakres(p)}: ${tysS(v)} kg` }; });
+  const c = {}; [...Magazyn.lista('ciezar')].sort((a, b) => (a.data < b.data ? -1 : 1)).forEach((x) => { if (CW[x.dane.cw] && x.dane.kg) { (c[x.dane.cw] = c[x.dane.cw] || []).push([x.data, x.dane.kg]); } });
+  const naj = Object.entries(c).filter((x) => x[1].length > 1).sort((a, b) => b[1].length - a[1].length).slice(0, KOK.cwNaWykres); const dni = [...new Set(naj.flatMap((x) => x[1].map((y) => y[0])))].sort();
+  const ser = naj.map(([k, l], n) => { let ost = null; return { n: CW[k].nazwa.split(' ').slice(0, 2).join(' '), k: KOK_SERIA[n], d: dni.map((d) => { const y = l.filter((q) => q[0] === d).at(-1); ost = y ? y[1] : ost; return ost; }), f: (v) => `${prz(v)} kg` }; });
+  const nd = Object.keys(KAL).sort().find((d) => d >= DZIS && !GDN[d] && KAL[d].p.some((x) => T[x].r === 'sila')); const t = nd && T[KAL[nd].p.find((x) => T[x].r === 'sila')];
+  const top = part[0][1] ? PART[part[0][0]] : '';
+  return `${kokGl(`Ostatnie ${KOK.dniSily} dni`, top ? `Najwięcej pracy: ${top.toLowerCase()}.` : 'Mapa czeka na pierwsze serie.', top ? `${part[0][1]} ${naSl(part[0][1], 'seria', 'serie', 'serii')} w 4 tygodnie.` : 'Zapisz trening siłowy w Trenerze.', [`${zeg2} ${naSl(zeg2, 'trening siłowy', 'treningi siłowe', 'treningów siłowych')}`, `${ile} ${naSl(ile, 'seria zapisana', 'serie zapisane', 'serii zapisanych')}`, top && brak.length && brak.length < 5 && `bez pracy: ${brak.join(', ')}`])}
+  <div class="kkr f4">${kokK('a', 'Mapa mięśni', `${KOK.dniSily} dni`, `<div class="kkc">${kokCialo('przod', s)}${kokCialo('tyl', s)}<div><div class="leg">${[['0', 'bez serii'], ['1', '1-7 serii'], ['2', '8-15 serii'], ['3', '16 i więcej']].map(([k, n]) => `<span><i class="s${k}"></i>${n}</span>`).join('')}</div><ul>${part.map(([k, n]) => `<li><span>${PART[k]}</span><b>${n}</b></li>`).join('')}</ul></div></div><p class="kkn">Zegarek nie podaje ćwiczeń, dlatego mapa liczy tylko serie zapisane w Trenerze.</p>`)}
+  ${kokK('b', 'Ciężary', naj.length ? 'najczęstsze ćwiczenia' : '', ser.length && dni.length > 1 ? kokLinie(ser, dni.map(dataS), (k) => `${dataS(dni[k])}: ${ser.filter((x) => x.d[k] !== null).map((x) => `${x.n} ${prz(x.d[k])} kg`).join(', ')}`, { p: 205 }) : '<p class="kkn">Wykres pojawi się po dwóch treningach z tym samym ćwiczeniem.</p>')}
+  ${kokK('c', 'Kilogramy w tygodniu', `${KOK.tygKg} tygodni`, kokL(tyg.at(-1).v, 'kg w tym tygodniu') + kokSlupki(tyg))}
+  ${kokK('d', 'Następna siła', nd ? dataS(nd) : '', t ? `${kokL(t.min, 'min')}<p>${t.n}</p><ul>${(t.cw || []).map((x) => `<li><span>${CW[x].nazwa}</span></li>`).join('')}</ul>` : '<p class="kkn">Brak siły w planie na najbliższe tygodnie.</p>')}</div>`;
+}
+
+// ----- Ramka, dolny pasek, klawisze -----
+const KOK_F = { forma: kokForma, plan: kokPlan, sezon: kokSezon, sila: kokSila };
+function kokLicz(el) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+  const t0 = performance.now(); const l = [...el.querySelectorAll('[data-licz]')]; const TRWA = 700;
+  const krok = (t) => { const u = Math.min(1, (t - t0) / TRWA); const e = 1 - (1 - u) ** 3; l.forEach((x) => { const v = Number(x.dataset.licz) * e; x.textContent = x.dataset.m === '1' ? prz(v) : tysS(v); }); if (u < 1) { requestAnimationFrame(krok); } };
+  requestAnimationFrame(krok);
+}
+function kokRys() {
+  let k = $('#kok'); if (!k) { k = document.createElement('div'); k.id = 'kok'; document.body.append(k); }
+  policzForme(); k.innerHTML = `<div class="kkt"></div><main>${KOK_F[kokE]()}</main><div class="kkd" role="toolbar" aria-label="Kokpit">${KOK_EK.map(([e, n, ik]) => `<button data-a="kokpit" data-id="${e}" class="${e === kokE ? 'akt' : ''}" aria-pressed="${e === kokE}">${i(ik, 21)}<span>${n}</span></button>`).join('')}<button data-a="kokzam" aria-label="Zamknij kokpit">${i('x', 21)}</button></div><div class="kkh" hidden></div>`;
+  k.querySelectorAll('[data-licz]').forEach((x) => { if (x.dataset.m !== '1') { x.textContent = tysS(Number(x.dataset.licz)); } }); sierotki(k.querySelector('main')); kokLicz(k);
+}
+const kokZam = () => { const k = $('#kok'); if (k) { k.remove(); } kokE = null; };
+Object.assign(AK, {
+  kokpit: (d) => { kokE = KOK_F[d] ? d : 'forma'; kokRys(); }, kokzam: kokZam,
+  kokdzien: (d) => { kokZam(); $('#kal').innerHTML = ''; stos = [['plan']]; rysuj(); AK.dzienk(d); },
+  kokstart: () => { kokZam(); stos = [['postepy']]; rysuj(); AK.nowystart(); },
+});
+document.addEventListener('keydown', (e) => {
+  if (!kokE) { return; }
+  const n = KOK_EK.findIndex((x) => x[0] === kokE); const na = { ArrowRight: n + 1, ArrowLeft: n - 1 }[e.key] ?? (/^[1-4]$/.test(e.key) ? Number(e.key) - 1 : null);
+  if (e.key === 'Escape') { kokZam(); } else if (na !== null) { kokE = KOK_EK[(na + KOK_EK.length) % KOK_EK.length][0]; kokRys(); }
+});
+document.addEventListener('pointermove', (e) => {
+  const h = kokE && $('.kkh'); if (!h) { return; }
+  const c = e.target.closest('#kok [data-tip]'); h.hidden = !c; if (!c) { return; }
+  h.textContent = c.dataset.tip; const s = h.getBoundingClientRect(); h.style.transform = `translate(${Math.min(innerWidth - s.width - 12, Math.max(12, e.clientX - s.width / 2))}px,${Math.max(12, e.clientY - s.height - 16)}px)`;
+});
+// Wejście: przycisk w górnym menu na komputerze
+IK.kok = '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 2.500 2 4.500-4"/>';
+const kokRysuj = rysuj; rysuj = function (z) { kokRysuj(z); const n = document.querySelector('#nav nav'); if (KOMP() && n) { n.insertAdjacentHTML('beforeend', `<button data-a="kokpit" data-id="forma">${i('kok')}<span>Kokpit</span></button>`); } };
+
 skala(); rysuj();
