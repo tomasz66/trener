@@ -45,11 +45,15 @@
   const wolny = () => !sesja && stos.length === 1 && !document.querySelector('#ark').innerHTML && !['INPUT', 'TEXTAREA'].includes((document.activeElement || {}).tagName);
   async function zegarekSam() {
     if (Magazyn.PROBA || !navigator.onLine || Date.now() - Number(localStorage.getItem('trener-zegarek') || 0) < CO_ILE) { return; }
-    try { const w = await zegarek(); if (!w.tr && !w.no) { return; } if (wolny()) { location.reload(); } else { komunikat('Są nowe dane z zegarka'); } } catch (e) { console.warn('Zegarek:', e.message); }
+    try { const w = await zegarek(); if (!w.tr && !w.no) { return; } if (!dotkniete && wolny()) { location.reload(); } else { komunikat('Są nowe dane z zegarka, pociągnij w dół'); } } catch (e) { console.warn('Zegarek:', e.message); }
   }
 
   const skrypt = (src) => new Promise((ok, zle) => { const s = document.createElement('script'); s.src = `${src}?w=${WERSJA}`; s.onload = ok; s.onerror = zle; document.body.append(s); });
-  async function program() {
+  let gotowy = false;
+  async function program(zBazy = true) {
+    // Po ponownym zalogowaniu program już działa, więc wczytujemy stronę od nowa
+    if (gotowy) { location.reload(); return; }
+    gotowy = true;
     window.DANE = zloz(); ek.hidden = true; ek.innerHTML = '';
     await skrypt('program.js');
     const KAF = (a, n) => `<button class="zm" data-a="${a}"><span>${n}</span></button>`; const st = E.ustawienia;
@@ -59,6 +63,16 @@
       wyloguj: async () => { if (!confirm('Wylogować na tym urządzeniu? Dane zostają w bazie.')) { return; } try { await Magazyn.wyloguj(); localStorage.removeItem('trener-zegarek'); localStorage.removeItem('trener-trwajacy'); location.reload(); } catch (e) { komunikat(e.message); } },
     });
     Magazyn.ustawStan((n) => { if (n && navigator.onLine) { komunikat('Zapis czeka na wysłanie do bazy'); } });
+    if (zBazy) { zegarekSam(); }
+  }
+  // Szybki start: ekran z pamięci telefonu już widać, a baza i zegarek odświeżają się po cichu
+  let dotkniete = false; document.addEventListener('pointerdown', () => { dotkniete = true; }, { capture: true, once: true });
+  async function wTle() {
+    if (Magazyn.PROBA || !navigator.onLine) { return; }
+    if (!(await Magazyn.start())) { logowanie(); return; }
+    let nowe = false; try { nowe = await Magazyn.pobierz(); } catch (e) { console.warn('Baza:', e.message); }
+    if (nowe && !dotkniete && wolny()) { location.reload(); return; }
+    if (nowe) { komunikat('Są nowe dane, pociągnij w dół'); }
     zegarekSam();
   }
 
@@ -105,6 +119,7 @@
       try { await Magazyn.noweHaslo(f.get('h1')); history.replaceState(null, '', location.pathname); await wejdz(); } catch (x) { el.textContent = 'Nie udało się zapisać. Link mógł wygasnąć, wyślij nowy.'; b.disabled = false; }
     };
   }
+  if (!Magazyn.ODZYSK && Magazyn.szybko() && PACZKI.every(paczka)) { program(false).then(wTle).catch((e) => console.warn('Start:', e.message)); return; }
   Magazyn.start().then((jest) => (jest && Magazyn.ODZYSK ? noweHaslo() : jest ? wejdz() : logowanie())).catch(() => ekran('<p>Przeglądarka blokuje zapisywanie. Wyłącz tryb prywatny i otwórz aplikację ponownie.</p>'));
 })();
 

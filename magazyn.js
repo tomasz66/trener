@@ -12,10 +12,15 @@ const Magazyn = (() => {
   let wpisy = {};
   let kolejka = {};
   let trwaWysylka = false;
+  let wTrakcie = null; // zmiany zrobione podczas pobierania, żeby ich nie nadpisać
   let naStan = () => {};
 
   const pelny = (rodzaj, id) => `${rodzaj}|${id}`;
   const miejsce = (co) => `trener-${co}-${kto}`;
+  const PAMIEC_KTO = 'trener-kto';
+  // Porównanie bez względu na kolejność pól, bo baza układa je po swojemu
+  const ulozone = (x) => (Array.isArray(x) ? x.map(ulozone) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, ulozone(x[k])])) : x);
+  const odcisk = (w) => (w ? JSON.stringify(ulozone([w.dane, !!w.usuniety])) : '');
   const czytaj = (co) => JSON.parse(localStorage.getItem(miejsce(co)) || '{}');
 
   function zapiszLokalnie() {
@@ -25,14 +30,24 @@ const Magazyn = (() => {
 
   function otworz(id) {
     kto = id;
+    if (!PROBA) { localStorage.setItem(PAMIEC_KTO, id); }
     wpisy = czytaj('wpisy');
     kolejka = czytaj('kolejka');
   }
 
+  // Otwiera dane zapamiętane w telefonie bez czekania na internet. Sesję sprawdza potem start().
+  function szybko() {
+    const id = PROBA ? 'proba' : localStorage.getItem(PAMIEC_KTO);
+    if (!id) { return false; }
+    otworz(id);
+    return true;
+  }
+
   async function start() {
     if (PROBA) { otworz('proba'); return true; }
-    const { data } = await klient.auth.getSession();
-    if (!data.session) { return false; }
+    const { data, error } = await klient.auth.getSession();
+    // Brak internetu to nie wylogowanie: zostają dane z telefonu
+    if (!data.session) { return error && error.name === 'AuthRetryableFetchError' ? szybko() : false; }
     otworz(data.session.user.id);
     return true;
   }
@@ -58,12 +73,14 @@ const Magazyn = (() => {
     if (Object.keys(kolejka).length) { throw new Error('Nie wszystko zostało wysłane. Połącz się z internetem i spróbuj ponownie.'); }
     localStorage.removeItem(miejsce('wpisy'));
     localStorage.removeItem(miejsce('kolejka'));
+    localStorage.removeItem(PAMIEC_KTO);
     if (klient) { await klient.auth.signOut(); }
   }
 
-  // Pobiera całość stronami i dokłada to, co jeszcze czeka na wysłanie
+  // Pobiera całość stronami i dokłada to, co jeszcze czeka na wysłanie. Zwraca true, gdy w bazie było coś nowego.
   async function pobierz() {
-    if (PROBA) { return; }
+    if (PROBA) { return false; }
+    wTrakcie = { ...kolejka };
     await wyslij();
     const nowe = {};
     for (let od = 0; ; od += STRONA) {
@@ -73,8 +90,11 @@ const Magazyn = (() => {
       data.forEach((w) => { nowe[pelny(w.rodzaj, w.id)] = w; });
       if (data.length < STRONA) { break; }
     }
-    wpisy = { ...nowe, ...kolejka };
+    const stare = wpisy;
+    wpisy = { ...nowe, ...wTrakcie, ...kolejka };
+    wTrakcie = null;
     zapiszLokalnie();
+    return Object.keys({ ...stare, ...wpisy }).some((k) => odcisk(stare[k]) !== odcisk(wpisy[k]));
   }
 
   function zapiszWiele(lista) {
@@ -82,6 +102,7 @@ const Magazyn = (() => {
       const w = { rodzaj, id, data, dane, usuniety };
       wpisy[pelny(rodzaj, id)] = w;
       if (!PROBA) { kolejka[pelny(rodzaj, id)] = w; }
+      if (wTrakcie) { wTrakcie[pelny(rodzaj, id)] = w; }
     });
     zapiszLokalnie();
     wyslij();
@@ -124,5 +145,5 @@ const Magazyn = (() => {
   }
 
   window.addEventListener('online', wyslij);
-  return { PROBA, ODZYSK, start, zaloguj, przypomnij, noweHaslo, wyloguj, pobierz, lista, daj, zapisz, zapiszWiele, usun, wszystko, funkcja, ustawStan: (f) => { naStan = f; } };
+  return { PROBA, ODZYSK, szybko, start, zaloguj, przypomnij, noweHaslo, wyloguj, pobierz, lista, daj, zapisz, zapiszWiele, usun, wszystko, funkcja, ustawStan: (f) => { naStan = f; } };
 })();
