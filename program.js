@@ -2771,4 +2771,80 @@ const kokWej = () => (KOMP() ? '' : `<button class="zm kokw" data-a="kokpit" dat
 const kokStPost = E.postepy; E.postepy = () => kokStPost().replace('Postępy</div>', (x) => `${x}${kokWej()}`);
 const kokStDzis = E.dzis; E.dzis = () => kokStDzis().replace('<div class="siatka">', (x) => `${kokWej()}${x}`);
 
+
+// ===== Zawody: oficjalne wyniki i przygotowania przed każdym startem =====
+// Wyniki są tylko w bazie (ustawienia 'zawody'), nigdy w plikach strony.
+// Przykład: { d: '2026-05-02', n: 'Bieg', t: '20k', km: 21, up: 300, sek: 7200, m: 50, z: 120, fap: 330 }
+// m = miejsce, z = liczba na mecie, fap = tempo przeliczone na płaskie w s/km
+const ZA = { tyg: 8, odstep: 2, maks: 300, minKmH: 1, maksKmH: 25 };
+const zaL = () => [...ust('zawody', { l: [] }).l].sort((a, b) => (a.d < b.d ? 1 : -1));
+const zaZap = (l) => zapUst('zawody', { l });
+const zaKlucz = (x) => `${x.d}|${x.n}|${x.t || ''}`;
+const zaTempo = (s) => naMin(Math.round(s));
+// Ilu zawodników z mety zostało za Tobą, w procentach
+const zaZa = (x) => (x.m && x.z ? Math.round(((x.z - x.m) / x.z) * 100) : null);
+
+// Przepuszcza tylko sensowne wpisy z pliku albo formularza
+function zaPopraw(x) {
+  const l = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; }; const o = { d: String(x.d || ''), n: String(x.n || '').trim().slice(0, 80), t: String(x.t || '').trim().slice(0, 40), km: l(x.km), up: l(x.up), sek: l(x.sek), m: l(x.m), z: l(x.z), fap: l(x.fap) };
+  const v = o.sek ? o.km / (o.sek / 3600) : 0; const dobre = /^\d{4}-\d{2}-\d{2}$/.test(o.d) && !Number.isNaN(Date.parse(o.d)) && o.d <= DZIS && o.n && v >= ZA.minKmH && v <= ZA.maksKmH && (!o.z || o.m <= o.z);
+  return dobre ? o : null;
+}
+
+// Trening z zegarka z dnia zawodów; biegi nocne mają w zegarku czasem datę o dzień inną
+const zaZeg = (x) => BG.filter((b) => Math.abs((Date.parse(b.d) - Date.parse(x.d)) / DOBA) < ZA.odstep && b.km >= x.km * 0.6).sort((a, b) => b.km - a.km)[0];
+function zaPrzed(x) {
+  const z = zaZeg(x); const dz = z && z.d < x.d ? z.d : x.d; const od = dd(dz, -7 * ZA.tyg); const l = BG.filter((b) => b.d >= od && b.d < dz); if (!l.length) { return null; }
+  const f = PRG[dd(dz, -1)]; const pelna = f && DANE.GAR[0].d <= dd(dz, -42);
+  return { km: kokSuma(l, 'km') / ZA.tyg, up: kokSuma(l, 'up') / ZA.tyg, naj: Math.max(...l.map((b) => b.km)), kon: pelna ? Math.round(f.kondycja) : null, sw: pelna ? Math.round(f.swiezosc) : null, hr: z && z.hr };
+}
+
+// Ta sama trasa w różnych latach
+function zaPary(l) {
+  const g = {}; l.forEach((x) => { const k = `${x.n}|${x.t}|${x.km}`; (g[k] = g[k] || []).push(x); });
+  return Object.values(g).filter((q) => q.length > 1).map((q) => {
+    const [a, b] = q; const r = b.sek - a.sek; const pa = zaPrzed(a); const pb = zaPrzed(b); const w = (n, x, y) => `<tr><td>${n}</td><td>${x}</td><td>${y}</td></tr>`;
+    return `<div class="ka"><h3>Ta sama trasa, ${b.d.slice(0, 4)} i ${a.d.slice(0, 4)}</h3><p style="margin-bottom:10px"><b>${esc(a.n)}${a.t ? `, ${esc(a.t)}` : ''}.</b> ${Math.abs(r) < 60 ? 'Czas prawie taki sam.' : `W ${a.d.slice(0, 4)} roku ${r > 0 ? 'szybciej' : 'wolniej'} o ${zegarS(Math.abs(r))}.`}</p>
+    <table class="ant zat"><tr><th></th><th>${b.d.slice(0, 4)}</th><th>${a.d.slice(0, 4)}</th></tr>${w('Czas', zegarS(b.sek), zegarS(a.sek))}${a.z && b.z ? w('Miejsce', `${b.m} z ${b.z}`, `${a.m} z ${a.z}`) : ''}${pa && pb ? w('Bieg w tygodniu przed startem', `${Math.round(pb.km)} km`, `${Math.round(pa.km)} km`) + w('W górę w tygodniu', `${tysS(pb.up)} m`, `${tysS(pa.up)} m`) + w('Najdłuższy bieg przed', `${Math.round(pb.naj)} km`, `${Math.round(pa.naj)} km`) : ''}</table></div>`;
+  }).join('');
+}
+function zaKarta(x, k) {
+  const p = zaPrzed(x); const za2 = zaZa(x); const poz = [['Czas', zegarS(x.sek)], ['Tempo', `${zaTempo(x.sek / x.km)} /km`], x.fap && ['Tempo po płaskim', `${zaTempo(x.fap)} /km`], x.z && ['Miejsce', `${x.m} z ${x.z}`]].filter(Boolean);
+  return `<div class="ka zaw"><div class="w mz" style="align-items:flex-start"><div><b style="font-size:19px">${esc(x.n)}</b><p class="m">${x.t ? `${esc(x.t)}, ` : ''}${dataS(x.d)} ${x.d.slice(0, 4)}</p></div><button data-a="zausun" data-id="${k}" aria-label="Usuń wynik" style="padding:6px">${i('x', 18)}</button></div>
+  <p style="margin:6px 0 10px">${km2(x.km)} km${x.up ? `, ${tysS(x.up)} m w górę` : ''}</p><div class="anl">${poz.map(([a, b]) => `<div><small>${a}</small><b class="dl" style="font-size:24px">${b}</b></div>`).join('')}</div>
+  ${za2 !== null ? `<div class="zas" role="img" aria-label="Za Tobą ${za2}% stawki"><i style="width:${za2}%"></i></div><p class="m">Za Tobą na mecie: ${za2}% zawodników</p>` : ''}
+  ${p ? `<p style="margin-top:10px"><b>${ZA.tyg} tygodni przed startem:</b> średnio ${Math.round(p.km)} km biegu i ${tysS(p.up)} m w górę tygodniowo, najdłuższy bieg ${Math.round(p.naj)} km.${p.kon !== null ? ` Kondycja ${p.kon}, świeżość ${zPlusem(p.sw)}.` : ''}${p.hr ? ` Średnie tętno na zawodach ${p.hr}.` : ''}</p>` : ''}</div>`;
+}
+E.zawody = () => {
+  const l = zaL(); const dod = `<button class="ko" data-a="zadodaj" aria-label="Dodaj wynik">${i('plus')}</button>`; const plik = (n) => `<label class="zm" style="cursor:pointer"><span>${n}<small>Plik „Trener - zawody.json” z folderu trener-personalny</small></span>${i('dal', 20)}<input type="file" accept=".json,application/json" data-zaplik hidden></label>`;
+  if (!l.length) { return `<div class="s">${gora('Zawody', dod)}<p style="margin:0 4px 14px">Tu zbiorą się oficjalne wyniki: czas, miejsce i to, jak trenowałeś przed startem.</p>${plik('Wczytaj wyniki z pliku')}<button class="zm" data-a="zadodaj"><span>Dodaj wynik ręcznie</span>${i('plus', 20)}</button></div>`; }
+  const naj = l.filter((x) => x.z).sort((a, b) => zaZa(b) - zaZa(a))[0]; const kaf = [['Starty', l.length, ''], ['Dystans', tysS(kokSuma(l, 'km')), 'km'], ['W górę', tysS(kokSuma(l, 'up')), 'm'], ['Na trasie', tysS(kokSuma(l, 'sek') / 3600), 'h']];
+  return `<div class="s">${gora('Zawody', dod)}<div class="ka"><div class="anl">${kaf.map(([a, b, c]) => `<div><small>${a}</small><b class="dl">${b}</b> <small>${c}</small></div>`).join('')}</div>${naj ? `<p style="margin-top:12px">Najwyżej w stawce: <b>${esc(naj.n)}</b>, ${naj.d.slice(0, 4)}. Na mecie było za Tobą ${zaZa(naj)}% zawodników.</p>` : ''}</div>${zaPary(l)}${l.map(zaKarta).join('')}${plik('Wczytaj więcej wyników')}<p class="m" style="margin:10px 4px">Wyniki z Rate My Trail. Przygotowania liczę z Twoich treningów w Garminie, a kondycję od początku 2026 roku.</p></div>`;
+};
+ZAKL.zawody = 'post';
+
+// Dokłada wyniki; ten sam start wczytany drugi raz nie robi kopii
+function zaDodaj(nowe) { const m = new Map(zaL().map((x) => [zaKlucz(x), x])); const bylo = m.size; nowe.forEach((x) => m.set(zaKlucz(x), x)); zaZap([...m.values()].slice(0, ZA.maks)); return m.size - bylo; }
+document.addEventListener('change', async (e) => {
+  if (!e.target.matches('[data-zaplik]') || !e.target.files[0]) { return; }
+  try {
+    const p = JSON.parse(await e.target.files[0].text()); if (p.program !== 'Trener zawody' || !Array.isArray(p.l)) { throw new Error('zły plik'); }
+    const d = p.l.map(zaPopraw).filter(Boolean); const n = zaDodaj(d); rysuj(true); komunikat(n ? `Dodane wyniki: ${n}` : 'Te wyniki już tu są');
+  } catch { komunikat('To nie jest plik z wynikami zawodów'); }
+});
+FORMY.zawody = (f) => {
+  const c = String(f.get('c') || '').split(':').map(Number); const sek = c.length === 3 && c.every((v) => v >= 0) ? c[0] * 3600 + c[1] * 60 + c[2] : 0;
+  const x = zaPopraw({ d: f.get('d'), n: f.get('n'), t: f.get('t'), km: liczbaP(f.get('km')), up: liczbaP(f.get('up')), sek, m: liczbaP(f.get('m')), z: liczbaP(f.get('z')) }); if (!x) { komunikat('Sprawdź datę, dystans, czas i miejsce'); return false; }
+  zaDodaj([x]); komunikat('Zapisane'); return true;
+};
+Object.assign(AK, {
+  zawody: () => { if (kokE) { kokZam(); } if ($('#kal')) { $('#kal').innerHTML = ''; } idz('zawody'); },
+  zadodaj: () => arkusz(`<form data-f="zawody"><div class="h" style="font-size:26px;margin:0 4px 16px">Wynik zawodów</div>${poleJ('Nazwa zawodów', 'n', 'text', '', 'maxlength="80" required')}${poleJ('Trasa, np. 50k', 't', 'text', '', 'maxlength="40"')}${poleJ('Data', 'd', 'date', '', `max="${DZIS}" required`)}${poleJ('Dystans w km', 'km', 'text', '', 'inputmode="decimal" required')}${poleJ('Metry w górę', 'up', 'text', '', 'inputmode="numeric"')}${poleJ('Czas, np. 4:12:30', 'c', 'text', '', 'pattern="[0-9]{1,2}:[0-5][0-9]:[0-5][0-9]" required')}${poleJ('Miejsce', 'm', 'text', '', 'inputmode="numeric"')}${poleJ('Ilu na mecie', 'z', 'text', '', 'inputmode="numeric"')}<button class="cz kol">Zapisz</button></form>`),
+  zausun: (d) => { const x = zaL()[Number(d)]; if (x) { arkusz(`<div class="h" style="font-size:26px;margin:0 4px 10px">Usunąć wynik?</div><p class="m" style="margin:0 4px 16px">${esc(x.n)}, ${dataK(x.d)}</p><button class="cz kol" data-a="zausunt" data-id="${d}">Usuń</button><button class="cz" style="margin-top:8px;background:var(--ink);box-shadow:none" data-a="zamark">Zostaw</button>`); } },
+  zausunt: (d) => { const l = zaL(); l.splice(Number(d), 1); zaZap(l); zamA(); rysuj(true); komunikat('Usunięte'); },
+});
+// Wejście w Postępach i w Kokpicie na ekranie Rok
+const zaStPost = E.postepy; E.postepy = () => zaStPost().replace('<div class="ka"><h3>Dziennik', (x) => { const n = zaL().length; return `<div class="ka"><h3>Zawody<button data-a="zawody">Otwórz</button></h3><p class="m">${n ? `Oficjalne wyniki: ${n}. Zobacz czasy, miejsca i przygotowania przed startem.` : 'Oficjalne wyniki i przygotowania przed każdym startem.'}</p></div>${x}`; });
+KOK_F.rok = () => { const n = zaL().length; return kokRok().replace(/<\/ul><\/section><\/div>$/, `</ul><button class="kkza" data-a="zawody"><span>Zawody${n ? `<small>${n} ${naSl(n, 'start', 'starty', 'startów')}</small>` : ''}</span>${i('dal', 18)}</button></section></div>`); };
+
 skala(); rysuj();
