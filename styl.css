@@ -351,4 +351,5 @@ html{color-scheme:dark}body{background:#000}body{color:#fff;font-family:-apple-s
 .slz{display:inline-block;background:#c25a00;color:#fff;font-size:14px;font-weight:700;line-height:1;padding:6px 10px;border-radius:8px}
 .sld{margin:0 0 14px;font-weight:600}.sld .slz{margin-right:6px}.goto .slz{margin-top:8px}
 .secw{padding:12px 0 4px}.secw>b{display:block;font-size:18px;line-height:1.25}
+.slz.wol{background:var(--pow2);color:var(--t)}
 
