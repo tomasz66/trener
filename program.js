@@ -3052,7 +3052,7 @@ function slZnak(iso) { const d = KAL[iso]; const z = (n, k = '') => `<button cla
 function slDzis() {
   const d = KAL[DZIS]; if (!d.sl && !d.dyz) { return ''; }
   const op = !d.sl ? 'Dziś masz wolne.' : GDN[DZIS] ? 'Dziś jesteś w pracy.' : 'Trening w pracy, najlepiej po 17:00.';
-  return `<div class="sld">${slZnak(DZIS)}<span>${op}</span><button class="slb" data-a="${d.dyz ? 'wolne' : 'sldod'}" data-id="${DZIS}">${d.sl ? 'Mam dziś wolne od służby' : 'Jednak mam dziś służbę'}</button></div>`;
+  return `<div class="sld">${slZnak(DZIS)}<span>${op}</span><button class="slprz" data-a="${d.dyz ? 'wolne' : 'sldod'}" data-id="${DZIS}">${d.sl ? 'Mam dziś wolne od służby' : 'Jednak mam dziś służbę'}</button></div>`;
 }
 AK.slmenu = (iso) => pokaz(`<div class="h" style="font-size:26px;margin:0 4px 4px">${KAL[iso].sl ? 'Służba' : 'Wolna służba'}</div><p class="m" style="margin:0 4px 14px">${DNP[nrD(iso)]}, ${dataS(iso)}</p>${slZmiana(iso)}`);
 function slZmiana(iso) {
