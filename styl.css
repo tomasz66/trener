@@ -348,3 +348,7 @@ html{color-scheme:dark}body{background:#000}body{color:#fff;font-family:-apple-s
 @media(min-width:1100px){.s.temap{position:fixed;z-index:6}.tesi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}.kafy.tek{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-color-scheme:dark){.ted.ok{background:#12391a;color:#6fe685}.ted.swi{background:#42290a;color:#ffc267}.ted.zly{background:#4a1616;color:#ffa3a3}.o-super{background:#35b864}.o-good{background:#8fd0a7}.o-fair{background:#e9c862}.o-poor{background:#8b909a}.telk{box-shadow:none}}
 
+.slz{display:inline-block;background:#c25a00;color:#fff;font-size:14px;font-weight:700;line-height:1;padding:6px 10px;border-radius:8px}
+.sld{margin:0 0 14px;font-weight:600}.sld .slz{margin-right:6px}.goto .slz{margin-top:8px}
+.secw{padding:12px 0 4px}.secw>b{display:block;font-size:18px;line-height:1.25}
+

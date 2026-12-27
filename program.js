@@ -593,7 +593,7 @@ E.dzis = () => {
   ${posilkiDzis()}`; // na komputerze w lewej kolumnie, w telefonie pod treningiem
   return `<div class="s szer">${pasG()}${pasTyg(ponD(DZIS))}
   <div class="siatka"><div>${KOMP() ? dalej : ''}</div>
-  <div><div class="ka"><h3>Trening na dziś<button data-a="idz" data-id="wybor">${jest ? 'Zrób jeszcze coś' : 'Zmień'}</button></h3>${jest ? planDzis(jest) + `<p style="font-weight:600;margin:18px 0 4px">Zrobione dzisiaj</p>` + jest.map((g) => `${kartaZr(g, g.iv ? `data-a="analiza" data-id="${g.iv}"` : '')}${g.iv && (g.bieg || g.ik === 'rower') ? `<button class="zm" data-a="analiza" data-id="${g.iv}"><span>Ocena trenera</span>${i('dal', 20)}</button>` : ''}${uwDzis(g)}`).join('') + `<div class="bezk">${opcjeDnia()}</div>` : bezT(DZIS) ? bezDzis() : `<button style="width:100%" data-a="trening" data-id="${id}"><div class="h" style="font-size:25px">${T[id].n}</div><div class="tk" style="all:unset"><div class="l" style="display:flex;gap:18px;align-items:center;margin-top:10px">${i(IKT(id), 28)}<span><b class="dl" style="font-size:34px;line-height:1">${hm(T[id].min)}</b> h</span><span><b class="dl" style="font-size:34px;line-height:1">${pktPlan(id)}</b> pkt</span></div></div><p class="m" style="margin:8px 0 12px">${T[id].po}${id !== KAL[DZIS].p[0] ? ` W planie jest ${T[KAL[DZIS].p[0]].n}.${forma === 'slabo' || RANO.stan !== 'brak' || gotP().p < PROG_LEKKO ? ' Dziś proponuję coś lżejszego.' : ''}` : ''}</p>${profil(id, 'du')}</button><button class="cz kol" style="margin-top:14px" data-a="trening" data-id="${id}">Zobacz trening</button>${dzien(DZIS).forma ? '' : `<p style="font-weight:600;margin:18px 0 8px">Jak się dziś czujesz?</p><div class="seg">${[['slabo', 'Słabo'], ['srednio', 'Średnio'], ['dobrze', 'Dobrze']].map(([k, w2]) => `<button class="${forma === k && !dzisId ? 'akt' : ''}" data-a="forma" data-id="${k}">${w2}</button>`).join('')}</div>`}${domDzis()}<div style="margin-top:14px" class="bezk">${opcjeDnia()}${bezPrzycisk(DZIS)}</div>`}</div>${kartaTrener()}
+  <div><div class="ka"><h3>Trening na dziś<button data-a="idz" data-id="wybor">${jest ? 'Zrób jeszcze coś' : 'Zmień'}</button></h3>${slDzis()}${jest ? planDzis(jest) + `<p style="font-weight:600;margin:18px 0 4px">Zrobione dzisiaj</p>` + jest.map((g) => `${kartaZr(g, g.iv ? `data-a="analiza" data-id="${g.iv}"` : '')}${g.iv && (g.bieg || g.ik === 'rower') ? `<button class="zm" data-a="analiza" data-id="${g.iv}"><span>Ocena trenera</span>${i('dal', 20)}</button>` : ''}${seWiersz(g)}${uwDzis(g)}`).join('') + `<div class="bezk">${opcjeDnia()}</div>` : bezT(DZIS) ? bezDzis() : `<button style="width:100%" data-a="trening" data-id="${id}"><div class="h" style="font-size:25px">${T[id].n}</div><div class="tk" style="all:unset"><div class="l" style="display:flex;gap:18px;align-items:center;margin-top:10px">${i(IKT(id), 28)}<span><b class="dl" style="font-size:34px;line-height:1">${hm(T[id].min)}</b> h</span><span><b class="dl" style="font-size:34px;line-height:1">${pktPlan(id)}</b> pkt</span></div></div><p class="m" style="margin:8px 0 12px">${T[id].po}${id !== KAL[DZIS].p[0] ? ` W planie jest ${T[KAL[DZIS].p[0]].n}.${forma === 'slabo' || RANO.stan !== 'brak' || gotP().p < PROG_LEKKO ? ' Dziś proponuję coś lżejszego.' : ''}` : ''}</p>${profil(id, 'du')}</button><button class="cz kol" style="margin-top:14px" data-a="trening" data-id="${id}">Zobacz trening</button>${domDzis()}<div style="margin-top:14px" class="bezk">${opcjeDnia()}${bezPrzycisk(DZIS)}</div>`}</div>${kartaTrener()}
 ${KOMP() ? '' : dalej}</div>
   <div>${regen()}${cele()}</div></div></div>`;
 };
@@ -601,7 +601,7 @@ ${KOMP() ? '' : dalej}</div>
 // Plan w telefonie: miesiąc na górze, pod nim wybrany tydzień jako karty
 E.plan = () => {
   const p = `${msc}-01`; const ile = new Date(Date.UTC(+msc.slice(0, 4), +msc.slice(5), 0)).getUTCDate(); const s = sumaT(ponD(wybr));
-  const dzien = (iso) => { const g = GDN[iso] || []; const d = KAL[iso]; return `<div class="w mz" style="margin:18px 2px 8px"><b>${iso === DZIS ? 'Dziś, ' : ''}${DNP[nrD(iso)].toLowerCase()} ${dataS(iso)}</b><span class="m" style="font-size:15px">${d && d.sl ? 'służba' : ''}</span></div>${g.map((x) => kartaZr(x, `data-a="dzient" data-id="${iso}"`)).join('')}${bezT(iso) ? `<button class="zm" data-a="dzient" data-id="${iso}"><span>Bez treningu${bezDni()[iso] ? `<small>${bezDni()[iso]}</small>` : ''}</span>${i('dal', 20)}</button>` : `${d && !g.length ? d.p.map((id) => kartaPlan(id, `data-a="dzient" data-id="${iso}"`, 0)).join('') : ''}${!d && !g.length ? `<button class="zm" data-a="dzient" data-id="${iso}"><span>Brak wpisu</span>${i('dal', 20)}</button>` : ''}`}`; };
+  const dzien = (iso) => { const g = GDN[iso] || []; const d = KAL[iso]; return `<div class="w mz" style="margin:18px 2px 8px"><b>${iso === DZIS ? 'Dziś, ' : ''}${DNP[nrD(iso)].toLowerCase()} ${dataS(iso)}</b>${d && d.sl ? '<span class="slz">Służba</span>' : ''}</div>${g.map((x) => kartaZr(x, `data-a="dzient" data-id="${iso}"`)).join('')}${bezT(iso) ? `<button class="zm" data-a="dzient" data-id="${iso}"><span>Bez treningu${bezDni()[iso] ? `<small>${bezDni()[iso]}</small>` : ''}</span>${i('dal', 20)}</button>` : `${d && !g.length ? d.p.map((id) => kartaPlan(id, `data-a="dzient" data-id="${iso}"`, 0)).join('') : ''}${!d && !g.length ? `<button class="zm" data-a="dzient" data-id="${iso}"><span>Brak wpisu</span>${i('dal', 20)}</button>` : ''}`}`; };
   return `<div class="s"><div class="w mz" style="margin-bottom:12px"><button class="ko" data-a="przes" data-id="-1" aria-label="Wcześniej">${i('wst', 20)}</button><button class="h" style="font-size:23px" data-a="tdzis">${MSCM[+msc.slice(5) - 1]} ${msc.slice(0, 4)}</button><button class="ko" data-a="przes" data-id="1" aria-label="Później">${i('dal', 20)}</button></div>
   <div class="ka" style="padding:12px 8px"><div class="mi">${DN.map((x) => `<span>${x}</span>`).join('')}${'<span></span>'.repeat(nrD(p))}${[...Array(ile)].map((_, n) => { const iso = dd(p, n); const d = KAL[iso]; const g = GDN[iso] || []; const m = g.length ? zrobMin(iso) : planMin(d); const r = m ? Math.min(34, 23 + m / 12) : 0; return `<button class="${iso === wybr ? 'wyb' : ''} ${iso === DZIS ? 'dzis' : ''} ${d && d.sl ? 'sl' : ''}" data-a="wybierz" data-id="${iso}" aria-label="${dataS(iso)}"><b style="${r ? `width:${r}px;height:${r}px` : 'background:none'}">${n + 1}</b><u>${bezZnak(iso) || (g.length ? g.map(() => '<i class="z"></i>') : d ? d.p.map(() => '<i></i>') : []).slice(0, 4).join('')}</u></button>`; }).join('')}</div><p class="m podp">Przytrzymaj trening i przeciągnij na inny dzień.</p></div>
   <div class="wybd">${dzien(wybr)}</div><div class="ka"><h3>${zakres(ponD(wybr))}</h3><div class="w" style="gap:20px;flex-wrap:wrap">${[s.zr && [hm(s.zr), 'zrobione'], s.plan && [hm(s.plan), 'w planie'], s.km && [prz(s.km), 'km biegu'], s.up && [s.up, 'm w górę']].filter(Boolean).map(([a, b]) => `<span><b class="dl" style="font-size:30px;line-height:1">${a}</b><small class="m" style="display:block">${b}</small></span>`).join('') || '<span class="m">Bez treningów</span>'}</div></div>${[...Array(7)].map((_, n) => dd(ponD(wybr), n)).filter((x) => x !== wybr).map(dzien).join('')}</div>`;
@@ -1222,7 +1222,7 @@ const POZG = [[25, 'Czas na odpoczynek', 'Ostatnie dni dużo Cię kosztowały. O
 function pasG() {
   const { p } = gotP(); const [, n, t, a, b, c] = POZG.find((x) => p < x[0]);
   const zost = GDN[DZIS] ? (KAL[DZIS].p || []).filter((id) => !GDN[DZIS].some((g) => g.ik === IKT(id))) : []; const op = GDN[DZIS] && zost.length ? `W planie zostało: ${zost.map((id) => T[id].n).join(', ')}. ${p < PROG_LEKKO ? 'Przy tej gotowości zrób to spokojniej albo krócej.' : 'Możesz to zrobić według planu.'}` : GDN[DZIS] ? 'Dzisiejszy trening masz zrobiony. Zjedz porządny posiłek i połóż się o swojej porze.' : RANO.stan in SUFIT ? RANO.tekst.join(' ') : [t, RANO.malySen ? RANO.tekst[1] : ''].filter(Boolean).join(' ');
-  return `<div class="goto" style="--c1:${a};--c2:${b};--c3:${c};--p:${p}%"><div class="tlo"></div><div class="wyp"></div><div class="gl"><div><div class="h">Dziś<span>${dataS(DZIS)}</span></div><div class="dzt">${DNP[nrD(DZIS)]}${KAL[DZIS].sl ? ', służba' : ''}</div></div><button class="ko" data-a="idz" data-id="ustawienia" aria-label="Ustawienia">${DANE.IMIE[0]}</button></div><button class="pasg" data-a="skadgot" aria-label="Gotowość ${p} procent, skąd ten wynik"><i></i><b>${p}<small>%</small></b></button><div class="op"><div class="h">${n}</div><p>${op}</p><button data-a="skadgot">Skąd ten wynik</button></div></div>`;
+  return `<div class="goto" style="--c1:${a};--c2:${b};--c3:${c};--p:${p}%"><div class="tlo"></div><div class="wyp"></div><div class="gl"><div><div class="h">Dziś<span>${dataS(DZIS)}</span></div><div class="dzt">${DNP[nrD(DZIS)]}</div>${KAL[DZIS].sl ? '<span class="slz">Służba</span>' : ''}</div><button class="ko" data-a="idz" data-id="ustawienia" aria-label="Ustawienia">${DANE.IMIE[0]}</button></div><button class="pasg" data-a="skadgot" aria-label="Gotowość ${p} procent, skąd ten wynik"><i></i><b>${p}<small>%</small></b></button><div class="op"><div class="h">${n}</div><p>${op}</p><button data-a="skadgot">Skąd ten wynik</button></div></div>`;
 }
 AK.skadgot = () => { const g = gotP(); arkusz(`<div class="h" style="font-size:28px;margin:0 4px 6px">Gotowość ${g.p}%</div><div style="margin:0 4px">${g.cz.map(([n, w, v, o]) => `<div class="cel" style="margin-top:16px"><div class="w mz"><b>${n}</b><b>${Math.round(v)}%</b></div><div class="pa"><i style="width:${v}%"></i></div><p class="m" style="font-size:15px;margin-top:5px">${o} Waga ${w} na 100.</p></div>`).join('')}${g.sufit ? '<p style="margin-top:16px">Wynik jest obniżony, bo ostatnie noce wyszły słabiej niż zwykle.</p>' : ''}${g.cz.length < 3 ? '<p style="margin-top:16px">Brakuje części danych z nocy, więc wynik liczy się z tego, co jest.</p>' : ''}<p class="m" style="margin-top:16px">To wskazówka liczona z treningów i danych z zegarka. Gdy czujesz się inaczej, zaufaj sobie.</p></div><button class="cz" style="margin-top:20px" data-a="zamark">Zamknij</button>`); };
 
@@ -1969,43 +1969,12 @@ AK.filtry = () => { bzF = true; rysuj(true); };
 const OCENY_DNI = 3;
 const WYSILEK = [[3, 'Lekko'], [5, 'W sam raz'], [7, 'Ciężko'], [9, 'Bardzo ciężko'], [10, 'Do granic']];
 const SAMOPOCZ = { energia: 'Pełen energii', zmeczony: 'Zmęczony', malosnu: 'Mało snu', nogi: 'Ciężkie nogi', stres: 'Stres', zimno: 'Zimno lub upał' };
-let ocT = null;
 const gidG = (g) => g.iv || `${g.d}-${g.g}`;
 function ocenyOd(od) {
   const l = []; for (let iso = od; iso <= DZIS; iso = dd(iso, 1)) { const oc = (Magazyn.daj('dzien', iso) || {}).oc || {}; Object.entries(oc).forEach(([gid, v]) => { const g = (GDN[iso] || []).find((x) => gidG(x) === gid) || {}; l.push({ iso, gid, n: g.n, rola: g.rola, ik: g.ik, ...v }); }); }
   Magazyn.lista('trening').filter((x) => x.data >= od && x.dane.trudnosc).forEach((x) => l.push({ iso: x.data, gid: x.id, n: x.dane.nazwa, rola: x.dane.rola, r: x.dane.trudnosc, b: x.dane.bolalo || '', t: [] }));
   return l.sort((a, b) => (a.iso < b.iso ? -1 : 1));
 }
-// Pytamy tylko o najnowszy trening. Po „Zapisz” albo „Pomiń” formularz znika i nie wraca do starszych.
-// Klucz sprawdzamy w obu postaciach, bo numer z zegarka (iv) może dojść już po ocenie.
-function doOceny() {
-  for (let n = 0; n < OCENY_DNI; n += 1) {
-    const iso = dd(DZIS, -n); const g = (GDN[iso] || []).filter((x) => x.min >= 10).at(-1);
-    if (!g) { continue; }
-
-    const oc = (Magazyn.daj('dzien', iso) || {}).oc || {};
-    const ocenione = g.app || oc[g.iv] || oc[`${g.d}-${g.g}`] || Magazyn.lista('trening').some((x) => x.data === iso && x.dane.ik === g.ik);
-    return ocenione ? null : [iso, g];
-  }
-  return null;
-}
-function ocenaKarta() {
-  const l = doOceny(); if (!l) { return ''; }
-  const [iso, g] = l; const gid = gidG(g); if (!ocT || ocT.gid !== gid) { ocT = { gid, iso, r: 0, b: 'nie', t: [] }; }
-  const kiedy = iso === DZIS ? 'dziś' : iso === dd(DZIS, -1) ? 'wczoraj' : dataS(iso);
-  const ch = (a, k, n, on) => `<button class="${on ? 'akt' : ''}" data-a="${a}" data-id="${k}">${n}</button>`;
-  return `<div class="ka ocz"><h3>Jak poszedł trening?</h3><p class="m" style="margin:0 0 12px">${g.n}, ${kiedy}${g.g ? ` o ${g.g}` : ''}, ${hm(g.min)} h</p>
-  <p class="ocp">Jak ciężko było?</p><div class="occ">${WYSILEK.map(([r, n]) => ch('ocr', r, n, ocT.r === r)).join('')}</div>
-  <p class="ocp">Coś bolało?</p><div class="occ">${Object.entries(BOLE).map(([k, n]) => ch('ocb', k, n, ocT.b === k)).join('')}</div>
-  <p class="ocp">Jak się czułeś? <span class="m">możesz wybrać kilka</span></p><div class="occ">${Object.entries(SAMOPOCZ).map(([k, n]) => ch('oct', k, n, ocT.t.includes(k))).join('')}</div>
-  <div class="w" style="gap:8px;margin-top:14px"><button class="cz kol" style="flex:2" data-a="ocz" ${ocT.r ? '' : 'disabled'}>Zapisz</button><button class="cz" style="flex:1;background:var(--pow2);color:var(--t)" data-a="ocpom">Pomiń</button></div></div>`;
-}
-const zapOc = (v) => { const d = Magazyn.daj('dzien', ocT.iso) || {}; zapDzien(ocT.iso, { oc: { ...(d.oc || {}), [ocT.gid]: v } }); ocT = null; rysuj(true); };
-AK.ocr = (d) => { ocT.r = Number(d); rysuj(true); };
-AK.ocb = (d) => { ocT.b = d; rysuj(true); };
-AK.oct = (d) => { ocT.t = ocT.t.includes(d) ? ocT.t.filter((x) => x !== d) : [...ocT.t, d]; rysuj(true); };
-AK.ocz = () => { if (!ocT.r) { return; } zapOc({ r: ocT.r, b: ocT.b === 'nie' ? '' : ocT.b, t: ocT.t }); komunikat('Zapisane, dziękuję'); };
-AK.ocpom = () => zapOc({ r: 0, b: '', t: [], pom: 1 });
 
 // Ból z ocen treningów z zegarka liczy się tak samo jak ból zapisany w aplikacji
 bolAktywne = function () { const n = {}; ocenyOd(dd(DZIS, -OKNO_BOLU)).filter((x) => x.b).forEach((x) => { n[x.b] = (n[x.b] || 0) + 1; }); return Object.entries(n).filter(([k, v]) => v >= ILE_BOLU && ZAM_BOL[k]); };
@@ -2086,13 +2055,12 @@ E.wiedza = (...a) => { const h = stWiedza(...a); const k = h.indexOf('<div class
 
 // ----- Wstawienie na ekran Dziś: najpierw ocena, potem lżej i pogoda, potem rady trenera -----
 const stDzis3 = E.dzis;
-E.dzis = () => { if (!pogoda) { pogoda = { pusta: 1, ostrz: [] }; pobierzPogode(); } const h = stDzis3(); const w = `${ocenaKarta()}${lzejKarta()}${pogoda.pusta ? '' : pogodaKarta()}`; return w ? h.replace('<div class="ka trd">', `${w}<div class="ka trd">`) : h; };
+E.dzis = () => { if (!pogoda) { pogoda = { pusta: 1, ostrz: [] }; pobierzPogode(); } const h = stDzis3(); const w = `${lzejKarta()}${pogoda.pusta ? '' : pogodaKarta()}`; return w ? h.replace('<div class="ka trd">', `${w}<div class="ka trd">`) : h; };
 
 // ===== Bieżnia: notatka po biegu (nachylenie, przewyższenie, dystans z bieżni) i statystyki =====
 // Zegarek na bieżni nie zna nachylenia ani wysokości, więc dopisuje się je w aplikacji.
 // Zapis w dniu: dzien['2026-12-23'].bz['i301'] = { n: 5, mx: 8, up: 300, dk: 6, u: 'interwały pod górę' }
 // n = średnie nachylenie %, mx = najwyższe %, up = metry w górę, dk = dystans z bieżni km, u = uwagi
-const NACHYLENIA = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15];
 const BZ_DNI = 90;
 const BZ_LISTA = 6;
 const BZ_TEMPO_ROZN = 10; // s/km, przy większej różnicy tempa nie porównujemy tętna
@@ -2112,22 +2080,6 @@ const bzSkad = (g) => (g.kmZ && g.kmZ !== g.km ? `Dystans i tempo liczę z bież
 
 // Pole liczbowe w okienku uwag (uwagi.js)
 const bzPole = (n, nazwa, w, dod) => `<label class="pl"><span>${n}</span><input class="inp" name="${nazwa}" type="text" inputmode="decimal" pattern="[0-9]+([,.][0-9]+)?" value="${w ?? ''}" ${dod}></label>`;
-
-// ----- „Jak poszedł trening?”: przy bieżni od razu pytanie o nachylenie -----
-const bzStOcena = ocenaKarta;
-ocenaKarta = function () {
-  const h = bzStOcena(); const l = doOceny(); if (!h || !l || !bzTak(l[1])) { return h; }
-  const ch = NACHYLENIA.map((n) => `<button class="${ocT.nach === n ? 'akt' : ''}" data-a="ocnach" data-id="${n}">${n}%</button>`).join('');
-  return h.replace('<div class="w" style="gap:8px;margin-top:14px">', `<p class="ocp">Nachylenie bieżni średnio <span class="m">jeśli pamiętasz</span></p><div class="occ">${ch}</div>$&`);
-};
-AK.ocnach = (d) => { ocT.nach = ocT.nach === Number(d) ? undefined : Number(d); rysuj(true); };
-const bzStOcz = AK.ocz;
-AK.ocz = () => {
-  if (ocT && ocT.r && ocT.nach !== undefined) {
-    const d = dzien(ocT.iso); zapDzien(ocT.iso, { bz: { ...(d.bz || {}), [ocT.gid]: { ...((d.bz || {})[ocT.gid] || {}), n: ocT.nach } } });
-  }
-  bzStOcz();
-};
 
 // ----- Analiza treningu: notatka pod liczbami -----
 const bzStAnaliza = E.analiza;
@@ -2289,26 +2241,8 @@ const uwPrz = (g) => {
   const u = uwagiT(g); const op = [uwOpis(u), bzTak(g) && bzNota(g) && bzOpis(g, bzNota(g))].filter(Boolean).join(', '); const jest = op || u.kom;
   return `${u.kom ? `<p class="uwk">${esc(u.kom)}</p>` : ''}<button class="zm" data-a="uwagi" data-id="${uwId(g)}"><span>${jest ? 'Moja ocena i uwagi' : 'Dodaj ocenę i uwagi'}${op ? `<small>${op}</small>` : ''}</span>${i('dal', 20)}</button>`;
 };
-// Na Dziś tylko przy treningu, którego jeszcze nie oceniono i o który nie pyta formularz powyżej
-const uwDzis = (g) => { const l = doOceny(); return uwagiT(g).jest || (l && l[1] === g) ? '' : uwPrz(g); };
-
-// ----- Formularz „Jak poszedł trening?”: komentarz i dystans z bieżni -----
-const uwStOcena = ocenaKarta;
-ocenaKarta = function () {
-  const h = uwStOcena(); const l = doOceny(); if (!h || !l) { return h; }
-  const g = l[1]; const pole2 = bzTak(g) ? `<label class="pl" style="margin-top:14px"><span>Dystans z bieżni w km, jeśli inny niż w zegarku (${km2(g.kmZ ?? g.km)})</span><input class="inp" data-uw="dk" type="text" inputmode="decimal" value="${esc(ocT.dk || '')}"></label>` : '';
-  return h.replace('<div class="w" style="gap:8px;margin-top:14px">', (x) => `${pole2}<label class="pl" style="margin-top:14px"><span>Komentarz</span><textarea class="inp" data-uw="kom" rows="3" maxlength="${KOM_MAX}" placeholder="Jak było, co zapamiętać na następny raz">${esc(ocT.kom || '')}</textarea></label>${x}`);
-};
-document.addEventListener('input', (e) => { const k = e.target.dataset.uw; if (k && ocT) { ocT[k] = e.target.value; } });
-const uwStOcz = AK.ocz;
-AK.ocz = () => {
-  if (!ocT || !ocT.r) { return; }
-  const g = (GDN[ocT.iso] || []).find((x) => gidG(x) === ocT.gid); const dk = liczbaP(ocT.dk); if (g && !dkDobry(g, dk)) { return; }
-
-  if (g && dk) { zapDzien(g.d, zapPol(g, 'bz', { ...(bzNota(g) || {}), dk })); zastosujKm(g); }
-  if (g && (ocT.kom || '').trim()) { zapDzien(g.d, zapPol(g, 'kom', ocT.kom.trim())); }
-  uwStOcz();
-};
+// Na Dziś jeden wiersz przy każdym treningu, znika po dodaniu oceny albo komentarza
+const uwDzis = (g) => { const u = uwagiT(g); return u.jest || u.kom ? '' : uwPrz(g); };
 
 // ----- Dziennik: wszystkie oceny i komentarze w jednym miejscu -----
 let dzOkres = '30'; let dzIle = DZ_STRONA;
@@ -2399,7 +2333,7 @@ const mozeGr = (iso) => { const d = KAL[iso]; return d && iso >= DZIS && !d.sl &
 const wierszGr = (iso) => (mozeGr(iso) ? wierszO('grupawyb', iso, 'Trening jak u kolegi', { grcross: 'dziś cross', grsila: 'dziś siła', grmocny: 'dziś mocny crossfit' }[GRUPA[nrD(iso)]].replace('dziś', iso === DZIS ? 'dziś' : DNP[nrD(iso)].toLowerCase() + ':'), 'serce') : '');
 const opcjeDnia = () => { const d = KAL[DZIS]; return `${d.sl && d.dyz && !GDN[DZIS] ? wierszO('wolne', DZIS, 'Nie mam dziś służby', 'dostaniesz trening do domu', 'dzis') : ''}${wierszGr(DZIS)}`; };
 const domDzis = () => { const d = KAL[DZIS]; if (!d.dyz || d.sl || grDnia(DZIS)) { return ''; } const l = [['z', d.z], ['k', d.k]].filter(([, x]) => x && x !== d.p[0]); return l.length ? `<p style="font-weight:600;margin:18px 0 4px">Możesz też zrobić w domu</p>${l.map(([q, x]) => `<button class="zm" data-a="podmien" data-id="${DZIS}" data-q="${q}"><span>${T[x].n}<small>${T[x].min} min, ${krotko(x)}</small></span>${i('zam', 20)}</button>`).join('')}` : ''; };
-const zmianyDnia = (iso) => { const d = KAL[iso]; return `${wierszGr(iso)}${grDnia(iso) && grZap()[iso] ? wierszO('grupanie', iso, 'Jednak nie robię tego treningu', 'wróci trening z planu', 'odl') : ''}${d.dyz ? wierszO('wolne', iso, d.sl ? 'Nie mam tego dnia służby' : 'Jednak idę na służbę', d.sl ? 'dostaniesz trening do domu' : 'wróci trening w pracy', 'odl') : ''}`; };
+const zmianyDnia = (iso) => { const d = KAL[iso]; return `${wierszGr(iso)}${grDnia(iso) && grZap()[iso] ? wierszO('grupanie', iso, 'Jednak nie robię tego treningu', 'wróci trening z planu', 'odl') : ''}${slZmiana(iso)}`; };
 
 // Na trening z grupą idziesz z własnego wyboru, więc Trener go nie podmienia
 const stLzej = lzejKarta; lzejKarta = function () { return grDnia(DZIS) ? '' : stLzej(); };
@@ -3095,5 +3029,67 @@ const teWej = () => `<div class="kafy k4 tew">${kaf('teren', '', 'Na dworze', 'P
 const teStDzis = E.dzis; E.dzis = () => teStDzis().replace('<div class="siatka">', (x) => `${teWej()}${x}`);
 const teStBaza = E.baza; E.baza = () => teStBaza().replace('<div class="kafy">', (x) => `${x}${kaf('rozruch', '', 'Przed i po', 'Rozgrzewka, plecy, oddech', 'mob')}`);
 const teStWie = E.wiedza; E.wiedza = (...a) => teStWie(...a).replace('<div class="h h2">Działy', (x) => `<div class="kafy" style="margin-top:14px">${kaf('idzt', 'sytuacje', 'Co się dzieje?', 'Coś boli, brak sił', 'uraz')}${kaf('idzt', 'pigulki', 'Pigułki', 'Krótkie ciekawostki', 'wiedza')}${kaf('idzt', 'kalkul', 'Policz', 'Tempa, strefy, picie', 'zeg')}</div>${x}`);
+
+// ===== Serie z zegarka, służba w karcie dnia, samopoczucie na ekranie treningu =====
+
+// ----- Służba: widoczna przy treningu na dziś i do zmiany w każdym dniu -----
+function slDzis() { return KAL[DZIS].sl ? `<p class="sld"><span class="slz">Służba</span> ${GDN[DZIS] ? 'Dziś jesteś w pracy.' : 'Trening w pracy, najlepiej po 17:00.'}</p>` : ''; }
+function slZmiana(iso) {
+  const d = KAL[iso];
+  if (d.dyz) { return wierszO('wolne', iso, d.sl ? 'Nie mam tego dnia służby' : 'Jednak idę na służbę', d.sl ? 'dostaniesz trening do domu' : 'wróci trening w pracy', 'odl'); }
+  return wierszO('sldod', iso, d.sl ? 'Jednak nie mam tego dnia służby' : 'Mam tego dnia służbę', d.sl ? 'wróci trening z planu' : 'dostaniesz trening do zrobienia w pracy', 'odl');
+}
+// Służba poza stałym rytmem co 3 dni, np. za kolegę
+AK.sldod = (iso) => {
+  const k = KAL[iso];
+  if (k.sl) { const o = JSON.parse(wzorPlanu[iso]); k.sl = false; k.p = o.p.map(zOpisu); k.z = o.z && zOpisu(o.z); k.k = o.k && zOpisu(o.k); } else { k.sl = true; dopasuj(k); }
+  swiezyDzis(iso); odswiez(); komunikat(k.sl ? 'Służba dopisana' : 'Służba usunięta');
+};
+const slStDzien = dzienH; dzienH = function (iso) { const h = slStDzien(iso); return KAL[iso] && iso >= DZIS && (GDN[iso] || []).length ? `${h}<div style="margin-top:14px">${slZmiana(iso)}</div>` : h; };
+
+// ----- „Jak się dziś czujesz?” tylko po wejściu w dzisiejszy trening, znika po odpowiedzi -----
+const samTr = (id) => {
+  if (dzienTr() !== DZIS || GDN[DZIS] || bezT(DZIS)) { return ''; }
+  if (dzien(DZIS).forma) { const l = polecany(); return forma === 'slabo' && l !== id ? `<button class="zm" style="margin-top:12px" data-a="trening" data-id="${l}"><span>Lżej na dziś: ${T[l].n}<small>${T[l].min} min</small></span>${i('dal', 20)}</button>` : ''; }
+  return `<div class="ka" style="margin-top:12px"><h3>Jak się dziś czujesz?</h3><div class="seg">${Object.entries(FORMA_N).map(([k, n]) => `<button data-a="forma" data-id="${k}">${n}</button>`).join('')}</div></div>`;
+};
+const samStTr = E.trening; E.trening = (id) => samStTr(id).replace(/(Zaczynam<\/button>.*?<\/div>)/s, (x) => `${x}${samTr(id)}`);
+
+// ----- Serie z zegarka na ekranie analizy -----
+// Serie daje funkcja „intervals” w Supabase: sz.serie = [{ praca, sek, powt, kg, kat, cw }], przerwy mają praca = false.
+// undefined = analiza sprzed tej zmiany, null = pliku nie dało się odczytać, [] = zegarek nie zapisał serii
+const SE_NAZWY = {"0":["Wyciskanie na klatkę",{"1":"Wyciskanie sztangi leżąc","6":"Wyciskanie hantli leżąc","9":"Wyciskanie hantli na skosie","8":"Wyciskanie sztangi na skosie","22":"Wyciskanie leżąc na suwnicy","10":"Wyciskanie na skosie na suwnicy","12":"Wyciskanie kettlebell leżąc","20":"Wyciskanie z wyciągu jedną ręką"}],"1":["Wspięcia na palce",{"18":"Wspięcia na palce stojąc","17":"Wspięcia na palce ze sztangą","6":"Wspięcia na palce siedząc","7":"Wspięcia siedząc z ciężarem","19":"Wspięcia stojąc z ciężarem","15":"Wspięcia na jednej nodze"}],"2":["Kardio",{}],"3":["Spacer z ciężarem",{"1":"Spacer farmera","7":"Spacer farmera"}],"4":["Drwal",{"2":"Drwal z wyciągiem"}],"5":["Brzuch i tułów",{"6":"Pallof, wypychanie z wyciągu","7":"Skłon boczny z wyciągiem","46":"Rosyjski skręt"}],"6":["Brzuszki",{"1":"Brzuszki z wyciągiem","0":"Rowerek","24":"Kołyska"}],"7":["Uginanie ramion",{"8":"Uginanie ramion z wyciągiem","9":"Uginanie młotkowe z wyciągiem","16":"Uginanie młotkowe z hantlami","37":"Uginanie ramion z hantlami","3":"Uginanie ramion ze sztangą","24":"Uginanie ramion z kettlebell"}],"8":["Martwy ciąg",{"0":"Martwy ciąg ze sztangą","2":"Martwy ciąg z hantlami","20":"Martwy ciąg z kettlebell","15":"Martwy ciąg sumo","17":"Martwy ciąg ze sztangą heksagonalną","23":"Rumuński martwy ciąg","1":"Martwy ciąg na prostych nogach","14":"Martwy ciąg na jednej nodze z hantlem"}],"9":["Rozpiętki",{"0":"Krzyżowanie linek","2":"Rozpiętki z hantlami"}],"10":["Unoszenie bioder",{"0":"Unoszenie bioder ze sztangą","1":"Hip thrust ze sztangą","11":"Mostek","30":"Mostek na jednej nodze","23":"Wymach kettlebell","44":"Muszla"}],"11":["Stabilizacja bioder",{"1":"Martwy robak","17":"Wyprost biodra w klęku","27":"Odwodzenie nogi z wyciągiem","11":"Chód bokiem z gumą"}],"12":["Wymach bioder",{"0":"Wymach kettlebell jedną ręką"}],"13":["Prostowanie tułowia",{}],"14":["Unoszenie bokiem",{"34":"Unoszenie hantli bokiem","10":"Unoszenie ramion przodem","5":"Unoszenie przodem z wyciągiem","14":"Unoszenie bokiem z wyciągiem"}],"15":["Uginanie nóg",{"0":"Uginanie nóg"}],"16":["Unoszenie nóg",{"1":"Unoszenie nóg w zwisie","0":"Unoszenie kolan w zwisie","8":"Unoszenie prostych nóg leżąc"}],"17":["Wykroki",{"32":"Wykroki","21":"Wykroki z hantlami","10":"Wykroki ze sztangą","78":"Wykroki w marszu","77":"Wykroki w marszu z hantlami","11":"Wykroki w tył ze sztangą","18":"Przysiad bułgarski z hantlami","7":"Przysiad bułgarski ze sztangą","61":"Wykrok w bok"}],"18":["Podrzut i rwanie",{}],"19":["Deska",{"43":"Deska","66":"Deska boczna","34":"Wspinacz"}],"20":["Skoki",{"3":"Przysiad z wyskokiem","33":"Skok na skrzynię"}],"21":["Podciąganie",{"38":"Podciąganie","39":"Podciąganie podchwytem","13":"Ściąganie drążka","25":"Ściąganie drążka szeroko","5":"Ściąganie drążka wąsko","19":"Przenoszenie z wyciągiem stojąc","42":"Podciąganie z gumą"}],"22":["Pompki",{"77":"Pompki","15":"Pompki diamentowe","33":"Pompki na kolanach"}],"23":["Wiosłowanie",{"5":"Face pull","18":"Wiosłowanie siedząc z wyciągiem","1":"Wiosłowanie stojąc z wyciągiem","20":"Wiosłowanie jedną ręką z wyciągiem","2":"Wiosłowanie hantlem","9":"Wiosłowanie kettlebell","46":"Wiosłowanie sztangą","45":"Wiosłowanie sztangą","35":"Wiosłowanie w podporze"}],"24":["Wyciskanie nad głowę",{"14":"Wyciskanie sztangi nad głowę","15":"Wyciskanie hantli nad głowę","25":"Wyciskanie żołnierskie","20":"Wyciskanie nad głowę na suwnicy","17":"Wyciskanie hantli siedząc","1":"Wyciskanie Arnolda"}],"25":["Stabilizacja barków",{"4":"Rotacja barku na zewnątrz","33":"Rotacja barku do środka"}],"26":["Szrugsy",{}],"27":["Siady z leżenia",{}],"28":["Przysiad",{"61":"Przysiad","6":"Przysiad ze sztangą","8":"Przysiad ze sztangą z przodu","37":"Przysiad z ciężarem przy klatce","29":"Przysiad z hantlami","38":"Przysiad z kettlebell","0":"Wypychanie nóg","66":"Wejścia na stopień","83":"Rzut piłką o ścianę","79":"Przysiad z wyciskaniem","100":"Przysiad bez ciężaru"}],"29":["Całe ciało",{"0":"Burpee"}],"30":["Prostowanie ramion",{"39":"Prostowanie ramion z wyciągiem","19":"Prostowanie ramion z liną","0":"Pompki tyłem na ławce","2":"Pompki na poręczach","15":"Prostowanie ramion nad głową"}],"31":["Rozgrzewka",{}],"32":["Bieg",{}],"33":["Rower",{}],"35":["Ruch",{}],"36":["Pozycja",{}],"37":["Ćwiczenia z gumą",{}],"38":["Liny",{}],"39":["Orbitrek",{}],"41":["Rower stacjonarny",{}],"42":["Ergometr",{}],"44":["Worek z piaskiem",{}],"45":["Sanie",{}],"46":["Młot",{}],"47":["Schody",{}],"49":["Taśmy TRX",{}],"50":["Opona",{}],"52":["Bieżnia",{}]};
+const seProba = {}; // po jednej próbie doczytania na trening
+const seSila = (g) => g.ik === 'sila' || /siłow/i.test(g.ty || '');
+const seNazwa = (s) => { const k = SE_NAZWY[s.kat]; return k ? k[1][s.cw] || k[0] : 'Ćwiczenie bez nazwy'; };
+const seCzas = (s) => (s < 60 ? `${s} s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} min`);
+const seOpis = (s) => [s.powt && `${s.powt} ${naSl(s.powt, 'powtórzenie', 'powtórzenia', 'powtórzeń')}`, s.kg && `${prz(s.kg)} kg`].filter(Boolean).join(' x ') || (s.sek ? seCzas(s.sek) : 'bez liczby powtórzeń');
+function seGrupy(l) {
+  const m = new Map(); l.filter((s) => s.praca).forEach((s) => { const n = seNazwa(s); if (!m.has(n)) { m.set(n, []); } m.get(n).push(s); }); return [...m];
+}
+function seKarta(iv, sz) {
+  const kom = (t, p) => `<div class="ka"><h3>Serie z zegarka</h3><p>${t}</p>${p ? `<button class="cz" style="margin-top:12px" data-a="sepobierz" data-id="${iv}">Pobierz serie</button>` : ''}</div>`;
+  if (sz.serie === undefined) { return anTrwa[iv] ? kom('Pobieram serie z zegarka.') : kom('Tych serii jeszcze nie ma w aplikacji.', 1); }
+  if (sz.serie === null) { return kom('Nie udało się odczytać pliku z zegarka.', 1); }
+
+  const gr = seGrupy(sz.serie); if (!gr.length) { return kom('Zegarek nie zapisał w tym treningu żadnej serii.'); }
+  const praca = sz.serie.filter((s) => s.praca); const prze = sz.serie.filter((s) => !s.praca && s.sek).map((s) => s.sek); const suma = (f) => praca.reduce((a, s) => a + f(s), 0);
+  const kg = Math.round(suma((s) => (s.kg || 0) * (s.powt || 0))); const powt = suma((s) => s.powt || 0);
+  const L = [[praca.length, naSl(praca.length, 'seria', 'serie', 'serii')], powt && [powt, naSl(powt, 'powtórzenie', 'powtórzenia', 'powtórzeń')], kg && [tys(kg), 'kg razem'], prze.length && [seCzas(Math.round(srA(prze))), 'średnia przerwa']].filter(Boolean);
+  return `<div class="ka anl">${L.map(([a, b]) => `<div><b class="dl">${a}</b> <small>${b}</small></div>`).join('')}</div>
+  <div class="ka"><h3>Serie z zegarka</h3>${gr.map(([n, l]) => `<div class="secw"><b>${n}</b>${l.map((s, k) => `<div class="rg"><span>Seria ${k + 1}</span><b>${seOpis(s)}</b></div>`).join('')}</div>`).join('')}${gr.some(([n]) => n === 'Ćwiczenie bez nazwy') ? '<p class="m" style="margin-top:12px;font-size:15px">Przy ćwiczeniu bez nazwy zegarek nie rozpoznał ruchu.</p>' : ''}</div>`;
+}
+AK.sepobierz = (iv) => { seProba[iv] = 1; delete anBlad[iv]; anPobierz(iv).then(() => { const sz = anDaj(iv); if (!sz || !sz.serie) { komunikat('Serii nie udało się pobrać'); } }); rysuj(true); };
+const seStAn = E.analiza; E.analiza = (iv) => {
+  const h = seStAn(iv); const g = DANE.GAR.find((x) => x.iv === iv); if (!g) { return h; }
+  const sz = anDaj(iv); const sila = seSila(g) || (sz && sz.serie && sz.serie.length);
+  if (seSila(g) && sz && sz.serie === undefined && !seProba[iv] && navigator.onLine) { seProba[iv] = 1; setTimeout(() => anPobierz(iv), 0); }
+
+  // Serie i komentarz zaraz pod liczbami, przed wykresem tętna
+  const n = h.indexOf('</div></div>', h.indexOf('class="ka anl"')) + '</div></div>'.length;
+  return `${h.slice(0, n)}${sz && sila ? seKarta(iv, sz) : ''}${bzTak(g) ? '' : `<div style="margin-bottom:12px">${uwPrz(g)}</div>`}${h.slice(n)}`;
+};
+// Na Dziś przy treningu siłowym widać, że serie są w środku
+const seWiersz = (g) => (g.iv && seSila(g) ? `<button class="zm" data-a="analiza" data-id="${g.iv}"><span>Serie i ćwiczenia</span>${i('dal', 20)}</button>` : '');
 
 skala(); rysuj();
