@@ -2847,4 +2847,253 @@ Object.assign(AK, {
 const zaStPost = E.postepy; E.postepy = () => zaStPost().replace('Postępy</div>', (x) => { const n = zaL().length; return `${x}<button class="zm zawej" data-a="zawody"><span>Zawody<small>${n ? `${n} ${naSl(n, 'start', 'starty', 'startów')}, czasy i miejsca` : 'Wczytaj swoje wyniki'}</small></span>${i('dal', 20)}</button>`; });
 KOK_F.rok = () => { const n = zaL().length; return kokRok().replace(/<\/ul><\/section><\/div>$/, `</ul><button class="kkza" data-a="zawody"><span>Zawody${n ? `<small>${n} ${naSl(n, 'start', 'starty', 'startów')}</small>` : ''}</span>${i('dal', 18)}</button></section></div>`); };
 
+// ===== Na dworze: pogoda, inwersja, góry, kamery, inspiracje i mapa (przeniesione ze SportApp) =====
+// Logika i treści są w osobnym pliku teren.js, wczytywanym przy pierwszym wejściu na taki ekran:
+//   ekran -> zTeren() -> teren.js (raz) -> prognozy w tle -> wstaw() wypełnia puste karty
+IK.teren = '<circle cx="8" cy="8" r="3.500"/><path d="M8 1.500v1M1.500 8h1M3.400 3.400l.7.7M12.600 3.400l-.7.7M2.500 20.500l7-9 4 5 2.500-3 5.500 7z"/>';
+IK.kam = '<rect x="2.500" y="6.500" width="13" height="11" rx="2.500"/><path d="m15.500 11 6-3.500v9l-6-3.500"/>';
+IK.mapa = '<path d="m3 6 6-2.500 6 2.500 6-2.500V18l-6 2.500L9 18l-6 2.500zM9 3.500V18M15 6v14.500"/>';
+IK.trasa = '<circle cx="6" cy="5" r="2.500"/><circle cx="18" cy="19" r="2.500"/><path d="M8.500 5H15a3.500 3.500 0 0 1 0 7H9a3.500 3.500 0 0 0 0 7h6.500"/>';
+const TE_WAZNE_MS = 30 * 6e4;    // tyle prognoza w pamięci uchodzi za świeżą
+const TE_KAMERY_MS = 5 * 6e4;
+const TE_WIECZOR = 17; const TE_CIEMNO = [17, 7]; const TE_GODZ = 36e5;
+const TE_WERSJA = (document.querySelector('[data-w]') || { dataset: {} }).dataset.w || '0';
+const TE_ZRODLA = [['Prognoza IMGW', 'https://meteo.imgw.pl/dyn'], ['Ostrzeżenia IMGW', 'https://meteo.imgw.pl/dyn/#osmet=true'], ['meteo.pl (ICM)', 'https://www.meteo.pl/'], ['Windy', 'https://www.windy.com/49.573/19.529?49.4,19.5,9'], ['Lawiny TOPR', 'https://lawiny.topr.pl/'], ['GOPR', 'https://www.gopr.pl/']];
+const te = { p: null, gory: null, tydz: null, dzis: null, pokazane: new Set(), kat: 'wszystkie', reg: null, miejsce: null, rodzaj: 'bieg', q: '', hity: [], rada: null, dz: null };
+
+const teSkrypt = (n) => new Promise((ok, zle) => { const s = document.createElement('script'); s.src = `${n}?w=${TE_WERSJA}`; s.onload = ok; s.onerror = () => { s.remove(); zle(new Error(n)); }; document.body.append(s); });
+const teWez = () => { te.p = te.p || teSkrypt('teren.js').catch((e) => { te.p = null; throw e; }); return te.p; };
+const teJest = () => typeof TEREN !== 'undefined';
+const teEkran = () => stos[stos.length - 1][0];
+const wstaw = (id, h) => { const x = document.getElementById(id); if (x) { x.innerHTML = h; sierotki(x); } };
+const teBlad = '<p class="m">Nie udało się pobrać prognozy. Pociągnij ekran w dół albo spróbuj za chwilę.</p>';
+const teCzek = (t) => `<p class="m">${t}</p>`;
+// Ekran, który potrzebuje paczki: najpierw napis, po wczytaniu rysuje się jeszcze raz
+const zTeren = (tyt, f) => (...a) => {
+  if (teJest()) { return f(...a); }
+  const e = teEkran(); teWez().then(() => { if (teEkran() === e) { rysuj(true); } }).catch(() => wstaw('te-start', 'Brak internetu. Ten ekran wczyta się po połączeniu z siecią.'));
+  return `<div class="s">${gora(tyt)}<p class="m" id="te-start" role="status" style="margin:0 4px">Wczytuję</p></div>`;
+};
+// Wynik w pamięci przez pół godziny, żeby powrót na ekran nie pytał serwera od nowa
+const tePam = (k, f) => { const s = te[k]; if (s && Date.now() - s.kiedy < TE_WAZNE_MS) { return s.w; } const w = f().then((x) => { if (!x) { te[k] = null; } return x; }).catch(() => { te[k] = null; return null; }); te[k] = { kiedy: Date.now(), w }; return w; };
+const teGodz = (ms) => TEREN.clock(ms); const teDzien = (ms) => TEREN.dayLabel(ms); const PLD = 12 * TE_GODZ;
+const teOd = (t) => t.replace('start spod domu', 'start w Myszkowie').replace(/ od domu/g, ' od Myszkowa').replace(/ - /g, ', ');
+const teLacz = (l) => esc(teOd(l.join(', '))); const teKm = (x) => `${prz(Math.round(x * 10) / 10)} km`;
+const teLink = (u, t) => `<a class="telk" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+const teZr = () => `<div class="h h2">Sprawdź u źródła</div><div class="telks">${TE_ZRODLA.map(([t, u]) => teLink(u, t)).join('')}</div>`;
+const teWiersz = (x, nad, pod) => `<button class="pdz" data-a="trasa" data-id="${x.id}"><span><small class="m">${nad}</small><b>${esc(x.title)}</b><small class="m">${pod}</small></span>${i('dal', 20)}</button>`;
+
+// ----- Ekran główny -----
+E.teren = zTeren('Na dworze', () => {
+  setTimeout(teLaduj, 0);
+  return `<div class="s szer">${gora('Na dworze')}
+  <div class="kafy k4 tek">${kaf('idzt', 'kamery', 'Kamery', `${TEREN.CAMERAS.length} na żywo`, 'kam')}${kaf('idzt', 'gory', 'Góry na 7 dni', `${TEREN.PEAKS.length} szczytów`, 'gory')}${kaf('idzt', 'inspir', 'Inspiracje', `${TEREN.POM.length} pomysłów`, 'trasa')}${kaf('idzt', 'mapa', 'Odkrywaj', 'Mapa ze szlakami', 'mapa')}</div>
+  <form class="szuk tes" data-tef="1">${i('szuk')}<input id="te-q" type="search" placeholder="Pogoda, np. Szczyrk" aria-label="Pogoda w miejscowości" value="${esc(te.q)}" autocomplete="off" enterkeyhint="search"><button data-a="tepog">Sprawdź</button></form>
+  <div class="tesi"><div><div class="ka"><h3>Inwersja, czy warto?</h3><div id="te-inw">${teCzek('Sprawdzam 5 modeli pogody')}</div></div>
+  <div class="ka"><h3><span id="te-dzt">Dobra pogoda na</span><button data-a="teinne">Inne</button></h3><div id="te-dzis">${teCzek('Sprawdzam pogodę w miejscach startu')}</div></div></div>
+  <div><div class="ka"><h3>Góry, najbliższe 4 dni<button data-a="idzt" data-id="gory">7 dni</button></h3><div id="te-gory">${teCzek('Sprawdzam Beskidy i Tatry')}</div></div></div>
+  <div><div class="ka"><h3>Pomysły na najbliższy czas</h3>${TEREN.seasonPicks(TEREN.POM).map((p) => teWiersz(p.idea, esc(teOd(p.label)), teLacz(p.reasons))).join('')}${TEREN.PLANY.filter((p) => TEREN.daysUntil(p.d) > 0).map((p) => `<div class="pdz"><span><small class="m">Za ${TEREN.daysUntil(p.d)} dni</small><b>${esc(p.t)}</b><small class="m">${esc(p.o)} ${esc(p.k[0].toUpperCase() + p.k.slice(1))}.</small></span></div>`).join('')}</div></div></div>${teZr()}</div>`;
+});
+function teLaduj() {
+  tePam('gory', () => TEREN.loadMountainOutlook()).then((o) => { wstaw('te-inw', o ? teInw(o) : teBlad); wstaw('te-gory', o ? o.days.map(teGoraDz).join('') : teBlad); });
+  teDzis();
+}
+function teInw(o) {
+  const v = o.verdict; const s = v.summit; const l = []; const st = (x) => `${prz(x)}°`;
+  const kiedy = s && v.from ? `${teDzien(v.from)} ${teGodz(v.from)}-${teGodz(v.to)}, ${s.name}` : '';
+  const tyt = v.worth && kiedy ? `Warto: ${kiedy}` : kiedy ? `Może: ${kiedy}` : 'W najbliższych 4 dniach nie warto';
+  const rada = !v.worth || !s ? '' : /tatry/i.test(s.region) ? 'W Tatrach od 1 marca do 30 listopada na szlak wchodzisz dopiero od świtu.' : `Bądź na szczycie przed ${teGodz(v.from)}. Wieczorem sprawdź jeszcze prognozę IMGW.`;
+  if (o.observed) { const q = o.observed; l.push(`<b>Teraz, pomiar IMGW z ${esc(q.time)}:</b> Zakopane ${st(q.zakopaneC)}, Kasprowy ${st(q.kasprowyC)}. ${q.inversion ? 'Jest inwersja, na górze cieplej niż w dolinie.' : q.stable ? 'Blisko inwersji.' : 'Bez inwersji.'}`); }
+  o.inversionDays.forEach((d) => l.push(`<b>${teDzien(d.date + PLD)}:</b> inwersja ${esc(d.when)}, ${esc(d.regions.join(', '))}, wyżej do ${prz(d.maxC)}° cieplej.`));
+  o.alerts.slice(0, 4).forEach((a) => l.push(`<b>${teDzien(a.from)} ${teGodz(a.from)}-${teGodz(a.to + TE_GODZ)}:</b> ${esc(a.summit.name)} nad chmurami${a.cloudTopM ? `, chmury do ok. ${a.cloudTopM} m` : ''}.`));
+  return `<b class="tet">${esc(tyt)}</b><p class="m">${teLacz(v.reasons)}.</p>${rada ? `<p>${rada}</p>` : ''}${l.map((x) => `<p class="tep">${x}</p>`).join('')}${s && s.ideaId && kiedy ? `<button class="zm" style="margin-top:12px" data-a="trasa" data-id="${s.ideaId}"><span>Zobacz trasę na ${esc(s.name)}</span>${i('dal', 20)}</button>` : ''}`;
+}
+function teGoraDz(d) {
+  const [a, b] = d.ranking; if (!a) { return ''; }
+  const sr = `<span><small class="m">${teDzien(d.date + PLD)}</small><b>${d.good ? `${esc(a.summit.name)}, ${a.summit.heightM} m` : 'W górach słabo'}</b><small class="m">${d.good ? '' : `Najlepiej wypada ${esc(a.summit.name)}: `}${teLacz(d.good ? a.reasons : a.reasons.slice(0, 3))}.${d.good && b ? ` Druga opcja: ${esc(b.summit.name)}.` : ''}</small></span>`;
+  return a.summit.ideaId && d.good ? `<button class="pdz" data-a="trasa" data-id="${a.summit.ideaId}">${sr}${i('dal', 20)}</button>` : `<div class="pdz">${sr}</div>`;
+}
+// Do 17:00 patrzymy na resztę dnia, później na jutro od 8 do 18
+function teOkno() {
+  const n = new Date(); const o = new Date(n); const jutro = n.getHours() >= TE_WIECZOR; if (jutro) { o.setDate(o.getDate() + 1); o.setHours(8, 0, 0, 0); }
+  const k = new Date(o); k.setHours(jutro ? 18 : 20, 0, 0, 0); return { od: o.getTime(), do: Math.max(k.getTime(), o.getTime() + 3 * TE_GODZ), jutro };
+}
+async function teDzis() {
+  const w = teOkno(); const l = TEREN.POM.filter((x) => x.quickTrip); wstaw('te-dzt', `${w.jutro ? 'Jutro' : 'Dziś'} dobra pogoda na`);
+  const p = await tePam('dzis', async () => { const x = await TEREN.loadOutlooks(l.map((q) => q.start), w.od, w.do); return x.some(Boolean) ? x : null; });
+  if (!p) { wstaw('te-dzis', teBlad); return; }
+
+  let wy = TEREN.pickForDay(l, p, {}, te.pokazane); if (!wy.length && te.pokazane.size) { te.pokazane.clear(); wy = TEREN.pickForDay(l, p, {}, te.pokazane); }
+  wy.forEach((x) => te.pokazane.add(x.idea.id));
+  wstaw('te-dzis', wy.length ? wy.map((x) => teWiersz(x.idea, `${esc(x.label || x.idea.categoryTitle)}, ${teKm(x.idea.km)}`, `${teLacz(x.reasons)}.`)).join('') : '<p>W okolicy pada albo mocno wieje. Lepszy będzie trening pod dachem.</p><button class="cz kol" style="margin-top:12px" data-a="idz" data-id="wybor">Wybierz trening</button>');
+}
+AK.teren = () => idz('teren'); AK.idzt = (d) => idz(d); AK.teinne = () => { teDzis(); };
+
+// ----- Pogoda w wybranym miejscu -----
+const TE_KOL = { warto: 'ok', 'raczej-tak': 'ok', slabo: 'swi', 'nie-warto': 'zly' };
+E.pogodam = zTeren('Pogoda', () => {
+  const m = te.miejsce; const a = te.rada;
+  const srodek = te.hity.length ? `<div class="ka"><h3>Wybierz miejsce</h3>${te.hity.map((h, n) => `<button class="pdz" data-a="tehit" data-id="${n}"><span><b>${esc(h.name)}</b><small class="m">${esc(h.region)}, ${Math.round(h.elevation)} m</small></span>${i('dal', 20)}</button>`).join('')}</div>` : a === 'czekaj' ? '<p class="m" role="status" style="margin:16px 4px">Sprawdzam 5 modeli pogody</p>' : a === 'brak' ? '<p role="status" style="margin:16px 4px">Nie mam takiego miejsca albo prognozy. Sprawdź pisownię i spróbuj jeszcze raz.</p>' : a ? `<div class="ka"><h3>${esc(m.name)}</h3><b class="tet">${esc(teOd(a.summary))}</b><p class="m">${m.region ? `${esc(m.region)}, ` : ''}${Math.round(m.elevation)} m n.p.m.</p></div>${a.days.map(teRadaDz).join('')}<div class="telks">${teLink(`https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}`, 'Nawiguj')}</div>${teZr()}` : '';
+  return `<div class="s">${gora('Pogoda')}<form class="szuk tes" data-tef="1">${i('szuk')}<input id="te-q" type="search" placeholder="Pogoda, np. Szczyrk" aria-label="Miejscowość" value="${esc(te.q)}" autocomplete="off" enterkeyhint="search"><button data-a="tepog">Sprawdź</button></form>
+  <div class="seg" style="margin:12px 0">${[['bieg', 'Bieg'], ['rower', 'Rower'], ['gory', 'Góry']].map(([k, n]) => `<button class="${te.rodzaj === k ? 'akt' : ''}" data-a="terodz" data-id="${k}" aria-pressed="${te.rodzaj === k}">${n}</button>`).join('')}</div>${srodek}</div>`;
+});
+// Gdy większość modeli widzi opad w najlepszych godzinach, dzień nie dostaje oceny „Warto”
+const teMokro = (d) => { const q = /^(\d+) z (\d+) modeli/.exec(d.reasons[0]); return !!q && q[1] * 2 < Number(q[2]); };
+const tePopraw = (a) => { a.days.forEach((d) => { if (teMokro(d) && /^(warto|raczej-tak)$/.test(d.verdict)) { d.verdict = 'slabo'; } }); return a; };
+const teRadaDz = (d) => `<div class="ka"><h3>${esc(TEREN.dayLabelShort(d.date))}<span class="ted ${TE_KOL[d.verdict] || ''}">${TEREN.VERDICT_LABELS[d.verdict]}</span></h3><b class="tet">Najlepiej ${teGodz(d.best.from)}-${teGodz(d.best.to)}</b><p>${teLacz(d.reasons)}.</p>${d.ridge ? `<p class="tep"><b>Na ok. 1500 m:</b> ${prz(d.ridge.tempC)}°, wiatr ${d.ridge.windKmh} km/h.</p>` : ''}${d.seaOfClouds ? `<p class="tep"><b>Morze chmur:</b> ${esc(teOd(d.seaOfClouds))}</p>` : ''}${d.risks.map((r) => `<p class="tep"><b>Uwaga:</b> ${esc(teOd(r))}</p>`).join('')}<p class="m tep">${esc(teOd(d.agreement))}</p></div>`;
+const tePokaz = () => { if (teEkran() === 'pogodam') { rysuj(true); } };
+async function teRadz(m) {
+  te.miejsce = m; te.hity = []; te.rada = 'czekaj'; tePokaz(); const r = te.rodzaj;
+  const a = await TEREN.adviseForPlace(m, r).catch(() => null); if (te.miejsce !== m || te.rodzaj !== r) { return; }
+  te.rada = a && a.days.length ? tePopraw(a) : 'brak'; tePokaz();
+}
+AK.tepog = async () => {
+  const q = ($('#te-q') || { value: '' }).value.trim(); if (!q) { return; }
+  te.q = q; te.hity = []; te.miejsce = null; te.rada = 'czekaj'; document.activeElement.blur(); if (teEkran() !== 'pogodam') { idz('pogodam'); } else { rysuj(true); }
+  const l = await TEREN.searchPlaces(q).catch(() => []); if (te.q !== q) { return; }
+  if (!l.length) { te.rada = 'brak'; tePokaz(); return; }
+  if (l.length === 1 || l[0].name.toLowerCase() === q.toLowerCase()) { teRadz(l[0]); return; }
+  te.rada = null; te.hity = l; tePokaz();
+};
+AK.tehit = (n) => teRadz(te.hity[n]); AK.terodz = (d) => { te.rodzaj = d; if (te.miejsce) { teRadz(te.miejsce); } else { rysuj(true); } };
+document.addEventListener('submit', (e) => { if (e.target.dataset.tef) { e.preventDefault(); } });
+
+// ----- Góry na 7 dni -----
+const TE_OC = { super: 'Bardzo dobre warunki', good: 'Dobre warunki', fair: 'Średnio', poor: 'Słabo' };
+const teMorze = (d) => (d.sea === 'none' || !d.seaFrom ? '' : `<p class="tep"><b>Morze chmur ${d.sea === 'likely' ? 'prawdopodobne' : 'możliwe'}:</b> ${teGodz(d.seaFrom)}-${teGodz(d.seaTo)}, ${esc(d.seaVotes || '')}${d.cloudTopM ? `, chmury do ok. ${d.cloudTopM} m` : ''}.</p>`);
+const teDzPel = (ms) => `${teDzien(ms + PLD)}, ${new Date(ms + PLD).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' })}`;
+E.gory = zTeren('Góry na 7 dni', () => {
+  tePam('tydz', () => TEREN.loadMountainWeek()).then((w) => { te.w = w; wstaw('te-tydz', w ? teTydz(w) : `<div class="ka">${teBlad}</div>`); });
+  return `<div class="s">${gora('Góry na 7 dni')}<div id="te-tydz"><p class="m" role="status" style="margin:0 4px">Sprawdzam Tatry, Beskidy i Karkonosze</p></div>${teZr()}</div>`;
+});
+function teTydz(w) {
+  const m = w.grid.flat().filter((d) => d && d.sea !== 'none' && d.seaFrom).sort((a, b) => a.seaFrom - b.seaFrom);
+  const skr = (x) => new Date(x + PLD).toLocaleDateString('pl-PL', { weekday: 'short' }).replace('.', '');
+  return `<div class="ka"><h3>Najlepsze wyjścia</h3>${w.best.length ? w.best.map((d) => `<div class="pdz"><span><small class="m">${teDzPel(d.date)}</small><b>${esc(d.peak.name)}, ${d.peak.heightM} m</b><small class="m">${TE_OC[d.rating]}: ${teLacz(d.reasons)}.</small></span></div>`).join('') : '<p>W tym tygodniu słabo na każdym szczycie. Lepiej wybrać Jurę.</p>'}</div>
+  <div class="ka"><h3>Szczyty dzień po dniu</h3><div class="teg"><span></span>${w.days.map((d) => `<small>${skr(d)}<br>${new Date(d + PLD).getDate()}</small>`).join('')}${TEREN.PEAKS.map((p, a) => `<b>${esc(p.name)}</b>${w.grid[a].map((d, b) => (d ? `<button class="o-${d.rating}" data-a="tegd" data-id="${a}-${b}" aria-label="${esc(p.name)}, ${teDzPel(d.date)}, ${TE_OC[d.rating]}">${d.tempMaxC}°${d.sea !== 'none' ? '<i></i>' : ''}</button>` : '<span class="m">-</span>')).join('')}`).join('')}</div>
+  <div class="leg teleg"><span><i class="o-super"></i>bardzo dobrze</span><span><i class="o-good"></i>dobrze</span><span><i class="o-fair"></i>średnio</span><span><i class="o-poor"></i>słabo</span><span><i class="mch"></i>morze chmur</span></div><p class="m tep">Dotknij dnia, żeby zobaczyć powody. Od czwartego dnia prognoza jest orientacyjna.</p></div>
+  <div class="ka"><h3>Morze chmur</h3>${m.length ? m.slice(0, 8).map((d) => `<p class="tep"><b>${teDzPel(d.date)}:</b> ${esc(d.peak.name)} ${teGodz(d.seaFrom)}-${teGodz(d.seaTo)}, ${d.sea === 'likely' ? 'prawdopodobne' : 'możliwe'}, ${esc(d.seaVotes || '')}.</p>`).join('') : '<p>Modele nie widzą go w tym tygodniu pod żadnym z tych szczytów.</p>'}</div>`;
+}
+AK.tegd = (x) => {
+  const [a, b] = x.split('-'); const d = te.w.grid[a][b]; const p = d.peak; const kam = TEREN.CAMERAS.some((c) => c.peak === p.name);
+  arkusz(`<div class="h" style="font-size:28px;margin:0 4px 4px">${esc(p.name)}, ${p.heightM} m</div><p class="m" style="margin:0 4px 12px">${teDzPel(d.date)}, ${esc(p.region)}</p><div style="margin:0 4px 16px"><b class="tet">${TE_OC[d.rating]}</b><p>${teLacz(d.reasons)}.</p>${teMorze(d)}${TEREN.warnings(p).map((q) => `<p class="tep">${esc(q)}</p>`).join('')}</div>${kam ? `<button class="zm" style="margin-bottom:10px" data-a="tekam" data-id="${esc(p.region === 'Tatry' ? 'Tatry' : p.region)}"><span>Kamery w pobliżu</span>${i('dal', 20)}</button>` : ''}<div class="telks">${teLink(`https://www.google.com/maps/dir/?api=1&destination=${p.point[1]},${p.point[0]}`, 'Nawiguj')}</div>`);
+};
+AK.tekam = (r) => { $('#ark').innerHTML = ''; te.reg = r; idz('kamery'); };
+
+// ----- Kamery: jeden region naraz, żeby telefon nie ciągnął 60 zdjęć -----
+let teKamT = null;
+const teCiemno = () => { const h = new Date().getHours(); return h >= TE_CIEMNO[0] || h < TE_CIEMNO[1]; };
+E.kamery = zTeren('Kamery', () => {
+  const T2 = TEREN; const reg = T2.REGIONS.filter((r) => T2.CAMERAS.some((c) => c.region === r.name)); if (!reg.some((r) => r.name === te.reg)) { te.reg = reg[0].name; }
+  const l = T2.CAMERAS.map((c, n) => ({ c, n })).filter((x) => x.c.region === te.reg); const t = Date.now(); const ciemno = teCiemno();
+  clearInterval(teKamT); teKamT = setInterval(() => { if (teEkran() !== 'kamery') { clearInterval(teKamT); return; } if (document.visibilityState === 'visible') { rysuj(true); } }, TE_KAMERY_MS);
+  const miejsca2 = [...new Set(l.map((x) => x.c.peak))];
+  return `<div class="s szer">${gora('Kamery')}${chip(reg.map((r) => [r.name, r.label]), te.reg, 'tereg')}<p class="m" style="margin:12px 4px 0">Zdjęcia z ${teGodz(t)}, odświeżają się co 5 minut. Dotknij, żeby otworzyć obraz na żywo.</p>${miejsca2.map((m) => `<div class="h h2">${esc(m)}</div><div class="siat">${l.filter((x) => x.c.peak === m).map(({ c }) => { const dz = T2.daylightUrl(c); const zd = ciemno && dz; return `<a class="kam" href="${esc(T2.pageUrl(c))}" target="_blank" rel="noopener"><img src="${esc(zd ? dz : T2.imageUrl(c, t))}" alt="" loading="lazy" ${dz && !zd ? `data-zap="${esc(dz)}"` : ''}><span>${esc(c.title.replace(/ - /g, ', '))}${zd ? '<small class="m">ostatnie zdjęcie za dnia</small>' : ''}</span></a>`; }).join('')}</div>`).join('')}<p class="m" style="margin:14px 4px 0;font-size:14px">Obrazy: webcamera.pl, Windy, Dreamlink, Szpindlerowy Młyn. Część kamer na stokach działa tylko w sezonie.</p></div>`;
+});
+AK.tereg = (d) => { te.reg = d; rysuj(); };
+// Kamera nie odpowiada: najpierw ostatnie zdjęcie za dnia, a gdy go nie ma, sam napis
+document.addEventListener('error', (e) => { const o = e.target; if (!o.matches || !o.matches('.kam img,.tef img')) { return; } if (o.dataset.zap) { o.src = o.dataset.zap; delete o.dataset.zap; return; } o.closest('.kam') ? o.replaceWith(Object.assign(document.createElement('em'), { textContent: 'Kamera teraz nie odpowiada' })) : o.remove(); }, true);
+
+// ----- Inspiracje -----
+const teRodz = { trail: 'bieg w terenie', bieg: 'bieg', szosa: 'rower szosowy', gravel: 'gravel', pieszo: 'pieszo' };
+const teKszt = (x) => (x.ksz ? `<svg class="teks" viewBox="-4 -4 108 68" aria-hidden="true"><path d="${x.ksz}"/></svg>` : `<span class="teks">${i('trasa', 30)}</span>`);
+E.inspir = zTeren('Inspiracje', () => { const l = TEREN.POM.filter((x) => te.kat === 'wszystkie' || x.category === te.kat); return `<div class="s szer">${gora('Inspiracje')}${chip([['wszystkie', 'Wszystkie'], ...Object.entries(TEREN.KAT)], te.kat, 'tekat')}<div class="siat" style="margin-top:14px">${l.map((x) => `<button class="ka tei" data-a="trasa" data-id="${x.id}">${teKszt(x)}<span><b>${esc(x.title)}</b><small class="m">${[x.km && teKm(x.km), x.up && `${x.up} m w górę`, x.days > 1 && `${x.days} dni`].filter(Boolean).join(', ') || esc(x.region)}</small><small>${esc(x.hook)}</small></span></button>`).join('')}</div></div>`; });
+AK.tekat = (d) => { te.kat = d; rysuj(); }; AK.trasa = (d) => idz('trasa', d);
+E.trasa = zTeren('Trasa', (id) => {
+  const x = TEREN.POM.find((q) => q.id === id); if (!x) { return E.inspir(); } const [lon, lat] = x.start;
+  const li = [['Dystans', x.km && teKm(x.km)], ['W górę', x.up && `${x.up} m`], ['Leśne drogi i ścieżki', x.km && `${Math.round(x.pathShare * 100)}%`], ['Ruchliwe drogi', x.km && (x.dangerKm ? teKm(x.dangerKm) : 'brak')], ['Podejście', x.podb && `${x.podb.gainM} m na ${x.podb.lengthM} m`], ['Średnie nachylenie', x.podb && `${prz(x.podb.avgGrade)}%`], ['Rodzaj', teRodz[x.activity]], ['Kiedy', x.season], ['Start', x.skad], ['Parking', x.park]].filter((q) => q[1]);
+  return `<div class="s">${gora(x.categoryTitle)}<div class="h h1" style="margin:0 4px 8px;font-size:33px">${esc(x.title)}</div><p style="margin:0 4px 16px;font-size:18px">${esc(x.hook)}</p>${x.ksz ? `<div class="ka tekd">${teKszt(x)}</div>` : ''}<div class="ka">${li.map(([a, b]) => `<div class="rg"><span>${a}</span><b class="pr">${esc(String(b))}</b></div>`).join('')}</div>
+  <div class="ka" id="te-tp"><button class="zm" data-a="tetp" data-id="${x.id}"><span>Sprawdź pogodę na starcie</span>${i('dal', 20)}</button></div>${x.ksz ? `<button class="cz kol" data-a="tegpx" data-id="${x.id}">Zapisz plik GPX</button>` : ''}<div class="telks" style="margin-top:12px">${teLink(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`, 'Nawiguj na start')}</div>
+  <div class="h h2">O trasie</div><p style="margin:0 4px">${esc(x.opis)}</p>${x.etapy.length ? `<div class="h h2">Etapy</div><ol class="kr">${x.etapy.map((q, n) => `<li><span class="n">${n + 1}</span><span>${esc(q.title.replace(/^Dzień \d+: /, '').replace(/ - /g, ', '))}${q.sleep ? `<small class="m" style="display:block">Nocleg: ${esc(q.sleep.replace(/ - /g, ', '))}</small>` : ''}</span></li>`).join('')}</ol>` : ''}${x.uw.length ? `<div class="h h2">Warto wiedzieć</div><ul class="kr">${x.uw.map((q) => `<li><span class="n">${i('ok', 22)}</span><span>${esc(q)}</span></li>`).join('')}</ul>` : ''}
+  ${x.mie.length ? `<div class="h h2">Po drodze</div><div class="tef">${x.mie.map((q) => `<a href="${esc(q.u)}" target="_blank" rel="noopener"><img src="${esc(q.f)}" alt="" loading="lazy"><b>${esc(q.t)}</b></a>`).join('')}</div><p class="m" style="margin:6px 4px 0;font-size:14px">Zdjęcia i opisy: Wikipedia.</p>` : ''}${x.zr.length ? `<div class="h h2">Źródła</div><div class="telks">${x.zr.map((q) => teLink(q.url, q.label)).join('')}</div>` : ''}</div>`;
+});
+AK.tetp = async (id) => {
+  const x = TEREN.POM.find((q) => q.id === id); wstaw('te-tp', teCzek('Sprawdzam pogodę'));
+  const a = await TEREN.adviseForPlace({ name: x.skad, region: x.region, lat: x.start[1], lon: x.start[0], elevation: 0 }, x.mountains || x.activity === 'pieszo' ? 'gory' : /szosa|gravel/.test(x.activity) ? 'rower' : 'bieg').catch(() => null);
+  wstaw('te-tp', a && a.days.length ? `<h3>Pogoda na starcie</h3>${tePopraw(a).days.map((d) => `<div class="pdz"><span><small class="m">${esc(TEREN.dayLabelShort(d.date))}, ${teGodz(d.best.from)}-${teGodz(d.best.to)}</small><b>${TEREN.VERDICT_LABELS[d.verdict]}</b><small class="m">${teLacz(d.reasons)}.</small></span></div>`).join('')}` : teBlad);
+};
+AK.tegpx = async (id) => {
+  const x = TEREN.POM.find((q) => q.id === id); const l = await fetch(`trasy/${id}.json?w=${TE_WERSJA}`).then((o) => (o.ok ? o.json() : null)).catch(() => null); if (!l) { komunikat('Nie udało się pobrać trasy'); return; }
+  const g = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Trener" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(x.title)}</name><trkseg>${l.map(([a, b, c]) => `<trkpt lat="${b}" lon="${a}"><ele>${c}</ele></trkpt>`).join('')}</trkseg></trk></gpx>`;
+  const p = new File([g], `${id}.gpx`, { type: 'application/gpx+xml' });
+  // Na iPhonie arkusz udostępniania pozwala od razu wybrać Garmin Connect
+  if (navigator.canShare && navigator.canShare({ files: [p] }) && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ files: [p] }); return; } catch (e) { if (e.name === 'AbortError') { return; } } }
+  const u = URL.createObjectURL(p); const a = Object.assign(document.createElement('a'), { href: u, download: p.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4);
+};
+
+// ----- Odkrywaj: mapa ze szczytami i trasami biegaczy -----
+let teMapa = null; const TE_SRODEK = [19.53, 49.58];
+const teMapaWez = () => { te.mp = te.mp || (() => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `mapa.css?w=${TE_WERSJA}` })); return teSkrypt('mapa.js'); })().catch((e) => { te.mp = null; throw e; }); return te.mp; };
+E.mapa = zTeren('Odkrywaj', () => { setTimeout(teMapuj, 0); return `<div class="s temap"><div id="te-mapa" role="application" aria-label="Mapa gór"></div><button class="ko temw" data-a="wroc" aria-label="Wróć">${i('wst')}</button><div class="temp"><button data-a="temw" id="te-warst">Mapa turystyczna</button><button data-a="tem3" id="te-3d" aria-pressed="false">Teren 3D</button><button data-a="temj">Moje miejsce</button></div><p class="m" id="te-mst" role="status">Wczytuję mapę</p></div>`; });
+async function teMapuj() {
+  if (teMapa) { teMapa.remove(); teMapa = null; }
+  try { await teMapaWez(); } catch { wstaw('te-mst', 'Brak internetu, mapa się nie wczytała.'); return; }
+  const w = $('#te-mapa'); if (!w) { return; }
+  const K = TEREN.KAFLE; const r = (u, z, a) => ({ type: 'raster', tiles: [u], tileSize: 256, maxzoom: z, attribution: a }); MAPA.setWorkerUrl(new URL(`mapa-worker.js?w=${TE_WERSJA}`, location.href).href);
+  const m = new MAPA.Map({ container: w, center: TE_SRODEK, zoom: 9, attributionControl: { compact: true }, style: { version: 8, sources: { sat: r(K.SAT_TILES, 18, 'Esri, Maxar, Earthstar Geographics'), topo: r(K.TOPO_TILES, 17, 'OpenTopoMap (CC-BY-SA)'), szl: r(K.TRAIL_TILES, 18, 'waymarkedtrails.org, OpenStreetMap'), dem: { type: 'raster-dem', tiles: [K.DEM_TILES], tileSize: 256, maxzoom: 15, encoding: 'terrarium' } }, layers: [{ id: 'sat', type: 'raster', source: 'sat' }, { id: 'topo', type: 'raster', source: 'topo', layout: { visibility: 'none' } }, { id: 'szl', type: 'raster', source: 'szl', paint: { 'raster-opacity': 0.75 } }] } });
+  teMapa = m; m.once('load', () => { const s = $('#te-mst'); if (s) { s.remove(); } });
+  const zn = (p, kl, h, f) => { const b = document.createElement('button'); b.className = kl; b.innerHTML = h; b.addEventListener('click', (e) => { e.stopPropagation(); f(); }); new MAPA.Marker({ element: b, anchor: 'bottom' }).setLngLat(p).addTo(m); };
+  TEREN.PEAKS.forEach((p) => zn(p.point, 'tezn', `${esc(p.name)}<small>${p.heightM} m</small>`, () => teSzczyt(p)));
+  TEREN.RUNNER_ROUTES.forEach((x) => zn(x.start.point, 'tezn tebg', i('bieg', 18), () => teBieg(x)));
+}
+async function teSzczyt(p) {
+  arkusz(`<div class="h" style="font-size:28px;margin:0 4px 4px">${esc(p.name)}, ${p.heightM} m</div><p class="m" style="margin:0 4px 12px">${esc(p.region)}</p><div id="te-sz" style="margin:0 4px 14px">${teCzek('Sprawdzam warunki')}</div><div id="te-sw" class="tesw"></div><div class="telks">${teLink(`https://www.google.com/maps/dir/?api=1&destination=${p.point[1]},${p.point[0]}`, 'Nawiguj')}</div>`);
+  te.wiki = te.wiki || TEREN.loadSummaries(); te.wiki.then((x) => { const q = x.get(p.id); if (q) { wstaw('te-sw', `${q.thumb ? `<img src="${esc(q.thumb)}" alt="">` : ''}<p>${esc(q.extract.split('\n')[0].replace(/^(.{300}\S*)\s.+$/, '$1…'))}</p><p>${teLink(q.url, 'Więcej w Wikipedii')}</p>`); } });
+  const w = await tePam('tydz', () => TEREN.loadMountainWeek()); const l = w ? w.grid[TEREN.PEAKS.indexOf(p)].filter(Boolean).slice(0, 4) : [];
+  wstaw('te-sz', l.length ? l.map((d) => `<p class="tep"><b>${teDzPel(d.date)}:</b> ${TE_OC[d.rating].toLowerCase()}, ${teLacz(d.reasons.slice(0, 2))}.</p>`).join('') : teBlad);
+}
+const teBieg = (x) => arkusz(`<div class="h" style="font-size:28px;margin:0 4px 4px">${esc(x.name.replace(/ - /g, ', '))}</div><p class="m" style="margin:0 4px 12px">${esc([x.region, TEREN.ROUTE_KIND_LABEL[x.kind], TEREN.routeNumbers(x).replace(' · +', ', w górę ')].filter(Boolean).join(', '))}</p><p style="margin:0 4px 10px">${esc(x.route)}</p><p class="m" style="margin:0 4px 14px">${esc(x.note)}</p><div class="telks">${teLink(`https://www.google.com/maps/dir/?api=1&destination=${x.start.point[1]},${x.start.point[0]}`, `Nawiguj: ${x.start.name}`)}${teLink(x.source.url, `Źródło: ${x.source.label.replace(/ - /g, ', ')}`)}</div>`);
+AK.temw = (d, b) => { if (!teMapa || !teMapa.getLayer('topo')) { return; } const t = teMapa.getLayoutProperty('topo', 'visibility') !== 'visible'; teMapa.setLayoutProperty('topo', 'visibility', t ? 'visible' : 'none'); b.textContent = t ? 'Satelita' : 'Mapa turystyczna'; };
+AK.tem3 = (d, b) => { if (!teMapa || !teMapa.getSource('dem')) { return; } const t = !teMapa.getTerrain(); teMapa.setTerrain(t ? { source: 'dem', exaggeration: 1.3 } : null); teMapa.easeTo({ pitch: t ? 60 : 0, duration: 800 }); b.setAttribute('aria-pressed', t); b.classList.toggle('akt', t); };
+AK.temj = () => navigator.geolocation.getCurrentPosition((p) => { if (teMapa) { teMapa.flyTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 12 }); } }, () => komunikat('Brak dostępu do lokalizacji'));
+
+// ----- Przed i po treningu, kręgosłup, oddech -----
+const roRys = (m) => (m.c ? `<button class="rorys" data-a="cwicz" data-id="${m.c}" aria-label="Pokaż ruch: ${esc(m.n)}">${obrazCw(m.c)}</button>` : m.f ? `<span class="rorys ${m.dwa ? 'dwa2' : ''}"><img src="foto/r-${m.f}-1.webp" alt="" loading="lazy">${m.dwa ? `<img src="foto/r-${m.f}-2.webp" alt="" loading="lazy">` : ''}</span>` : '');
+const roCw = (m, n) => `<div class="ka ro">${roRys(m)}<div><b>${n + 1}. ${esc(m.n)}</b><b class="rod">${esc(m.d)}</b><p>${esc(m.o)}</p>${m.x ? `<p class="m">${esc(m.x)}</p>` : ''}</div></div>`;
+const roZrob = (id) => (dzien(DZIS).rozruch || []).includes(id);
+const roKaf = (z) => `<button class="kaf" data-a="zestaw" data-id="${z.id}"><b>${esc(z.t)}</b><small>${roZrob(z.id) ? 'zrobione dziś' : esc(z.m)}</small></button>`;
+const roGr = (g) => TEREN.ZEST.filter((z) => z.g === g).map(roKaf).join('');
+E.rozruch = zTeren('Przed i po treningu', () => `<div class="s">${gora('Przed i po treningu')}<div class="kafy k4">${roGr('trening')}</div><div class="h h2">Na co dzień</div><div class="kafy">${roGr('dzien')}</div><div class="h h2">Gotowe zestawy</div><div class="kafy k4">${roGr('gotowe')}</div>
+<div class="h h2">Przy okazji</div>${TEREN.PORCJE.map((p) => `<div class="ka"><h3>${esc(p.t)}<span class="m" style="font-size:15px;font-weight:500">${esc(p.m)}</span></h3>${p.r.map((m) => `<p class="tep"><b>${esc(m.n)}, ${esc(m.d)}.</b> ${esc(m.o)}</p>`).join('')}</div>`).join('')}<div class="h h2">Jak rozluźnić spięte mięśnie</div><ol class="kr">${TEREN.ROZL.map((x, n) => `<li><span class="n">${n + 1}</span><span>${esc(x)}</span></li>`).join('')}</ol></div>`);
+E.zestaw = zTeren('Zestaw', (id) => { const z = TEREN.ZEST.find((x) => x.id === id); return `<div class="s">${gora(z.m)}<div class="h h1" style="margin:0 4px 8px;font-size:33px">${esc(z.t)}</div><p style="margin:0 4px 16px">${esc(z.o)}</p>${z.r.map(roCw).join('')}${z.w.length ? `<div class="ka"><h3>Warto wiedzieć</h3>${z.w.map((x) => `<p class="tep">${esc(x)}</p>`).join('')}</div>` : ''}<button class="cz ${roZrob(id) ? '' : 'kol'}" data-a="rozrob" data-id="${id}">${roZrob(id) ? 'Zrobione, cofnij' : 'Zrobione'}</button></div>`; });
+AK.rozruch = () => idz('rozruch'); AK.zestaw = (d) => idz('zestaw', d);
+AK.rozrob = (d) => { const l = dzien(DZIS).rozruch || []; const ma = l.includes(d); zapDzien(DZIS, { rozruch: ma ? l.filter((x) => x !== d) : [...l, d] }); if (ma) { rysuj(true); return; } AK.wroc(); komunikat('Zapisane'); };
+
+// ----- Wiedza: Co się dzieje, pigułki, kalkulatory -----
+E.sytuacje = zTeren('Co się dzieje?', () => `<div class="s">${gora('Co się dzieje?')}${TEREN.SYT.map((s) => `<button class="rz lew" style="min-height:62px" data-a="sytuacja" data-id="${s.id}"><b class="sr">${esc(s.t)}</b>${i('dal', 20)}</button>`).join('')}</div>`);
+E.sytuacja = zTeren('Co się dzieje?', (id) => { const s = TEREN.SYT.find((x) => x.id === id); return `<div class="s">${gora('Co się dzieje?')}<div class="h h1" style="margin:0 4px 14px;font-size:33px">${esc(s.t)}</div><div class="ka"><h3>Co zrobić teraz</h3>${s.r.map((x) => `<p class="tep">${esc(x)}</p>`).join('')}</div><div class="ka"><h3>Dlaczego</h3><p>${esc(s.d)}</p></div>${s.l ? `<div class="ka ost"><h3>Kiedy do lekarza</h3><p>${esc(s.l)}</p></div>` : ''}${s.k.map(([a, b, t]) => `<button class="zm" style="margin-bottom:10px" data-a="${a}" data-id="${b}"><span>${esc(t)}</span>${i('dal', 20)}</button>`).join('')}</div>`; });
+E.pigulki = zTeren('Pigułki wiedzy', () => `<div class="s">${gora('Pigułki wiedzy')}${TEREN.PIG.map((p) => `<details class="ka pig"><summary><b>${esc(p.t)}</b><small class="m">${esc(p.s)}</small></summary>${p.w.map((x) => `<p class="tep">${esc(x)}</p>`).join('')}</details>`).join('')}</div>`);
+E.kalkul = zTeren('Policz', () => `<div class="s">${gora('Policz')}<div class="kafy k4">${TEREN.POLICZ.map((t) => kaf('policz', t.id, esc(t.t), esc(t.o), 'zeg')).join('')}</div></div>`);
+AK.sytuacja = (d) => idz('sytuacja', d); AK.policz = (d) => idz('policz', d);
+const PO_DYST = [['5', '5 km'], ['10', '10 km'], ['21.0975', 'Półmaraton'], ['42.195', 'Maraton']]; const PO_TERAZ = () => new Date(Date.now() + 7 * DOBA).toISOString().slice(0, 10);
+const PO_POLA = { tempa: ['dyst', 'czas', 'wiek'], vdot: ['dyst', 'czas'], strefy: ['maks'], pogoda: ['temp', 'czas'], odliczanie: ['data'], odpoczynek: ['km', 'data'], paliwo: ['dlugo', 'temp'], cooper: ['metry', 'wiek'] };
+const PO_OPIS = { czas: ['Czas', '45:00'], wiek: ['Wiek', '40'], maks: ['Tętno maksymalne', () => String(DANE.TETNO.maksymalne)], temp: ['Temperatura, °C', '15'], data: ['Dzień startu', PO_TERAZ], km: ['Dystans, km', '21,1'], dlugo: ['Czas wysiłku', '1:45:00'], metry: ['Metry w 12 minut', '2600'] };
+const poWart = () => ust('policz', {}); const poDom = (k) => { const x = PO_OPIS[k][1]; return typeof x === 'function' ? x() : x; };
+E.policz = zTeren('Policz', (id) => { const t = TEREN.POLICZ.find((x) => x.id === id); const w = poWart(); setTimeout(() => poLicz(id), 0); return `<div class="s">${gora('Policz')}<div class="h h1" style="margin:0 4px 14px;font-size:33px">${esc(t.t)}</div><div class="ka" data-po="${id}">${PO_POLA[id].map((k) => (k === 'dyst' ? `<label class="pl"><span>Dystans</span><select class="inp" name="dyst">${PO_DYST.map(([a, b]) => `<option value="${a}" ${(w.dyst || '10') === a ? 'selected' : ''}>${b}</option>`).join('')}</select></label>` : `<label class="pl"><span>${PO_OPIS[k][0]}</span><input class="inp" name="${k}" type="${k === 'data' ? 'date' : 'text'}" ${k === 'temp' || k === 'data' ? '' : 'inputmode="decimal"'} value="${esc(k === 'data' ? poDom(k) : w[k] || poDom(k))}"></label>`)).join('')}</div><div id="po-wy" aria-live="polite"></div></div>`; });
+function poLicz(id) {
+  const L = TEREN.licz; const pole = (k) => { const x = document.querySelector(`[data-po] [name=${k}]`); return x ? x.value : ''; }; const li = (k) => Number(pole(k).replace(',', '.')); const cz = (k) => L.parseTime(pole(k));
+  const tab = (t, l) => `<div class="ka"><h3>${t}</h3>${l.map(([a, b]) => `<div class="rg"><span>${a}</span><b class="pr">${b}</b></div>`).join('')}</div>`; const lst = (t, l) => `<div class="ka"><h3>${t}</h3>${l.map((x) => `<p class="tep">${esc(x)}</p>`).join('')}</div>`; const uw = (x) => `<p class="m" style="margin:0 4px 12px">${x}</p>`;
+  const te1 = L.fmtPace; const zak = (a) => `${te1(a[0])}-${te1(a[1])}`; const zle = uw('Uzupełnij dane. Czas wpisz jako 45:00 albo 1:45:00.'); const zaDni = (n) => dataS(new Date(Date.parse(pole('data')) + n * DOBA).toISOString().slice(0, 10));
+  const F = {
+    tempa: () => { const c = cz('czas'); if (!c || !li('wiek')) { return zle; } const p = L.paces(c, li('dyst'), li('wiek')); return tab('Tempa treningowe na km', [['Spokojny bieg', zak(p.easy)], ['Długi bieg', `${te1(p.long)} i wolniej`], ['Kilometrówki', zak(p.rep1k)], ['Tempo na 10 km', te1(p.race10kPerKm)], ['400 m', `${L.fmtTime(p.rep400[0])}-${L.fmtTime(p.rep400[1])}`]]) + tab('Ten sam poziom formy', p.predictions.map((x) => [x.label, L.fmtTime(x.sec)])) + uw('Według Gallowaya i Skarżyńskiego. Prognoza maratonu z krótkiego dystansu bywa zbyt optymistyczna.'); },
+    vdot: () => { const c = cz('czas'); if (!c) { return zle; } const v = L.vdotFromRace(c, li('dyst')); if (!v) { return uw('Ten wynik jest poza tabelą Danielsa, która obejmuje VDOT od 30 do 70.'); } return tab('Forma', [['VDOT', prz(Math.round(v.vdot * 10) / 10)]]) + tab('Tempa na km', [['E, spokojnie', `${te1(v.easy)} i wolniej`], ['M, maraton', te1(v.marathon)], ['P, próg', te1(v.threshold)], ['I, interwały', te1(v.interval)], ['R, 400 m', L.fmtTime(v.rep400)]]) + tab('Ten sam poziom formy', PO_DYST.map(([, n], x) => [n, L.fmtTime(v.races[x])])) + uw('W tygodniu: P do 10% kilometrów, I do 8%, R do 5%. Tempa zmieniaj najwyżej co 3 tygodnie.'); },
+    strefy: () => { const m = li('maks'); if (!m) { return zle; } return tab('Zakresy Skarżyńskiego', L.zones(m).map((z) => [`${z.name}<small>${z.use}</small>`, z.low ? `${z.low}-${z.high}` : `do ${z.high}`])) + lst('Galloway', [`Spokojne dni poniżej ${Math.round(m * 0.7)}.`, `Długi bieg około ${Math.round(m * 0.65)}, pod koniec najwyżej ${Math.round(m * 0.7)}.`, `W interwałach odpoczywaj, aż tętno spadnie poniżej ${Math.round(m * 0.65)}.`]); },
+    pogoda: () => { const p = L.heatPercent(li('temp')); const c = cz('czas'); return tab('Wpływ na wynik', [['Dolicz', p ? `${prz(p)}%` : 'nic'], ...(p && c ? [['Realny czas', L.fmtTime(c * (1 + p / 100))]] : [])]) + lst('Ubiór i rady', L.clothing(li('temp'))); },
+    odliczanie: () => { if (!pole('data')) { return zle; } return [[7, 'Ostatni mocny trening. Przed 10 km: 8-12 razy 400 m, przed półmaratonem 10 razy 1 km w tempie startu.'], [6, 'Trucht albo marsz i dłuższe rozciąganie, bez przebieżek.'], [5, 'Rozbieganie i przebieżki.'], [4, 'Rozbieganie i przebieżki. Od dziś więcej węglowodanów.'], [3, 'Dzień wolny, obowiązkowy.'], [2, 'Krótkie rozbieganie i 4-5 przebieżek. Ostatni dzień na saunę i obcięcie paznokci.'], [1, '20-30 minut truchtu i 4-5 przebieżek albo nic. Na obiad makaron, lekka kolacja. Spakuj numer, agrafki, plaster, wazelinę i żele.'], [0, 'Śniadanie najpóźniej 3 godziny przed. Rozgrzewka 50 minut przed. Pierwsze kilometry 3-6 s/km wolniej niż plan.']].map(([n, t]) => `<div class="ka"><h3>${n ? `${n} ${n === 1 ? 'dzień' : 'dni'} przed` : 'Start'}<span class="m" style="font-size:15px;font-weight:500">${zaDni(-n)}</span></h3><p>${t}</p></div>`).join(''); },
+    odpoczynek: () => { const k = li('km'); if (!k || !pole('data')) { return zle; } const d = L.recoveryDays(k); return tab('Biegaj lekko do', [['Skarżyński', d.skarzynski], ['Galloway', d.galloway], ['Daniels', d.daniels]].map(([a, n]) => [`${a}<small>${n} ${n === 1 ? 'dzień' : 'dni'}</small>`, zaDni(n)])) + lst('W tym czasie', ['Zaraz po mecie około 1,5 km marszu i picie co 20 minut przez 3 godziny.', 'Trucht i rozbiegania, bez mocnych akcentów.', 'Zmęczenie może wrócić po 2-3 dniach, mięśnie odbudowują się 3-10 dni.']); },
+    paliwo: () => { const c = cz('dlugo'); if (!c) { return zle; } const f = L.fuel(c / 60, li('temp')); return (f.needed ? tab('Na całą trasę', [['Węglowodany', `ok. ${f.carbsG} g`], ['Żele', f.gels], ['Banany', f.bananas], ['Picie', `${prz(f.litres[0])}-${prz(f.litres[1])} l`], ['Sól', '1/4-1/2 łyżeczki na litr']]) : '') + uw(esc(teOd(f.note))); },
+    cooper: () => { const m = li('metry'); if (!m || !li('wiek')) { return zle; } const r = L.cooperRating(m, li('wiek'), 'm'); return tab('Wynik', [['Ocena', r.label], ['VO2max, szacunek', prz(r.vo2)], ...(r.nextAt ? [['Do wyższej oceny', `${r.nextAt} m`]] : [])]) + uw('Normy dla mężczyzn według wieku, z książki Skarżyńskiego.'); },
+  };
+  wstaw('po-wy', F[id]());
+}
+document.addEventListener('input', (e) => { const p = e.target.closest('[data-po]'); if (!p) { return; } poLicz(p.dataset.po); }); 
+document.addEventListener('change', (e) => { if (e.target.closest('[data-po]') && e.target.name !== 'data') { zapUst('policz', { ...poWart(), [e.target.name]: e.target.value }); } });
+
+// ----- Wejścia: Dziś, Ćwiczenia i Wiedza -----
+Object.assign(ZAKL, { teren: 'dzis', pogodam: 'dzis', gory: 'dzis', kamery: 'dzis', inspir: 'dzis', trasa: 'dzis', rozruch: 'sila', zestaw: 'sila', sytuacje: 'wiedza', sytuacja: 'wiedza', pigulki: 'wiedza', kalkul: 'wiedza', policz: 'wiedza' });
+const teWej = () => `<div class="kafy k4 tew">${kaf('teren', '', 'Na dworze', 'Pogoda, góry, kamery', 'teren')}${kaf('rozruch', '', 'Przed i po treningu', 'Rozgrzewka, plecy, oddech', 'mob')}</div>`;
+const teStDzis = E.dzis; E.dzis = () => teStDzis().replace('<div class="siatka">', (x) => `${teWej()}${x}`);
+const teStBaza = E.baza; E.baza = () => teStBaza().replace('<div class="kafy">', (x) => `${x}${kaf('rozruch', '', 'Przed i po', 'Rozgrzewka, plecy, oddech', 'mob')}`);
+const teStWie = E.wiedza; E.wiedza = (...a) => teStWie(...a).replace('<div class="h h2">Działy', (x) => `<div class="kafy" style="margin-top:14px">${kaf('idzt', 'sytuacje', 'Co się dzieje?', 'Coś boli, brak sił', 'uraz')}${kaf('idzt', 'pigulki', 'Pigułki', 'Krótkie ciekawostki', 'wiedza')}${kaf('idzt', 'kalkul', 'Policz', 'Tempa, strefy, picie', 'zeg')}</div>${x}`);
+
 skala(); rysuj();
