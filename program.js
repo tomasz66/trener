@@ -578,7 +578,7 @@ const trojka = (x) => `<div class="tri">${[['Kondycja', x.kondycja, 'kon'], ['Ś
 
 const ST = { alarm: [1, 'Odpocznij', 'z'], noc: [2, 'Dziś lekko', ''], zmeczenie: [2, 'Dziś lekko', ''], dolek: [2, 'Dziś lekko', ''], praca: [3, 'Trening z planu', 'd'], dobrze: [4, 'Możesz mocniej', 'd'], brak: [3, 'Powiedz, jak się czujesz', 'd'] };
 const regen = () => { const r = RANO; const ost = [0, 1, 2, 3, 4].map((n) => dd(DZIS, -n)).find((x) => DANE.NOCE[x] && DANE.NOCE[x].hrv); const spD = [0, 1, 2, 3, 4].map((n) => dd(DZIS, -n)).find((x) => DANE.NOCE[x] && DANE.NOCE[x].tetno); const spo = spD ? [spD === DZIS ? 'z zegarka, dziś rano' : `z zegarka, ${dataS(spD)}`, DANE.NOCE[spD].tetno] : DZIS.startsWith(DANE.SPOCZ.m) ? ['średnio w tym miesiącu', DANE.SPOCZ.w] : null; const hr = ost ? Forma.ranek(ost, DANE.NOCE, DANE.TR) : null; const z = (t, d) => `<span class="zn1 ${d ? '' : 'u'}">${t}</span>`; return `<div class="ka"><h3>Regeneracja</h3>${[
-  ost && ['HRV w nocy', ost === DZIS ? 'z zegarka, dziś rano' : `ostatnia noc z zegarka, ${dataS(ost)}`, `${hr.hrv} <small style="display:inline">ms</small>`, hr.dol ? z(`zwykle ${Math.round(hr.dol)} do ${Math.round(hr.norma * 2 - hr.dol)}`, hr.hrv >= hr.dol) : ''], r.sen7 && ['Sen', 'średnio z ostatnich nocy', hm(r.sen7), z(r.sen7 < 420 ? 'potrzebujesz ponad 8 h' : 'wystarczy', r.sen7 >= 420)], spo && ['Tętno spoczynkowe', spo[0], String(spo[1]), z(`zwykle ${DANE.SPOCZ.od} do ${DANE.SPOCZ.do}`, spo[1] <= DANE.SPOCZ.do)],
+  ost && ['HRV w nocy', ost === DZIS ? 'z zegarka, dziś rano' : `ostatnia noc z zegarka, ${dataS(ost)}`, `${hr.hrv} <small style="display:inline">ms</small>`, hr.dol ? z(`zwykle ${Math.round(hr.dol)} do ${Math.round(hr.norma * 2 - hr.dol)}`, hr.hrv >= hr.dol) : ''], ['Sen ostatniej nocy', noc(DZIS).sen ? 'z zegarka, dziś rano' : 'zegarek jeszcze nie przesłał', noc(DZIS).sen ? `${hm(noc(DZIS).sen)} <small style="display:inline">h</small>` : '-', ''], r.sen7 && ['Średni sen', 'z ostatnich 7 nocy', `${hm(r.sen7)} <small style="display:inline">h</small>`, z(r.sen7 < 420 ? 'potrzebujesz ponad 8 h' : 'wystarczy', r.sen7 >= 420)], spo && ['Tętno spoczynkowe', spo[0], String(spo[1]), z(`zwykle ${DANE.SPOCZ.od} do ${DANE.SPOCZ.do}`, spo[1] <= DANE.SPOCZ.do)],
 ].filter(Boolean).map(([a, b, c, d]) => `<div class="rg"><span><b>${a}</b><small>${b}</small></span><span><b class="dl">${c}</b><br>${d}</span></div>`).join('') || '<p class="m">Brak świeżych danych z zegarka.</p>'}</div>`; };
 function cele() {
   const p = ponD(DZIS); const l = [...Array(7)].map((_, n) => dd(p, n)); const g = l.flatMap((x) => GDN[x] || []); const min = g.reduce((s, x) => s + x.min, 0); const sila = g.filter((x) => x.ik === 'sila').length; const wyt = g.filter((x) => ['bieg', 'rower', 'gory', 'woda', 'serce'].includes(x.ik)).length;
@@ -1226,7 +1226,7 @@ function gotP() {
   const noc = [0, 1].map((n) => dd(DZIS, -n)).find((x) => N[x] && N[x].hrv); const bz = [...Array(42)].map((_, n) => N[dd(DZIS, -n - 3)]).filter((x) => x && x.hrv).map((x) => x.hrv);
   if (noc && bz.length >= MIN_NOCY) { cz.push(['HRV w nocy', WAGI.hrv, ogrG(80 + (N[noc].hrv / srG(bz) - 1) * 250), `${N[noc].hrv} ms, zwykle około ${Math.round(srG(bz))}.`]); }
   const sn = [0, 1, 2].map((n) => N[dd(DZIS, -n)]).filter((x) => x && x.sen).map((x) => x.sen);
-  if (sn.length) { cz.push(['Sen', WAGI.sen, ogrG(100 - Math.max(0, 480 - srG(sn)) * 0.42), `Średnio ${hm(srG(sn))} z ostatnich nocy.`]); }
+  if (sn.length) { cz.push(['Sen', WAGI.sen, ogrG(100 - Math.max(0, 480 - srG(sn)) * 0.42), sn.length > 1 ? `Średnio ${hm(srG(sn))} h z ostatnich ${sn.length} nocy.` : `${hm(sn[0])} h z jednej nocy.`]); }
   const p = Math.round(cz.reduce((a, x) => a + x[1] * x[2], 0) / cz.reduce((a, x) => a + x[1], 0)); const s = SUFIT[RANO.stan];
   return { p: s === undefined ? p : Math.min(p, s), sufit: s !== undefined && p > s, cz };
 }
@@ -1652,7 +1652,7 @@ const radaZdr = (iso, k = 0) => ZDROWIE[(nrDnia(iso) + k) % ZDROWIE.length];
 // Rady na początek dnia: noc, regeneracja, służba, plan
 function radyRano(iso) {
   const r = []; const n = noc(iso); const nh = normaHRV(iso); const sl = KAL[iso] && KAL[iso].sl; const poSl = KAL[dd(iso, -1)] && KAL[dd(iso, -1)].sl; const g = iso === DZIS ? gotP().p : null; const pl = zostalo(iso);
-  if (n.sen) { if (n.sen < SEN_ZLE) { r.push(['uw', `Spałeś tylko ${hm(n.sen)} h. Po takiej nocy organizm gorzej znosi wysiłek i łatwiej o kontuzję. Trening zrób lżej albo krócej, a jeśli się da, zrób 20 minut drzemki po południu.`]); } else if (n.sen < SEN_MALO) { r.push(['sr', `Sen ${hm(n.sen)} h, trochę za mało. Dziś połóż się pół godziny wcześniej niż zwykle.`]); } else if (n.sen >= SEN_DOBRY) { r.push(['ok', `Dobra noc: ${hm(n.sen)} h snu. To najlepsza regeneracja, jaką możesz sobie dać.`]); } }
+  if (n.sen) { if (n.sen < SEN_ZLE) { r.push(['uw', `Ostatniej nocy spałeś tylko ${hm(n.sen)} h. Po takiej nocy organizm gorzej znosi wysiłek i łatwiej o kontuzję. Trening zrób lżej albo krócej, a jeśli się da, zrób 20 minut drzemki po południu.`]); } else if (n.sen < SEN_MALO) { r.push(['sr', `Ostatniej nocy spałeś ${hm(n.sen)} h, trochę za mało. Dziś połóż się pół godziny wcześniej niż zwykle.`]); } else if (n.sen >= SEN_DOBRY) { r.push(['ok', `Dobra noc: ${hm(n.sen)} h snu. To najlepsza regeneracja, jaką możesz sobie dać.`]); } }
   if (n.hrv && nh) { const z = proc(n.hrv, nh); if (z <= HRV_NIZEJ) { r.push(['uw', `HRV ${n.hrv} ms, o ${-z}% niżej niż zwykle. Układ nerwowy jeszcze się regeneruje. Dziś nie dokładaj nic ponad plan.`]); } else if (z >= HRV_WYZEJ) { r.push(['ok', `HRV ${n.hrv} ms, wyżej niż zwykle. Organizm dobrze się zregenerował.`]); } }
   if (n.tetno && DANE.SPOCZ && n.tetno >= DANE.SPOCZ.do + SPOCZ_WYZEJ) { r.push(['uw', `Tętno spoczynkowe ${n.tetno}, wyższe niż zwykle (${DANE.SPOCZ.od} do ${DANE.SPOCZ.do}). Tak bywa przy zmęczeniu, odwodnieniu albo na początku przeziębienia. Jeśli czujesz drapanie w gardle albo rozbicie, dziś tylko spacer.`]); }
   if (sl) { r.push(['in', 'Dziś służba. Weź jedzenie na całą dobę, jedz o stałych porach i pij regularnie. Trening tylko wtedy, gdy będzie spokojnie, i krótki.']); } else if (poSl) { r.push(['in', 'Dzień po służbie. Najpierw odeśpij, trening zrób dopiero po południu i bez dokładania intensywności.']); }
@@ -2343,7 +2343,7 @@ function domowe(id) {
 const wierszO = (a, iso, n, o, ik) => `<button class="zm" data-a="${a}" data-id="${iso}"><span>${n}<small>${o}</small></span>${i(ik, 20)}</button>`;
 const mozeGr = (iso) => { const d = KAL[iso]; return d && iso >= DZIS && !d.sl && GRUPA[nrD(iso)] && !grDnia(iso); };
 const wierszGr = (iso) => (mozeGr(iso) ? wierszO('grupawyb', iso, 'Trening jak u kolegi', { grcross: 'dziś cross', grsila: 'dziś siła', grmocny: 'dziś mocny crossfit' }[GRUPA[nrD(iso)]].replace('dziś', iso === DZIS ? 'dziś' : DNP[nrD(iso)].toLowerCase() + ':'), 'serce') : '');
-const opcjeDnia = () => { const d = KAL[DZIS]; return `${d.sl && d.dyz && !GDN[DZIS] ? wierszO('wolne', DZIS, 'Mam dziś wolną służbę', 'dostaniesz trening do domu', 'dzis') : ''}${wierszGr(DZIS)}`; };
+const opcjeDnia = () => { const d = KAL[DZIS]; return `${wierszGr(DZIS)}`; };
 const domDzis = () => { const d = KAL[DZIS]; if (!d.dyz || d.sl || grDnia(DZIS)) { return ''; } const l = [['z', d.z], ['k', d.k]].filter(([, x]) => x && x !== d.p[0]); return l.length ? `<p style="font-weight:600;margin:18px 0 4px">Możesz też zrobić w domu</p>${l.map(([q, x]) => `<button class="zm" data-a="podmien" data-id="${DZIS}" data-q="${q}"><span>${T[x].n}<small>${T[x].min} min, ${krotko(x)}</small></span>${i('zam', 20)}</button>`).join('')}` : ''; };
 const zmianyDnia = (iso) => { const d = KAL[iso]; return `${wierszGr(iso)}${grDnia(iso) && grZap()[iso] ? wierszO('grupanie', iso, 'Jednak nie robię tego treningu', 'wróci trening z planu', 'odl') : ''}${slZmiana(iso)}`; };
 
@@ -3046,11 +3046,18 @@ const teStWie = E.wiedza; E.wiedza = (...a) => teStWie(...a).replace('<div class
 
 // ----- Służba: widoczna przy treningu na dziś i do zmiany w każdym dniu -----
 // Wolna służba też ma znak, żeby przypadkowe dotknięcie nie przeszło niezauważone
-function slZnak(iso) { const d = KAL[iso]; return !d ? '' : d.sl ? '<span class="slz">Służba</span>' : d.dyz ? '<span class="slz wol">Wolna służba</span>' : ''; }
-function slDzis() { return KAL[DZIS].sl ? `<p class="sld"><span class="slz">Służba</span> ${GDN[DZIS] ? 'Dziś jesteś w pracy.' : 'Trening w pracy, najlepiej po 17:00.'}</p>` : ''; }
+// Dotknięcie znaku otwiera zmianę tego dnia
+function slZnak(iso) { const d = KAL[iso]; const z = (n, k = '') => `<button class="slz ${k}" data-a="slmenu" data-id="${iso}" aria-label="${n}, zmień">${n}</button>`; return !d ? '' : d.sl ? z('Służba') : d.dyz ? z('Wolna służba', 'wol') : ''; }
+// W karcie na Dziś zmiana jest zawsze pod ręką, także po zrobionym treningu
+function slDzis() {
+  const d = KAL[DZIS]; if (!d.sl && !d.dyz) { return ''; }
+  const op = !d.sl ? 'Dziś masz wolne.' : GDN[DZIS] ? 'Dziś jesteś w pracy.' : 'Trening w pracy, najlepiej po 17:00.';
+  return `<div class="sld">${slZnak(DZIS)}<span>${op}</span><button class="slb" data-a="${d.dyz ? 'wolne' : 'sldod'}" data-id="${DZIS}">${d.sl ? 'Mam dziś wolne od służby' : 'Jednak mam dziś służbę'}</button></div>`;
+}
+AK.slmenu = (iso) => pokaz(`<div class="h" style="font-size:26px;margin:0 4px 4px">${KAL[iso].sl ? 'Służba' : 'Wolna służba'}</div><p class="m" style="margin:0 4px 14px">${DNP[nrD(iso)]}, ${dataS(iso)}</p>${slZmiana(iso)}`);
 function slZmiana(iso) {
   const d = KAL[iso];
-  if (d.dyz) { return wierszO('wolne', iso, d.sl ? 'Mam wolną służbę' : 'Jednak idę na służbę', d.sl ? 'dostaniesz trening do domu' : 'wróci trening w pracy', 'odl'); }
+  if (d.dyz) { return wierszO('wolne', iso, d.sl ? 'Mam wolne od służby' : 'Jednak mam służbę', d.sl ? 'dostaniesz trening do domu' : 'wróci trening w pracy', 'odl'); }
   return wierszO('sldod', iso, d.sl ? 'Jednak nie mam tego dnia służby' : 'Mam tego dnia służbę', d.sl ? 'wróci trening z planu' : 'dostaniesz trening do zrobienia w pracy', 'odl');
 }
 // Służba poza stałym rytmem co 3 dni, np. za kolegę
@@ -3062,6 +3069,7 @@ AK.sldod = (iso) => {
 // Każde zaznaczenie trafia do grafiku, osobno od treningów
 ['wolne', 'sldod'].forEach((a) => {
   const st = AK[a]; AK[a] = (iso) => {
+    if (typeof zamA === 'function') { zamA(); }
     const d = KAL[iso]; const zmiany = { ...grafik().zmiany }; const sl = !d.sl; delete zmiany[iso]; if (sl !== d.dyz) { zmiany[iso] = sl ? 'dodana' : 'wolna'; }
     zapUst('sluzby', { ...grafik(), zmiany }); st(iso);
   };
