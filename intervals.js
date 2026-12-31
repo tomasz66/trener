@@ -22,6 +22,6 @@ const Intervals = (() => {
       return { id, data: t.start.slice(0, 10), dane: { typ: 'garmin', nazwa, tytul: t.nazwa || '', rola: rola(nazwa, min), min, sek: Math.round((t.metry ? t.ruch : 0) || t.calosc || t.ruch || 0), maks: Math.round(t.maks || 0) || null, km: Math.round((t.metry || 0) / 10) / 100, tetno: Math.round(t.tetno || 0) || null, wznios: Math.round(t.wznios || 0) || null, ...dodatkowe(t) } };
     }).filter((t) => t.dane.min > 0 && !znane.some((z) => Math.abs(z - czas(t.id)) <= TEN_SAM_TRENING));
   }
-  const noce = (lista) => lista.filter((n) => n.hrv || n.sen || n.tetno).map((n) => ({ data: n.data, noc: { hrv: n.hrv ? Math.round(n.hrv) : null, sen: n.sen, ocena: n.ocena, tetno: n.tetno } }));
+  const noce = (lista) => lista.filter((n) => n.hrv || n.sen || n.tetno).map((n) => ({ data: n.data, noc: { hrv: n.hrv ? Math.round(n.hrv) : null, sen: n.sen, ocena: n.ocena, tetno: n.tetno, spo2: n.spo2 ? Math.round(n.spo2) : null, oddech: n.oddech ? Math.round(n.oddech * 10) / 10 : null } }));
   return { treningi, noce };
 })();

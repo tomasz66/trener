@@ -354,3 +354,10 @@ html{color-scheme:dark}body{background:#000}body{color:#fff;font-family:-apple-s
 .secw{padding:12px 0 4px}.secw>b{display:block;font-size:18px;line-height:1.25}
 .slz.wol{background:var(--pow2);color:var(--t)}
 
+/* ---------- Raport poranny ---------- */
+.rap .wer{font-size:30px;line-height:1.1;margin:2px 0 8px}.rap .wer.lzej{color:var(--swi)}.rap .wer.odpocznij{color:#d92d20}
+.rap .rst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px}.rap .rst span{background:var(--ink);border-radius:12px;padding:9px 10px;min-width:0}.rap .rst small{display:block;color:var(--m);font-size:13px}.rap .rst b{font-size:15px;line-height:1.2}
+.rap .rw{display:grid;grid-template-columns:minmax(0,1fr) 70px 84px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--pow2)}.rap .rw small{display:block;color:var(--m);font-size:13px}.rap .rw svg{width:70px;height:28px;display:block;overflow:visible}.rap .rw .dl{font-size:26px;line-height:1;text-align:right;white-space:nowrap}.rap .rw .zle{color:var(--swi)}
+.rap h4{margin:16px 0 0;font-size:16px}.rap .ocl li{padding:7px 0 7px 14px}
+@media(prefers-color-scheme:dark){.rap .wer.odpocznij{color:#ff6961}}
+

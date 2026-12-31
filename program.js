@@ -1236,7 +1236,7 @@ function pasG() {
   const zost = GDN[DZIS] ? (KAL[DZIS].p || []).filter((id) => !GDN[DZIS].some((g) => g.ik === IKT(id))) : []; const op = GDN[DZIS] && zost.length ? `W planie zostało: ${zost.map((id) => T[id].n).join(', ')}. ${p < PROG_LEKKO ? 'Przy tej gotowości zrób to spokojniej albo krócej.' : 'Możesz to zrobić według planu.'}` : GDN[DZIS] ? 'Dzisiejszy trening masz zrobiony. Zjedz porządny posiłek i połóż się o swojej porze.' : RANO.stan in SUFIT ? RANO.tekst.join(' ') : [t, RANO.malySen ? RANO.tekst[1] : ''].filter(Boolean).join(' ');
   return `<div class="goto" style="--c1:${a};--c2:${b};--c3:${c};--p:${p}%"><div class="tlo"></div><div class="wyp"></div><div class="gl"><div><div class="h">Dziś<span>${dataS(DZIS)}</span></div><div class="dzt">${DNP[nrD(DZIS)]}</div>${slZnak(DZIS)}</div><button class="ko" data-a="idz" data-id="ustawienia" aria-label="Ustawienia">${DANE.IMIE[0]}</button></div><button class="pasg" data-a="skadgot" aria-label="Gotowość ${p} procent, skąd ten wynik"><i></i><b>${p}<small>%</small></b></button><div class="op"><div class="h">${n}</div><p>${op}</p><button data-a="skadgot">Skąd ten wynik</button></div></div>`;
 }
-AK.skadgot = () => { const g = gotP(); arkusz(`<div class="h" style="font-size:28px;margin:0 4px 6px">Gotowość ${g.p}%</div><div style="margin:0 4px">${g.cz.map(([n, w, v, o]) => `<div class="cel" style="margin-top:16px"><div class="w mz"><b>${n}</b><b>${Math.round(v)}%</b></div><div class="pa"><i style="width:${v}%"></i></div><p class="m" style="font-size:15px;margin-top:5px">${o} Waga ${w} na 100.</p></div>`).join('')}${g.sufit ? '<p style="margin-top:16px">Wynik jest obniżony, bo ostatnie noce wyszły słabiej niż zwykle.</p>' : ''}${g.cz.length < 3 ? '<p style="margin-top:16px">Brakuje części danych z nocy, więc wynik liczy się z tego, co jest.</p>' : ''}<p class="m" style="margin-top:16px">To wskazówka liczona z treningów i danych z zegarka. Gdy czujesz się inaczej, zaufaj sobie.</p></div><button class="cz" style="margin-top:20px" data-a="zamark">Zamknij</button>`); };
+AK.skadgot = () => { const g = gotP(); arkusz(`<div class="h" style="font-size:28px;margin:0 4px 6px">Gotowość ${g.p}%</div><div style="margin:0 4px">${g.cz.map(([n, w, v, o]) => `<div class="cel" style="margin-top:16px"><div class="w mz"><b>${n}</b><b>${Math.round(v)}%</b></div><div class="pa"><i style="width:${v}%"></i></div><p class="m" style="font-size:15px;margin-top:5px">${o} Waga ${w} na 100.</p></div>`).join('')}${g.sufit ? '<p style="margin-top:16px">Wynik jest obniżony, bo raport poranny zaleca dziś lżejszy dzień.</p>' : ''}${g.cz.length < 3 ? '<p style="margin-top:16px">Brakuje części danych z nocy, więc wynik liczy się z tego, co jest.</p>' : ''}<p class="m" style="margin-top:16px">To wskazówka liczona z treningów i danych z zegarka. Gdy czujesz się inaczej, zaufaj sobie.</p></div><button class="cz" style="margin-top:20px" data-a="zamark">Zamknij</button>`); };
 
 // ----- Postępy: osiem tygodni w kropkach i podział intensywności -----
 const KOLS = ['#16b8a6', '#129bff', '#2fb84a', '#ffb31f', '#ff4b2e'];
@@ -3120,5 +3120,188 @@ const seStAn = E.analiza; E.analiza = (iv) => {
 };
 // Na Dziś przy treningu siłowym widać, że serie są w środku
 const seWiersz = (g) => (g.iv && seSila(g) ? `<button class="zm" data-a="analiza" data-id="${g.iv}"><span>Serie i ćwiczenia</span>${i('dal', 20)}</button>` : '');
+
+// ===== Raport poranny: same obliczenia, bez ekranu =====
+// Porównuje ostatnie noce z własną normą z 6 tygodni. Zwraca werdykt, trend i siłę sygnałów infekcji.
+// Przykład: HRV 2 noce o 30% niżej i tętno wyżej o 5 daje werdykt „odpocznij”.
+const RaportLicz = (() => {
+  const P = {
+    normaOd: 3, normaDo: 44, minNocy: 14, minNocyInne: 7, swieza: 2,
+    hrvDuzo: 0.75, hrvSrednio: 0.85, hrvNoc: 0.82, tetnoDuzo: 4, tetnoSrednio: 3, oddechDuzo: 2, oddechSrednio: 1, spo2Nizej: 2, spo2Malo: 90,
+    senKrotki: 360, senMalo: 390, senDobry: 420, duzoPracy: 1.3, swiezoscMin: -20, mocnyPkt: 60, ciezko: 9,
+    trendHrv: 0.05, trendTetno: 1.5, trendSen: 30, infSlaba: 2, infMocna: 3,
+  };
+  const POLA = ['hrv', 'tetno', 'sen', 'spo2', 'oddech'];
+  const WERDYKT = ['mocniej', 'plan', 'lzej', 'odpocznij']; // od najlżejszego do najostrożniejszego
+
+  const dodaj = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+  const sr = (l) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : null);
+  const okno = (noce, d, pole, od, do_) => { const l = []; for (let n = od; n <= do_; n += 1) { const v = (noce[dodaj(d, -n)] || {})[pole]; if (v) { l.push(v); } } return l; };
+
+  function wskaznik(noce, d, pole) {
+    const baza = okno(noce, d, pole, P.normaOd, P.normaDo); const min = pole === 'hrv' ? P.minNocy : P.minNocyInne; const norma = baza.length >= min ? sr(baza) : null;
+    const odch = norma ? Math.sqrt(sr(baza.map((x) => (x - norma) ** 2))) : null;
+    return { teraz: (noce[d] || {})[pole] || null, dwie: okno(noce, d, pole, 0, 1), sr7: sr(okno(noce, d, pole, 0, 6)), nowe: okno(noce, d, pole, 0, 2), stare: okno(noce, d, pole, 3, 6), norma, odch };
+  }
+
+  // Zmiana: średnia z 3 ostatnich nocy wobec 4 wcześniejszych
+  const zmiana = (w) => (w.nowe.length >= 2 && w.stare.length >= 2 ? sr(w.nowe) - sr(w.stare) : null);
+  function trend(w) {
+    let p = 0; const h = zmiana(w.hrv); const t = zmiana(w.tetno); const s = zmiana(w.sen);
+    if (h !== null) { const u = h / sr(w.hrv.stare); p += u >= P.trendHrv ? 1 : u <= -P.trendHrv ? -1 : 0; }
+    if (t !== null) { p += t >= P.trendTetno ? -1 : t <= -P.trendTetno ? 1 : 0; }
+    if (s !== null) { p += s >= P.trendSen ? 0.5 : s <= -P.trendSen ? -0.5 : 0; }
+    return h === null && t === null ? 'brak' : p >= 1 ? 'rosnie' : p <= -1 ? 'spada' : 'stoi';
+  }
+
+  // Punkty tylko za odejście od własnej normy. Sama saturacja z nadgarstka jest za mało dokładna, dlatego daje najwyżej 1 punkt.
+  function infekcja(w, slabo) {
+    const z = []; let p = 0; const dodajP = (n, k) => { p += n; z.push(k); };
+    if (w.hrv.norma && w.hrv.dwie.length === 2) { const u = sr(w.hrv.dwie) / w.hrv.norma; if (u < P.hrvDuzo) { dodajP(2, 'hrv'); } else if (u < P.hrvSrednio) { dodajP(1, 'hrv'); } }
+    if (w.tetno.norma && w.tetno.teraz) { const r = w.tetno.teraz - w.tetno.norma; if (r >= P.tetnoDuzo) { dodajP(2, 'tetno'); } else if (r >= P.tetnoSrednio) { dodajP(1, 'tetno'); } }
+    if (w.oddech.norma && w.oddech.teraz) { const r = w.oddech.teraz - w.oddech.norma; if (r >= P.oddechDuzo) { dodajP(2, 'oddech'); } else if (r >= P.oddechSrednio) { dodajP(1, 'oddech'); } }
+    if (w.spo2.norma && w.spo2.teraz && w.spo2.norma - w.spo2.teraz >= P.spo2Nizej) { dodajP(1, 'spo2'); }
+    if (slabo) { dodajP(1, 'samopoczucie'); }
+    return { p, z, stan: p >= P.infMocna && z.length >= 2 ? 'mocny' : p >= P.infSlaba ? 'slaby' : 'brak' };
+  }
+
+  // d: dzień raportu; f: { swiezosc, min7, zwykle }; o: { poSluzbie, sluzba, pktWczoraj, ciezkie, slabo, stan }
+  function licz(d, noce, f, o) {
+    const jest = (x) => { const n = noce[x] || {}; return n.hrv || n.tetno; };
+    const a = [...Array(P.swieza + 1)].map((_, n) => dodaj(d, -n)).find(jest) || null; const dzis = a === d;
+    const w = Object.fromEntries(POLA.map((k) => [k, wskaznik(noce, a || d, k)])); const inf = infekcja(w, o.slabo);
+    const duzo = f.zwykle > 0 && f.min7 > f.zwykle * P.duzoPracy; const senD = (noce[d] || {}).sen || null; const pow = []; let v = 1;
+    const co = (n, k) => { v = Math.max(v, n); pow.push(k); };
+
+    if (inf.stan === 'mocny') { co(3, 'infekcja'); } else if (inf.z.includes('hrv') && sr(w.hrv.dwie) < w.hrv.norma * P.hrvDuzo) { co(3, 'hrv2'); } else if (inf.stan === 'slaby') { co(2, 'infekcja'); }
+    if (dzis && w.hrv.norma && w.hrv.teraz && w.hrv.teraz < w.hrv.norma * P.hrvNoc && !pow.includes('hrv2')) { co(2, 'hrv1'); }
+    if (senD && senD < P.senKrotki) { co(2, 'sen'); }
+    // Słabszy tydzień się nie liczy, gdy ostatnia noc wróciła do normy i trend rośnie
+    const tr = trend(w); const powrot = dzis && tr === 'rosnie' && w.hrv.norma && w.hrv.teraz >= w.hrv.norma;
+    if (!powrot && w.hrv.norma && w.hrv.sr7 < w.hrv.norma - 0.5 * w.hrv.odch) { co(2, 'dolek'); }
+    if (f.swiezosc !== null && f.swiezosc <= P.swiezoscMin) { co(2, 'zmeczenie'); }
+    if (o.ciezkie) { co(2, 'ciezkie'); }
+    // Starsza, prostsza ocena poranka steruje zamianą treningu, więc raport nie może być od niej śmielszy
+    if (o.stan === 'alarm') { co(3, 'hrv2'); } else if (['noc', 'zmeczenie', 'dolek'].includes(o.stan) && v < 2 && !powrot) { co(2, o.stan === 'noc' ? 'hrv1' : o.stan); }
+
+    const dobrze = dzis && w.hrv.norma && w.hrv.teraz >= w.hrv.norma && senD >= P.senDobry && (f.swiezosc === null || f.swiezosc >= 0);
+    if (v === 1 && dobrze && tr !== 'spada' && !duzo && !o.sluzba && !o.poSluzbie && !inf.p) { v = 0; }
+    return { d, noc: a, dzis, w, inf, trend: tr, powrot: !!powrot, duzo, sen: senD, pow: [...new Set(pow)], werdykt: WERDYKT[v], spo2Malo: w.spo2.nowe.length === 3 && sr(w.spo2.nowe) < P.spo2Malo };
+  }
+  return { licz, dodaj, P };
+})();
+if (typeof module !== 'undefined') { module.exports = RaportLicz; }
+
+// ===== Raport poranny: trend zdrowia z ostatnich nocy i rada na dziś =====
+// Liczy raport-licz.js. Zastępuje na Dziś karty „Na początek dnia” i „Dziś lżej”; pełna lista rad zostaje pod „Więcej”.
+const RAP_OD = 4; // od tej godziny zaczyna się nowy dzień
+const RAP_DNI = 7;
+const RAP_NAPRZOD = 2; // na tyle dni do przodu sprawdzam świeżość z planu
+const RAP_ZMIANA = 3; // mniejsza różnica świeżości to jeszcze nie zmiana
+const RAP_WER = { mocniej: 'Możesz zrobić więcej', plan: 'Trening z planu', lzej: 'Dziś lżej', odpocznij: 'Dziś odpocznij' };
+const RAP_TREND = { rosnie: 'poprawia się', stoi: 'bez zmian', spada: 'pogarsza się', brak: 'za mało nocy' };
+const RAP_INF = { brak: 'brak sygnałów', slaby: 'słaby sygnał', mocny: 'wyraźny sygnał' };
+const RAP_WSK = [['hrv', 'HRV w nocy', 'ms', -1], ['tetno', 'Tętno spoczynkowe', '', 1], ['sen', 'Sen', 'h', -1], ['spo2', 'Saturacja', '%', -1], ['oddech', 'Oddech w nocy', '/min', 1]];
+const RAP_PROG = { hrv: 0.1, tetno: 0.075, sen: 0.12, spo2: 0.02, oddech: 0.08 }; // od jakiej różnicy wobec normy piszę „niżej” lub „wyżej”
+const ciezkieDwa = () => { const l = ocenyOd(dd(DZIS, -RAP_DNI)).filter((x) => x.r).slice(-2); return l.length === 2 && l.every((x) => x.r >= CIEZKO); };
+const slD = (iso) => !!(KAL[iso] && KAL[iso].sl);
+
+const rapDzis = () => RaportLicz.licz(DZIS, DANE.NOCE, { swiezosc: PRZEB.length ? PRZEB.at(-1).swiezosc : null, min7: RANO.min7, zwykle: RANO.zwykle }, { poSluzbie: slD(dd(DZIS, -1)), sluzba: slD(DZIS), ciezkie: ciezkieDwa(), slabo: forma === 'slabo', stan: RANO.stan });
+
+// Jedna ocena w całej aplikacji: procent gotowości i dobór treningu idą za raportem
+const RAP_SUFIT = { odpocznij: SUFIT.alarm, lzej: SUFIT.noc };
+const stPrzeliczR = przelicz; przelicz = function () { stPrzeliczR(); if (RANO.stan === 'dolek' && rapDzis().powrot) { RANO.stan = 'dobrze'; } };
+if (RANO.stan === 'dolek' && rapDzis().powrot) { RANO.stan = 'dobrze'; }
+const stGotP = gotP; gotP = function () { const g = stGotP(); const s = RAP_SUFIT[rapDzis().werdykt]; return s === undefined || g.p <= s ? g : { ...g, p: s, sufit: true }; };
+
+const rapLiczba = (k, v) => (k === 'sen' ? hm(v) : k === 'oddech' ? prz(Math.round(v * 10) / 10) : String(Math.round(v)));
+
+// Co widać w danych: najpierw najważniejszy powód, potem okoliczności z ostatnich dni
+function rapOpis(r) {
+  const w = r.w; const h = w.hrv; const o = []; const zn = r.inf.z; const n2 = h.dwie.length ? Math.round(srG(h.dwie)) : 0; const norma = Math.round(h.norma);
+  if (!r.noc) { return ['Od trzech dni nie mam danych z nocy, więc nie ocenię trendu. Sprawdź, czy zegarek zsynchronizował się z Garmin Connect, i pociągnij ekran w dół.']; }
+  if (!r.dzis) { o.push(`Zegarek nie przesłał jeszcze tej nocy, oceniam po nocy z ${dataS(r.noc)}. Po synchronizacji pociągnij ekran w dół.`); }
+
+  if (r.pow.includes('infekcja')) {
+    const l = [zn.includes('hrv') && `HRV z dwóch nocy to ${n2} przy normie ${norma}`, zn.includes('tetno') && `tętno spoczynkowe ${w.tetno.teraz} przy normie ${Math.round(w.tetno.norma)}`, zn.includes('oddech') && `oddech ${rapLiczba('oddech', w.oddech.teraz)} przy normie ${rapLiczba('oddech', w.oddech.norma)}`, zn.includes('spo2') && `saturacja ${Math.round(w.spo2.teraz)}% przy normie ${Math.round(w.spo2.norma)}%`, zn.includes('samopoczucie') && 'słabe samopoczucie'].filter(Boolean).join(', ');
+    o.push(`${l[0].toUpperCase()}${l.slice(1)}. ${r.inf.stan === 'mocny' ? 'Kilka wskaźników naraz odeszło od normy, tak bywa na początku infekcji.' : 'Może to być początek infekcji albo zwykłe zmęczenie, rozstrzygną następne noce.'}`);
+  } else if (r.pow.includes('hrv2')) { o.push(`Od dwóch nocy HRV jest dużo niżej, średnio ${n2} przy normie ${norma}. Przyczyną może być infekcja, alkohol, stres albo ciężkie dni.`); } else if (r.pow.includes('hrv1')) { o.push(`HRV spadło w nocy do ${h.teraz} przy normie ${norma}. Jedna taka noc nie zmienia planu na tydzień, dziś wystarczy mniej.`); } else if (r.pow.includes('dolek')) { o.push(`Średnie HRV z tygodnia to ${Math.round(h.sr7)} przy normie ${norma}, więc organizm nie odrobił jeszcze ostatnich dni.`); } else if (r.powrot) { o.push(`HRV wróciło do normy, dziś ${h.teraz}. Poprzednie noce były słabsze, ale masz to już za sobą.`); } else if (h.norma && h.teraz) { o.push(`HRV ${h.teraz} mieści się blisko Twojej normy ${norma}${w.tetno.teraz && !zn.includes('tetno') ? `, tętno spoczynkowe ${w.tetno.teraz} też jest w porządku` : ''}.`); } else if (!h.norma) { o.push('Mam jeszcze za mało nocy, żeby policzyć Twoją normę HRV.'); }
+
+  if (r.sen && r.sen < RaportLicz.P.senKrotki) { o.push(`Spałeś tylko ${hm(r.sen)} h${slD(dd(DZIS, -1)) ? ', na służbie' : ''}.`); }
+  if (r.pow.includes('ciezkie')) { o.push('Dwa ostatnie treningi oceniłeś jako bardzo ciężkie.'); }
+  if (r.pow.includes('zmeczenie')) { o.push(`Świeżość ${PRZEB.at(-1).swiezosc}, zmęczenie z ostatnich dni jest duże.`); } else if (r.duzo) { o.push(`W siedem dni ćwiczyłeś ${Forma.godz(RANO.min7)}, a zwykle ${Forma.godz(RANO.zwykle)}.`); }
+  return o;
+}
+
+// Dokąd to idzie: świeżość dziś i za dwa dni, liczona z planu
+function rapDalej(r) {
+  const a = PRZEB.length ? PRZEB.at(-1).swiezosc : null; const dz = dd(DZIS, RAP_NAPRZOD); const b = PRG[dz] ? PRG[dz].swiezosc : null; if (a === null || b === null) { return ''; }
+  if (r.werdykt === 'odpocznij') { return 'Najwięcej powie następna noc. Jeśli wskaźniki zostaną nisko, jutro też odpocznij.'; }
+  const kiedy = DNP[nrD(dz)].toLowerCase(); const z = `(${DNP[nrD(dz)].toLowerCase()}: ${zPlusem(b)}, teraz ${zPlusem(a)})`;
+  if (b - a >= RAP_ZMIANA) { return `Przy tym planie świeżość wzrośnie w ciągu dwóch dni ${z}, więc wskaźniki mają szansę iść w górę.`; }
+  if (a - b >= RAP_ZMIANA && b >= 0) { return `Najbliższe dwa dni planu trochę obniżą świeżość ${z}, ale zostanie na plusie.`; }
+  if (a - b >= RAP_ZMIANA) { return `Najbliższe dwa dni planu obniżą świeżość ${z}, więc kolejne noce mogą być trochę słabsze.`; }
+  return `Plan na najbliższe dwa dni utrzyma świeżość na podobnym poziomie ${z}.`;
+}
+
+// Rady: co zrobić i czego nie robić, zależnie od werdyktu i rodzaju treningu
+function rapRady(r) {
+  const tak = []; const nie = []; const d = KAL[DZIS]; const id = polecany(); const t = T[id]; const plan = d && d.p[0]; const zrobione = !!(GDN[DZIS] || []).length; const wolne = bezT(DZIS); const wer = r.werdykt; const chory = r.pow.includes('infekcja') || r.pow.includes('hrv2'); let nowy = null;
+  const cel = PRS[2]; const sila = t && t.cw && t.r !== 'mob';
+
+  if (chory) { tak.push('Sprawdź gardło i temperaturę. Przy gorączce, bólu w klatce albo duszności zrezygnuj z ruchu i skontaktuj się z lekarzem.'); }
+  if (zrobione) { tak.push('Dzisiejszy trening jest już zrobiony. Zjedz porządny posiłek i pij regularnie do wieczora.'); } else if (wolne) { tak.push('Masz dziś dzień bez treningu. Wystarczy pół godziny spokojnego spaceru.'); } else if (wer === 'odpocznij') { tak.push('Zamiast treningu wybierz spokojny spacer, 20 do 30 minut, jeśli czujesz się na siłach.'); } else if (wer === 'lzej') {
+    if (id !== plan) { tak.push(`Zamiast „${T[plan].n}” zrób „${t.n}”, ${t.min} min.`); } else { nowy = grDnia(DZIS) ? null : lzejszy(d); tak.push(sila ? `„${t.n}” zrób o jedną serię krócej i kończ każdą z zapasem 3 powtórzeń.` : t.r === 'mob' ? `„${t.n}”, ${t.min} min, to dobry wybór na dziś.` : `„${t.n}” zrób spokojnie, z tętnem do ${cel}, i skróć o jedną trzecią.`); }
+  } else { tak.push(`„${t.n}”, ${t.min} min, według planu.${wer === 'mocniej' && t.r !== 'mob' ? ` Jeśli masz ochotę, dołóż ${sila ? 'jedną serię w dwóch ćwiczeniach' : '10 minut w spokojnym tempie'}.` : ''}`); }
+
+  if (slD(DZIS)) { tak.push('Dziś służba, więc zostaw siły na wyjazdy i ćwicz tylko przy spokojnym dniu.'); } else if (slD(dd(DZIS, -1))) { tak.push('Jesteś po służbie. Najpierw odeśpij, ćwicz dopiero po południu.'); }
+  if (r.sen && r.sen < RaportLicz.P.senDobry) { tak.push(`Połóż się dziś wcześniej, ta noc dała Ci ${hm(r.sen)} h.`); }
+
+  if (wer === 'odpocznij') { nie.push('Bez siły, interwałów, sauny i morsowania, dopóki wskaźniki nie wrócą do normy.'); } else if (wer === 'lzej') { nie.push('Bez interwałów i ciężkich serii, przełóż je na dzień po dobrej nocy.'); } else if (wer === 'plan' && !zrobione) { nie.push(r.duzo ? 'Nie dokładaj nic ponad plan, ostatni tydzień był dłuższy niż zwykle.' : r.trend === 'spada' ? 'Nie dokładaj nic ponad plan, bo ostatnie noce są coraz słabsze.' : 'Nie nadrabiaj opuszczonych treningów, plan na dziś wystarczy.'); }
+  if (r.spo2Malo) { nie.push('Saturacja od trzech nocy jest poniżej 90%. Czujnik na nadgarstku bywa niedokładny, ale jeśli to się powtarza, powiedz o tym lekarzowi.'); }
+  return { tak: tak.slice(0, 4), nie, nowy: nowy && nowy !== id ? nowy : null };
+}
+
+// Siedem ostatnich nocy, przerywana linia to własna norma
+function rapWykres(k, w, d) {
+  const l = [...Array(RAP_DNI)].map((_, n) => (DANE.NOCE[dd(d, n - RAP_DNI + 1)] || {})[k] || null); const pelne = l.filter(Boolean); if (pelne.length < 2) { return '<span></span>'; }
+  const og = [...pelne, ...(w.norma ? [w.norma] : [])]; const a = Math.min(...og); const b = Math.max(...og); const roz = Math.max(b - a, a * 0.04); const y = (v) => 26 - ((v - a) / roz) * 22; const x = (n) => 2 + n * 12; const pkt = l.map((v, n) => (v ? `${x(n)},${y(v).toFixed(1)}` : null)); const ost = pkt.filter(Boolean).at(-1).split(',');
+  return `<svg viewBox="0 0 76 30" aria-hidden="true">${w.norma ? `<line x1="0" x2="76" y1="${y(w.norma)}" y2="${y(w.norma)}" stroke="var(--m)" stroke-width="1" stroke-dasharray="3 3"/>` : ''}<polyline points="${pkt.filter(Boolean).join(' ')}" fill="none" stroke="var(--akc)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${ost[0]}" cy="${ost[1]}" r="3.500" fill="var(--akc)"/></svg>`;
+}
+function rapWsk(r) {
+  return RAP_WSK.map(([k, n, j, zly]) => {
+    const w = r.w[k]; if (!w.teraz) { return ''; }
+    const u = w.norma ? w.teraz / w.norma - 1 : 0; const st = !w.norma ? 'zbieram dane do normy' : Math.abs(u) < RAP_PROG[k] ? `w normie, zwykle ${rapLiczba(k, w.norma)}` : `${u < 0 ? 'niżej' : 'wyżej'}, zwykle ${rapLiczba(k, w.norma)}`; const zle = w.norma && Math.abs(u) >= RAP_PROG[k] && Math.sign(u) === zly;
+    return `<div class="rw"><span><b>${n}</b><small class="${zle ? 'zle' : ''}">${st}</small></span>${rapWykres(k, w, r.noc)}<span class="dl">${rapLiczba(k, w.teraz)}<small style="display:inline;font-size:14px"> ${j}</small></span></div>`;
+  }).join('');
+}
+
+function rapTresc() {
+  const r = rapDzis(); const { tak, nie, nowy } = rapRady(r); const chory = r.pow.includes('infekcja') || r.pow.includes('hrv2'); const zm = r.pow.some((x) => ['zmeczenie', 'ciezkie'].includes(x)) || (!chory && r.pow.includes('dolek')) ? 'duże' : r.duzo ? 'pracowity tydzień' : 'w normie';
+  return `<div class="h wer ${r.werdykt}">${RAP_WER[r.werdykt]}</div><p>${rapOpis(r).join(' ')}</p>
+  <div class="rst"><span><small>Trend</small><b>${RAP_TREND[r.trend]}</b></span><span><small>Infekcja</small><b>${r.noc ? RAP_INF[r.inf.stan] : 'brak danych'}</b></span><span><small>Zmęczenie</small><b>${zm}</b></span></div>
+  ${rapWsk(r)}<h4>Zrób</h4><ul class="ocl ok">${tak.map((x) => `<li>${x}</li>`).join('')}</ul>${nie.length ? `<h4>Odpuść</h4><ul class="ocl uw">${nie.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
+  ${nowy ? `<button class="cz kol" style="margin-top:14px" data-a="lzej" data-id="${nowy}">Zamień na: ${T[nowy].n.toLowerCase()}, ${T[nowy].min} min</button>` : ''}<p class="m" style="margin-top:14px;font-size:15px">${rapDalej(r)}</p>`;
+}
+const rapRano = () => GODZ() >= RAP_OD && GODZ() < WIECZOR;
+AK.raporan = () => { arkusz(`<div class="rap" style="margin:0 4px"><p class="m">Raport poranny</p>${rapTresc()}</div><button class="cz" style="margin-top:20px" data-a="zamark">Zamknij</button>`); };
+const stLzejZ = AK.lzej; AK.lzej = (id) => { $('#ark').innerHTML = ''; stLzejZ(id); };
+
+// „Dziś lżej” i „Na początek dnia” są teraz w raporcie; z karty trenera zostają podsumowania i przyciski
+lzejKarta = () => '';
+const stKartaR = kartaTrener;
+kartaTrener = function () {
+  const h = stKartaR(); const k = h.indexOf('<h3>Na początek dnia'); if (k < 0) { return h; }
+  if (GODZ() >= WIECZOR) { return h.slice(h.indexOf('<div class="ka trd">', k)); }
+  const p = h.match(/<button class="zm"[\s\S]*?<\/button>/g); return p ? `<div class="ka trd">${p.join('')}</div>` : '';
+};
+const stDzisR = E.dzis;
+E.dzis = () => {
+  const h = stDzisR(); const cel = '<div class="ka"><h3>Trening na dziś'; if (GODZ() < RAP_OD) { return h; }
+  if (!rapRano()) { return h.replace(cel, () => `<button class="zm" style="margin-bottom:14px" data-a="raporan"><span>Raport poranny<small>${RAP_WER[rapDzis().werdykt]}</small></span>${i('dal', 20)}</button>${cel}`); }
+  // W telefonie raport stoi od razu pod paskiem tygodnia, na komputerze nad treningiem. „Regeneracja” ma te same liczby, więc wraca po 15:00.
+  const kaf = teWej(); const gdzie = !KOMP() && h.includes(kaf) ? kaf : cel;
+  return h.replace(regen(), '').replace(/(<div class="op"><div class="h">[^<]*<\/div>)<p>[\s\S]*?<\/p>/, '$1').replace(gdzie, () => `<div class="ka rap"><h3>Raport poranny<button data-a="podsum" data-id="${DZIS}">Więcej</button></h3>${rapTresc()}</div>${gdzie}`);
+};
 
 skala(); rysuj();
