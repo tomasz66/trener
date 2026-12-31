@@ -366,3 +366,7 @@ html{color-scheme:dark}body{background:#000}body{color:#fff;font-family:-apple-s
 
 .hil b,.hil small{display:block}.hit{overflow-x:auto}.hit :is(td,th){padding-left:10px;white-space:nowrap}.hit :is(td,th):first-child{padding-left:0;white-space:normal}@media(max-width:600px){.hit .ant{font-size:14px;letter-spacing:-.02em}.hit :is(td,th){padding-left:6px}}
 
+.pemapa{height:340px;border-radius:16px;overflow:hidden;background:var(--pow2);margin-bottom:14px;position:relative}.pemapa>.m{padding:16px}
+.spnow{margin-top:14px}
+@media(min-width:1100px){.pemapa{height:460px}.kafy.tek{grid-template-columns:repeat(3,1fr)}}
+

@@ -2800,6 +2800,7 @@ IK.teren = '<circle cx="8" cy="8" r="3.500"/><path d="M8 1.500v1M1.500 8h1M3.400
 IK.kam = '<rect x="2.500" y="6.500" width="13" height="11" rx="2.500"/><path d="m15.500 11 6-3.500v9l-6-3.500"/>';
 IK.mapa = '<path d="m3 6 6-2.500 6 2.500 6-2.500V18l-6 2.500L9 18l-6 2.500zM9 3.500V18M15 6v14.500"/>';
 IK.trasa = '<circle cx="6" cy="5" r="2.500"/><circle cx="18" cy="19" r="2.500"/><path d="M8.500 5H15a3.500 3.500 0 0 1 0 7H9a3.500 3.500 0 0 0 0 7h6.500"/>';
+IK.odsw = '<path d="M20 12a8 8 0 1 1-2.300-5.700M20 3.500V8h-4.500"/>'; IK.cel = '<path d="M5 21V4M5 4.500h12l-2.500 4 2.500 4H5"/>';
 const TE_WAZNE_MS = 30 * 6e4;    // tyle prognoza w pamięci uchodzi za świeżą
 const TE_KAMERY_MS = 5 * 6e4;
 const TE_WIECZOR = 17; const TE_CIEMNO = [17, 7]; const TE_GODZ = 36e5;
@@ -2838,7 +2839,7 @@ E.teren = zTeren('Na dworze', () => {
   <div class="tesi"><div><div class="ka"><h3>Inwersja, czy warto?</h3><div id="te-inw">${teCzek('Sprawdzam 5 modeli pogody')}</div></div>
   <div class="ka"><h3><span id="te-dzt">Dobra pogoda na</span><button data-a="teinne">Inne</button></h3><div id="te-dzis">${teCzek('Sprawdzam pogodę w miejscach startu')}</div></div></div>
   <div><div class="ka"><h3>Góry, najbliższe 4 dni<button data-a="idzt" data-id="gory">7 dni</button></h3><div id="te-gory">${teCzek('Sprawdzam Beskidy i Tatry')}</div></div></div>
-  <div><div class="ka"><h3>Pomysły na najbliższy czas</h3>${TEREN.seasonPicks(TEREN.POM).map((p) => teWiersz(p.idea, esc(teOd(p.label)), teLacz(p.reasons))).join('')}${TEREN.PLANY.filter((p) => TEREN.daysUntil(p.d) > 0).map((p) => `<div class="pdz"><span><small class="m">Za ${TEREN.daysUntil(p.d)} dni</small><b>${esc(p.t)}</b><small class="m">${esc(p.o)} ${esc(p.k[0].toUpperCase() + p.k.slice(1))}.</small></span></div>`).join('')}</div></div></div>${teZr()}</div>`;
+  <div><div class="ka"><h3>Pomysły na najbliższy czas</h3>${TEREN.seasonPicks(TEREN.POM.filter((x) => x.km)).map((p) => teWiersz(p.idea, esc(teOd(p.label)), teLacz(p.reasons))).join('')}${TEREN.PLANY.filter((p) => TEREN.daysUntil(p.d) > 0).map((p) => `<div class="pdz"><span><small class="m">Za ${TEREN.daysUntil(p.d)} dni</small><b>${esc(p.t)}</b><small class="m">${esc(p.o)} ${esc(p.k[0].toUpperCase() + p.k.slice(1))}.</small></span></div>`).join('')}</div></div></div>${teZr()}</div>`;
 });
 function teLaduj() {
   tePam('gory', () => TEREN.loadMountainOutlook()).then((o) => { wstaw('te-inw', o ? teInw(o) : teBlad); wstaw('te-gory', o ? o.days.map(teGoraDz).join('') : teBlad); });
@@ -2959,13 +2960,16 @@ AK.tetp = async (id) => {
   wstaw('te-tp', a && a.days.length ? `<h3>Pogoda na starcie</h3>${tePopraw(a).days.map((d) => `<div class="pdz"><span><small class="m">${esc(TEREN.dayLabelShort(d.date))}, ${teGodz(d.best.from)}-${teGodz(d.best.to)}</small><b>${TEREN.VERDICT_LABELS[d.verdict]}</b><small class="m">${teLacz(d.reasons)}.</small></span></div>`).join('')}` : teBlad);
 };
 AK.tegpx = async (id) => {
-  const x = TEREN.POM.find((q) => q.id === id); const l = await fetch(`trasy/${id}.json?w=${TE_WERSJA}`).then((o) => (o.ok ? o.json() : null)).catch(() => null); if (!l) { komunikat('Nie udało się pobrać trasy'); return; }
+  const x = TEREN.POM.find((q) => q.id === id); const l = x.sl || await fetch(`trasy/${id}.json?w=${TE_WERSJA}`).then((o) => (o.ok ? o.json() : null)).catch(() => null); if (!l) { komunikat('Nie udało się pobrać trasy'); return; }
   const g = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Trener" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(x.title)}</name><trkseg>${l.map(([a, b, c]) => `<trkpt lat="${b}" lon="${a}"><ele>${c}</ele></trkpt>`).join('')}</trkseg></trk></gpx>`;
-  const p = new File([g], `${id}.gpx`, { type: 'application/gpx+xml' });
+  tePlik(g, `${id}.gpx`);
+};
+async function tePlik(g, nazwa) {
+  const p = new File([g], nazwa, { type: 'application/gpx+xml' });
   // Na iPhonie arkusz udostępniania pozwala od razu wybrać Garmin Connect
   if (navigator.canShare && navigator.canShare({ files: [p] }) && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ files: [p] }); return; } catch (e) { if (e.name === 'AbortError') { return; } } }
   const u = URL.createObjectURL(p); const a = Object.assign(document.createElement('a'), { href: u, download: p.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4);
-};
+}
 
 // ----- Odkrywaj: mapa ze szczytami i trasami biegaczy -----
 let teMapa = null; const TE_SRODEK = [19.53, 49.58];
@@ -2994,12 +2998,12 @@ AK.tem3 = (d, b) => { if (!teMapa || !teMapa.getSource('dem')) { return; } const
 AK.temj = () => navigator.geolocation.getCurrentPosition((p) => { if (teMapa) { teMapa.flyTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 12 }); } }, () => komunikat('Brak dostępu do lokalizacji'));
 
 // ----- Przed i po treningu, kręgosłup, oddech -----
-const roRys = (m) => (m.c ? `<button class="rorys" data-a="cwicz" data-id="${m.c}" aria-label="Pokaż ruch: ${esc(m.n)}">${obrazCw(m.c)}</button>` : m.f ? `<span class="rorys ${m.dwa ? 'dwa2' : ''}"><img src="foto/r-${m.f}-1.webp" alt="" loading="lazy">${m.dwa ? `<img src="foto/r-${m.f}-2.webp" alt="" loading="lazy">` : ''}</span>` : '');
+const roRys = (m) => (m.z && spF()[m.z] ? `<button class="rorys" data-a="spzdj" data-id="${m.z}" data-t="${esc(m.o)}" aria-label="Powiększ zdjęcie: ${esc(m.n)}"><img src="data:image/webp;base64,${spF()[m.z]}" alt="" style="object-fit:cover"></button>` : m.c ? `<button class="rorys" data-a="cwicz" data-id="${m.c}" aria-label="Pokaż ruch: ${esc(m.n)}">${obrazCw(m.c)}</button>` : m.f ? `<span class="rorys ${m.dwa ? 'dwa2' : ''}"><img src="foto/r-${m.f}-1.webp" alt="" loading="lazy">${m.dwa ? `<img src="foto/r-${m.f}-2.webp" alt="" loading="lazy">` : ''}</span>` : '');
 const roCw = (m, n) => `<div class="ka ro">${roRys(m)}<div><b>${n + 1}. ${esc(m.n)}</b><b class="rod">${esc(m.d)}</b><p>${esc(m.o)}</p>${m.x ? `<p class="m">${esc(m.x)}</p>` : ''}</div></div>`;
 const roZrob = (id) => (dzien(DZIS).rozruch || []).includes(id);
 const roKaf = (z) => `<button class="kaf" data-a="zestaw" data-id="${z.id}"><b>${esc(z.t)}</b><small>${roZrob(z.id) ? 'zrobione dziś' : esc(z.m)}</small></button>`;
 const roGr = (g) => TEREN.ZEST.filter((z) => z.g === g).map(roKaf).join('');
-E.rozruch = zTeren('Przed i po treningu', () => `<div class="s">${gora('Przed i po treningu')}<div class="kafy k4">${roGr('trening')}</div><div class="h h2">Na co dzień</div><div class="kafy">${roGr('dzien')}</div><div class="h h2">Gotowe zestawy</div><div class="kafy k4">${roGr('gotowe')}</div>
+E.rozruch = zTeren('Codzienny ruch', () => `<div class="s">${gora('Codzienny ruch')}<div class="kafy k4">${roGr('trening')}</div><div class="h h2">Na co dzień</div><div class="kafy">${roGr('dzien')}</div><div class="h h2">Gotowe zestawy</div><div class="kafy k4">${roGr('gotowe')}</div>
 <div class="h h2">Przy okazji</div>${TEREN.PORCJE.map((p) => `<div class="ka"><h3>${esc(p.t)}<span class="m" style="font-size:15px;font-weight:500">${esc(p.m)}</span></h3>${p.r.map((m) => `<p class="tep"><b>${esc(m.n)}, ${esc(m.d)}.</b> ${esc(m.o)}</p>`).join('')}</div>`).join('')}<div class="h h2">Jak rozluźnić spięte mięśnie</div><ol class="kr">${TEREN.ROZL.map((x, n) => `<li><span class="n">${n + 1}</span><span>${esc(x)}</span></li>`).join('')}</ol></div>`);
 E.zestaw = zTeren('Zestaw', (id) => { const z = TEREN.ZEST.find((x) => x.id === id); return `<div class="s">${gora(z.m)}<div class="h h1" style="margin:0 4px 8px;font-size:33px">${esc(z.t)}</div><p style="margin:0 4px 16px">${esc(z.o)}</p>${z.r.map(roCw).join('')}${z.w.length ? `<div class="ka"><h3>Warto wiedzieć</h3>${z.w.map((x) => `<p class="tep">${esc(x)}</p>`).join('')}</div>` : ''}<button class="cz ${roZrob(id) ? '' : 'kol'}" data-a="rozrob" data-id="${id}">${roZrob(id) ? 'Zrobione, cofnij' : 'Zrobione'}</button></div>`; });
 AK.rozruch = () => idz('rozruch'); AK.zestaw = (d) => idz('zestaw', d);
@@ -3037,9 +3041,11 @@ document.addEventListener('change', (e) => { if (e.target.closest('[data-po]') &
 
 // ----- Wejścia: Dziś, Ćwiczenia i Wiedza -----
 Object.assign(ZAKL, { teren: 'dzis', pogodam: 'dzis', gory: 'dzis', kamery: 'dzis', inspir: 'dzis', trasa: 'dzis', rozruch: 'sila', zestaw: 'sila', sytuacje: 'wiedza', sytuacja: 'wiedza', pigulki: 'wiedza', kalkul: 'wiedza', policz: 'wiedza' });
-const teWej = () => `<div class="kafy k4 tew">${kaf('teren', '', 'Na dworze', 'Pogoda, góry, kamery', 'teren')}${kaf('rozruch', '', 'Przed i po treningu', 'Rozgrzewka, plecy, oddech', 'mob')}</div>`;
+const teWej = () => `<div class="kafy k4 tew">${kaf('teren', '', 'Na dworze', 'Pogoda, góry, kamery', 'teren')}${kaf('rozruch', '', 'Codzienny ruch', `Dziś: ${spDzis().toLowerCase()}`, 'mob')}${kaf('idzt', 'inspir', 'Inspiracje', 'Trasy, wyprawy, podbiegi', 'trasa')}${kaf('idzt', 'plany', 'Wielkie plany', 'Korona, triathlony, wyzwania', 'cel')}</div>`;
+// Zestawy na zmianę co dzień, licząc od daty, więc każdy telefon pokazuje ten sam
+const spDzis = () => SP_ZESTAWY[(Date.parse(DZIS) / 864e5) % SP_ZESTAWY.length];
 const teStDzis = E.dzis; E.dzis = () => teStDzis().replace('<div class="siatka">', (x) => `${teWej()}${x}`);
-const teStBaza = E.baza; E.baza = () => teStBaza().replace('<div class="kafy">', (x) => `${x}${kaf('rozruch', '', 'Przed i po', 'Rozgrzewka, plecy, oddech', 'mob')}`);
+const teStBaza = E.baza; E.baza = () => teStBaza().replace('<div class="kafy">', (x) => `${x}${kaf('rozruch', '', 'Codzienny ruch', 'Przed i po biegu, plecy', 'mob')}`);
 const teStWie = E.wiedza; E.wiedza = (...a) => teStWie(...a).replace('<div class="h h2">Działy', (x) => `<div class="kafy" style="margin-top:14px">${kaf('idzt', 'sytuacje', 'Co się dzieje?', 'Coś boli, brak sił', 'uraz')}${kaf('idzt', 'pigulki', 'Pigułki', 'Krótkie ciekawostki', 'wiedza')}${kaf('idzt', 'kalkul', 'Policz', 'Tempa, strefy, picie', 'zeg')}</div>${x}`);
 
 // ===== Serie z zegarka, służba w karcie dnia, samopoczucie na ekranie treningu =====
@@ -3484,7 +3490,7 @@ document.addEventListener('change', async (e) => {
   if (!e.target.matches('[data-hiplik]') || !e.target.files[0]) { return; }
   try {
     const p = JSON.parse(await e.target.files[0].text()); if (p.program !== 'Trener historia' || !['t', 'z', 'v', 'h', 'tri', 'zaw'].every((k) => Array.isArray(p[k]))) { throw new Error('zły plik'); }
-    const { t, z, v, h, tri } = p; zapUst('archiwum', { t, z, v, h, tri });
+    const { t, z, v, h, tri } = p; zapUst('archiwum', { t, z, v, h, tri }); if (p.plany) { zapUst('sportplan', p.plany); } if (p.zdjecia) { zapUst('sportfoto', p.zdjecia); }
     // Start, który już jest w Zawodach (dzień różnicy to bieg nocny), zostaje bez zmian
     const sa = zaL(); zaDodaj(p.zaw.map(zaPopraw).filter((x) => x && !sa.some((s) => Math.abs(Date.parse(s.d) - Date.parse(x.d)) <= DOBA))); rysuj(true); komunikat(`Wczytane treningi: ${tysS(t.length)}`);
   } catch (x) { console.warn(x); komunikat('To nie jest plik z pełną historią'); }
@@ -3496,5 +3502,148 @@ Object.assign(AK, {
     arkusz(`<div class="h" style="font-size:26px;margin:0 4px 4px">${esc(x.n || x.ty)}</div><p class="m" style="margin:0 4px 14px">${x.n && x.n !== x.ty ? `${esc(x.ty)}, ` : ''}${dataS(x.d)} ${x.d.slice(0, 4)}${x.g ? `, ${x.g}` : ''}</p>${[x.km && ['Dystans', `${km2(x.km)} km`], ['Czas', zegarS(x.sek)], t, x.up && ['W górę', `${tysS(x.up)} m`], x.hr && ['Średnie tętno', x.hr], x.hm && ['Najwyższe tętno', x.hm], x.kcal && ['Kalorie', tysS(x.kcal)]].filter(Boolean).map(([a, b]) => `<div class="rg"><span>${a}</span><b class="dl">${b}</b></div>`).join('')}`); },
 });
 const hiStPost = E.postepy; E.postepy = () => hiStPost().replace(/(<button class="zm zawej"[\s\S]*?<\/button>)/, (x) => `${x}<button class="zm zawej" data-a="archiwum"><span>Cała historia<small>${hiA() ? `${tysS(hiL().length)} ${naSl(hiL().length, 'trening', 'treningi', 'treningów')} od ${hiL().at(-1).d.slice(0, 4)} roku, zdrowie i HYROX` : 'Wczytaj dane z Garmina i SportApp'}</small></span>${i('dal', 20)}</button>`);
+
+// ===== Reszta SportApp: wielkie plany, Korona, triathlony, pętle, foto i sport, co nowego =====
+// Prywatna część (plany, starty, trasy spod domu, zdjęcia z książki) jest w bazie:
+//   plik z historią -> ustawienia 'sportplan' i 'sportfoto' -> spScal() dokłada ją do TEREN
+const SP = { terminDni: 120, foto: 4, petli: 3, prob: 8, odchyl: 0.2, km: { bieg: [3, 42, 10], trail: [3, 60, 15], pieszo: [3, 40, 12], szosa: [15, 200, 60], gravel: [10, 150, 40] } };
+const SP_START = { poraj: ['Poraj, las', [19.2135, 50.6796]], lesniow: ['Leśniów', [19.3783, 50.6332]] }; const SP_MYSZKOW = [19.322, 50.579];
+const SP_ZESTAWY = ['Kręgosłup i biodra', 'Tył ciała i nogi', 'Góra pleców i oddech'];
+const spP = () => ust('sportplan', null); const spF = () => ust('sportfoto', {});
+const spPlik = (t) => `<div class="ka"><h3>Potrzebny plik z komputera</h3><p style="margin-bottom:14px">${t} Wybierz plik „Trener - pełna historia.json” z folderu trener-personalny. Telefon pobierze dane sam.</p>${hiPlik()}</div>`;
+const spData = (d, ok) => `${ok ? 'około ' : ''}${dataS(d)} ${d.slice(0, 4)}`;
+
+// Dokłada prywatne pomysły i plany do paczki „Na dworze”, raz na każde wczytanie pliku
+let spMam = null;
+function spScal() {
+  const p = spP(); if (!teJest() || !p || spMam === p) { return; }
+  spMam = p; const nowe = new Set([...p.pom, ...p.zest].map((x) => x.id));
+  TEREN.POM = [...TEREN.POM.filter((x) => !nowe.has(x.id)), ...p.pom]; TEREN.ZEST = [...TEREN.ZEST.filter((x) => !nowe.has(x.id)), ...p.zest]; TEREN.PLANY = []; TEREN.KAT = { ...TEREN.KAT, trening: 'Trening' };
+}
+['teren', 'inspir', 'trasa', 'rozruch', 'zestaw'].forEach((k) => { const st = E[k]; E[k] = (...a) => { spScal(); return st(...a); }; });
+
+// ----- Wielkie plany -----
+const spTermin = (x) => { const n = TEREN_DNI(x.d); return `<a class="pdz" href="${esc(x.u)}" target="_blank" rel="noopener"><span><small class="m">${x.ok ? 'około ' : ''}${dataS(x.d)}, ${n === 0 ? 'dziś' : n === 1 ? 'jutro' : `za ${n} dni`}</small><b>${esc(x.t)}</b>${x.o ? `<small class="m">${esc(x.o)}</small>` : ''}</span>${i('dal', 20)}</a>`; };
+const TEREN_DNI = (d) => Math.round((Date.parse(d) - Date.parse(DZIS)) / DOBA);
+const spRaz = (l, f) => l.map(f).join('');
+E.plany = zTeren('Wielkie plany', () => {
+  spScal(); const p = spP(); if (!p) { return `<div class="s">${gora('Wielkie plany')}${spPlik('Twoje plany i starty są prywatne, dlatego nie ma ich w kodzie strony.')}</div>`; }
+  const t = p.term.filter((x) => TEREN_DNI(x.d) >= 0 && TEREN_DNI(x.d) <= SP.terminDni); const wy = TEREN.POM.filter((x) => p.wyz[x.id]);
+  return `<div class="s szer">${gora('Wielkie plany')}<div class="kafy k4">${kaf('idzt', 'korona', 'Korona Ultra', `${spZal().size} z ${p.kor.length} biegów`, 'gory')}${kaf('idzt', 'tri', 'Triathlony', `${p.tri.filter((x) => x.d >= DZIS).length} zawodów w 2027`, 'woda')}</div>
+  ${spRaz(p.plany.filter((x) => !x.e), (x) => `<div class="ka"><h3>${esc(x.t)}<span class="m" style="font-size:15px;font-weight:500">${TEREN_DNI(x.d) > 0 ? `za ${TEREN_DNI(x.d)} dni` : ''}</span></h3><p>${esc(x.o)}</p><p class="m tep">Najlepszy czas: ${esc(x.k)}.</p>${spRaz(x.u, (u) => `<p class="tep">${esc(u)}</p>`)}</div>`)}
+  <div class="ka"><h3>Najbliższe terminy zapisów</h3>${t.length ? spRaz(t, spTermin) : '<p class="m">W najbliższych miesiącach nie ma terminów.</p>'}</div>
+  <div class="h h2">Wyzwania</div><div class="siat">${spRaz(wy, spKarta)}</div></div>`;
+});
+const spKarta = (x) => `<button class="ka tei" data-a="trasa" data-id="${x.id}">${teKszt(x)}<span><b>${esc(x.title)}</b><small class="m">${esc((spP().wyz[x.id] || {}).k || x.season)}</small><small>${esc(x.hook)}</small></span></button>`;
+
+// Bieg z Korony jest zaliczony, gdy w Zawodach jest start o tej nazwie i na dystansie koronnym
+const spZal = () => new Set(spP().kor.filter((k) => { const re = new RegExp(k.re, 'i'); return zaL().some((z) => re.test(z.n) && z.km >= k.mn); }).map((k) => k.id));
+E.korona = () => {
+  const p = spP(); if (!p) { return E.plany(); } const zal = spZal(); const lata = [...new Set(p.kor.map((x) => x.r))].sort();
+  return `<div class="s">${gora('Korona Ultra')}<p style="margin:0 4px 16px">Korona Polskich Ultramaratonów, ${p.kor.length} biegów bez limitu lat. Liczy się tylko wskazany dystans.</p>${lata.map((r) => `<div class="h h2">Plan na ${r}</div><div class="ka">${spRaz(p.kor.filter((x) => x.r === r), (x) => `<button class="pdz" data-a="start2" data-id="kor-${x.id}"><span><b>${esc(x.n)}</b><small class="m">${prz(x.km)} km${x.up ? `, ${tysS(x.up)} m w górę` : ''}, ${esc(x.k)}</small></span>${zal.has(x.id) ? '<span class="ted ok">Zaliczony</span>' : i('dal', 20)}</button>`)}</div>`).join('')}<p class="m" style="margin:0 4px">Dane sprawdzone ${esc(p.spr.kor)}. Przed zapisem zajrzyj na stronę organizatora.</p></div>`;
+};
+E.tri = () => {
+  const p = spP(); if (!p) { return E.plany(); } const l = p.tri.filter((x) => x.d >= DZIS).sort((a, b) => (a.d < b.d ? -1 : 1));
+  return `<div class="s">${gora('Triathlony')}<div class="ka">${spRaz(l, (x) => `<button class="pdz" data-a="start2" data-id="tri-${x.id}"><span><small class="m">${spData(x.d, x.ok)}, ${x.km} km od domu</small><b>${esc(x.n)}</b><small class="m">${esc(x.dy)}</small></span>${x.p ? '<span class="ted ok">Polecany</span>' : x.zo ? '<span class="ted ok">Zapisy</span>' : i('dal', 20)}</button>`)}</div><p class="m" style="margin:0 4px">Dane sprawdzone ${esc(p.spr.tri)}, a Jura, MSE i Silesiaman 30.12.2026. Odległość w linii prostej, drogą jest dalej.</p></div>`;
+};
+E.start2 = (id) => {
+  const p = spP(); const [co, ...r] = id.split('-'); const x = p && p[co].find((q) => q.id === r.join('-')); if (!x) { return E.plany(); }
+  const rz = (co === 'kor' ? [['Termin', x.k], ['Miejsce', x.m], ['Dystans do Korony', `${prz(x.km)} km, ${x.dy}`], ['W górę', x.up && `${tysS(x.up)} m`], ['Limit czasu', x.li], ['Punkty pośrednie', x.pu.replaceAll(' · ', ', ')], ['Wpisowe', x.c]] : [['Termin', spData(x.d, x.ok)], ['Miejsce', x.m], ['Od domu', `${x.km} km w linii prostej`], ['Dystanse', x.dy], ['Wpisowe', x.c]]).filter((q) => q[1]);
+  const op = [['Zapisy', x.z], ['Wymagania', x.w], ['Sprzęt obowiązkowy', x.sp], ['Jaki to start', x.o], ['Dla Ciebie', x.f]].filter((q) => q[1]);
+  return `<div class="s">${gora(co === 'kor' ? 'Korona Ultra' : 'Triathlony')}<div class="h h1" style="margin:0 4px 14px;font-size:33px">${esc(x.n)}</div><div class="ka">${rz.map(([a, b]) => `<p class="tep"><small class="m" style="display:block">${a}</small><b>${esc(String(b))}</b></p>`).join('')}</div>${op.map(([a, b]) => `<div class="ka"><h3>${a}</h3><p>${esc(b)}</p></div>`).join('')}${(x.pr || []).length ? `<div class="h h2">Przygotowanie</div><ol class="kr">${x.pr.map((q, n) => `<li><span class="n">${n + 1}</span><span>${esc(q)}</span></li>`).join('')}</ol>` : ''}<div class="telks" style="margin-top:12px">${x.l.map(([t, u]) => teLink(u, t)).join('')}</div></div>`;
+};
+
+// ----- Pomysł: trening rozpisany krok po kroku i wyzwanie -----
+const spStTrasa = E.trasa; E.trasa = (id) => {
+  const h = spStTrasa(id); const x = teJest() && TEREN.POM.find((q) => q.id === id); if (!x || !spP()) { return h; }
+  if (x.tr) { return `<div class="s">${gora('Trening')}<div class="h h1" style="margin:0 4px 8px;font-size:33px">${esc(x.title)}</div><p style="margin:0 4px 16px;font-size:18px">${esc(x.hook)}</p><div class="ka">${[['Czas', `${x.tr.min} min`], ['Gdzie', x.tr.m], ['Sprzęt', x.tr.s]].map(([a, b]) => `<div class="rg"><span>${a}</span><b class="pr">${esc(b)}</b></div>`).join('')}</div>${x.tr.b.map((b) => `<div class="ka"><h3>${esc(b.t[0] + b.t.slice(1).toLowerCase())}</h3>${b.l.map((l) => `<p class="tep">${esc(l)}</p>`).join('')}</div>`).join('')}<p style="margin:0 4px">${esc(x.opis)}</p>${x.uw.map((u) => `<p class="m tep" style="margin-left:4px">${esc(u)}</p>`).join('')}</div>`; }
+  const w = spP().wyz[id]; if (!w) { return h; }
+  const k = `<div class="ka"><h3>Wyzwanie</h3>${[['Kiedy', w.k], ['Dystans', w.d]].filter((q) => q[1]).map(([a, b]) => `<p class="tep"><small class="m" style="display:block">${a}</small><b>${esc(b)}</b></p>`).join('')}<p class="tep">${esc(w.o)}</p></div><div class="h h2">Jak dojść do celu</div><ol class="kr">${w.l.map((q, n) => `<li><span class="n">${n + 1}</span><span>${esc(q)}</span></li>`).join('')}</ol><div class="h h2">O trasie`;
+  return (x.km ? h : h.replace(/<div class="ka" id="te-tp">[\s\S]*?(?=<div class="h h2">O trasie)/, '')).replace('<div class="h h2">O trasie', () => k);
+};
+
+// ----- Foto i sport -----
+const spFotoBlad = '<p class="m">Nie udało się pobrać prognozy. Spróbuj za chwilę.</p>'; const spPok = new Set();
+const spFoto1 = (x) => { const wn = `<span><small class="m">${teDzien(x.light)} ${x.part}, ${x.part === 'rano' ? 'wschód' : 'zachód'} ${teGodz(x.light)}</small><b>${esc(x.place)}</b><small class="m">${x.score >= 3 ? `${esc(x.what[0].toUpperCase() + x.what.slice(1))}, ` : ''}${teLacz(x.reasons)}.</small></span>`; return TEREN.POM.some((q) => q.id === x.ideaId) ? `<button class="pdz" data-a="trasa" data-id="${x.ideaId}">${wn}${i('dal', 20)}</button>` : `<div class="pdz">${wn}</div>`; };
+async function spFoto() {
+  const l = await tePam('foto', () => TEREN.loadPhotoIdeas().then((x) => (x.length ? x : null))); if (!l) { wstaw('sp-foto', spFotoBlad); return; }
+  let w = TEREN.pickPhotoIdeas(l, spPok); if (!w.length) { spPok.clear(); w = TEREN.pickPhotoIdeas(l, spPok); } w = w.slice(0, SP.foto); w.forEach((x) => spPok.add(x.key)); wstaw('sp-foto', w.map(spFoto1).join(''));
+}
+const spStTeren = E.teren; E.teren = () => { const h = spStTeren(); if (!teJest()) { return h; } setTimeout(spFoto, 0);
+  return h.replace('</div>\n  <form', () => `${kaf('idzt', 'petla', 'Nowa pętla', 'Trasa z wybranego miejsca', 'odsw')}${kaf('idzt', 'plany', 'Wielkie plany', 'Korona, triathlony, wyzwania', 'cel')}</div>\n  <form`).replace('</div></div></div>\n  <div><div class="ka"><h3>Góry, najbliższe', () => `</div></div><div class="ka"><h3>Foto i sport<button data-a="spinne">Inne</button></h3><div id="sp-foto" role="status">${teCzek('Szukam mgieł i ładnego światła')}</div></div></div>\n  <div><div class="ka"><h3>Góry, najbliższe`); };
+AK.spinne = () => { spFoto(); };
+// Ta sama ocena dla miejscowości wpisanej w wyszukiwarkę pogody
+const SP_SZ = { duza: 'ok', mozliwa: 'swi' };
+const spStPog = E.pogodam; E.pogodam = () => { const h = spStPog(); const m = te.miejsce; if (!teJest() || !m || !te.rada || typeof te.rada === 'string') { return h; }
+  setTimeout(async () => { const a = await tePam(`foto-${m.lat},${m.lon}`, () => TEREN.photoForPlace(m)); if (te.miejsce !== m) { return; } wstaw('sp-fotom', a && a.sessions.length ? `<p>${esc(teOd(a.summary))}</p>${a.sessions.map((s) => `<div class="pdz"><span><small class="m">${teDzien(s.light)} ${s.part}, ${teGodz(s.window.from)}-${teGodz(s.window.to)}</small><b>${TEREN.PHOTO_CHANCE_LABELS[s.chance]}</b><small class="m">${teLacz(s.reasons)}.${s.viewpoint ? ` Punkt widokowy: ${esc(s.viewpoint.summit.name)}, ${s.viewpoint.summit.heightM} m.` : ''}</small></span></div>`).join('')}` : spFotoBlad); }, 0);
+  return h.replace('<div class="telks">', (x) => `<div class="ka"><h3>Mgły i inwersja do zdjęć</h3><div id="sp-fotom" role="status">${teCzek('Sprawdzam poranki i wieczory')}</div></div>${x}`); };
+
+// ----- Nowa pętla -----
+const pe = { start: 'dom', a: 'bieg', km: SP.km.bieg[2], teren: 'pagorkowato', naw: 'mieszana', kier: '', q: '', m: null, stan: '', l: [], w: 0 };
+const PE_A = { bieg: 'Bieg', trail: 'Trail', szosa: 'Szosa', gravel: 'Gravel', pieszo: 'Pieszo' };
+const peChip = (k, l) => `<div class="poz chp"><div class="zn" style="flex-wrap:nowrap">${l.map(([a, n]) => `<button class="${String(pe[k]) === a ? 'akt' : ''}" data-a="peust" data-id="${k}" data-w="${a}" aria-pressed="${String(pe[k]) === a}">${n}</button>`).join('')}</div></div>`;
+const peSeg = (k, l) => `<div class="seg" style="margin:0 0 6px">${l.map(([a, n]) => `<button class="${pe[k] === a ? 'akt' : ''}" data-a="peust" data-id="${k}" data-w="${a}" aria-pressed="${pe[k] === a}">${n}</button>`).join('')}</div>`;
+const peStarty = () => [['dom', spP() ? 'Dom' : 'Myszków'], ['gps', 'Moje miejsce'], ...Object.entries(SP_START).map(([k, x]) => [k, x[0]]), ['inne', 'Inna miejscowość']];
+// Zarys trasy w polu 100 na 60, tak jak przy inspiracjach
+function peKszt(c) {
+  const kx = Math.cos((c[0][1] * Math.PI) / 180); const p = c.map(([a, b]) => [a * kx, -b]); const mx = Math.min(...p.map((q) => q[0])); const my = Math.min(...p.map((q) => q[1])); const sz = Math.max(...p.map((q) => q[0])) - mx || 1e-6; const wy = Math.max(...p.map((q) => q[1])) - my || 1e-6; const s = Math.min(100 / sz, 60 / wy); const co = Math.max(1, Math.floor(p.length / 200));
+  return p.filter((_, n) => n % co === 0).map(([a, b], n) => `${n ? 'L' : 'M'}${((a - mx) * s + (100 - sz * s) / 2).toFixed(1)} ${((b - my) * s + (60 - wy * s) / 2).toFixed(1)}`).join('') + 'Z';
+}
+const peOpis = (x) => [x.ascentM && `${Math.round(x.ascentM)} m w górę`, `ścieżki ${Math.round(x.surface.path * 100)}%`, `asfalt ${Math.round(x.surface.paved * 100)}%`, x.dangerKm >= 0.1 ? `ruchliwe drogi ${teKm(x.dangerKm)}` : 'bez ruchliwych dróg'].filter(Boolean).join(', ');
+E.petla = zTeren('Nowa pętla', () => {
+  const [mn, mx] = SP.km[pe.a]; const wyn = pe.stan === 'szukam' ? '<p class="m" role="status" id="pe-st" style="margin:14px 4px">Układam trasy, to potrwa do minuty</p>' : pe.stan ? `<p role="status" style="margin:14px 4px">${esc(pe.stan)}</p>` : pe.l.length ? `<div class="h h2">Wybierz trasę</div>${pe.l.map((x, n) => `<button class="ka tei" data-a="petlaw" data-id="${n}">${teKszt({ ksz: peKszt(x.coords) })}<span><b>${teKm(x.km)}</b><small>${peOpis(x)}</small></span></button>`).join('')}` : '';
+  return `<div class="s">${gora('Nowa pętla')}<div class="h h2" style="margin-top:0">Start</div>${peChip('start', peStarty())}${pe.start === 'inne' ? `<form class="szuk tes" data-tef="1" style="margin-top:10px">${i('szuk')}<input id="pe-q" type="search" placeholder="Np. Szczyrk" aria-label="Miejscowość startu" value="${esc(pe.q)}" autocomplete="off"></form>` : ''}
+  <div class="h h2">Rodzaj</div>${peChip('a', Object.entries(PE_A))}<div class="h h2">Długość: <span id="pe-km">${pe.km} km</span></div><input type="range" id="pe-dl" min="${mn}" max="${mx}" value="${pe.km}" aria-label="Długość w kilometrach" style="width:100%;height:44px;accent-color:var(--akc)">
+  <div class="h h2">Teren</div>${peSeg('teren', [['plasko', 'Płasko'], ['pagorkowato', 'Pagórki'], ['gory', 'Dużo gór']])}${pe.a === 'bieg' ? `<div class="h h2">Nawierzchnia</div>${peSeg('naw', [['asfalt', 'Asfalt'], ['mieszana', 'Mieszana'], ['teren', 'Teren']])}` : ''}
+  <div class="h h2">Kierunek</div>${peChip('kier', [['', 'Dowolny'], ['0', 'Północ'], ['90', 'Wschód'], ['180', 'Południe'], ['270', 'Zachód']])}<button class="cz kol" style="margin-top:16px" data-a="peszukaj"${pe.stan === 'szukam' ? ' disabled' : ''}>Znajdź pętlę</button>${wyn}</div>`;
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'pe-dl') { pe.km = Number(e.target.value); $('#pe-km').textContent = `${pe.km} km`; } if (e.target.id === 'pe-q') { pe.q = e.target.value; } });
+async function peStart() {
+  if (pe.start === 'dom') { return (spP() || { dom: SP_MYSZKOW }).dom; } if (SP_START[pe.start]) { return SP_START[pe.start][1]; }
+  if (pe.start === 'gps') { return new Promise((ok, zle) => { navigator.geolocation.getCurrentPosition((p) => ok([p.coords.longitude, p.coords.latitude]), () => zle(new Error('Brak dostępu do lokalizacji. Wybierz inny start.'))); }); }
+  const l = pe.q.trim() ? await TEREN.searchPlaces(pe.q.trim()).catch(() => []) : []; if (!l.length) { throw new Error('Nie znam takiej miejscowości. Sprawdź pisownię.'); } return [l[0].lon, l[0].lat];
+}
+const peRys = () => { if (teEkran() === 'petla') { rysuj(true); } };
+// Próbuje kolejnych kierunków, aż ma 3 trasy o długości bliskiej zadanej. Kierunek, w którym nie ma dróg, pomija.
+async function peUloz(s) {
+  const l = []; let blad = null; const od = pe.kier === '' ? Math.random() * 360 : Number(pe.kier); const u = { start: s, activity: pe.a, targetKm: pe.km, terrain: pe.teren, surface: pe.a === 'bieg' ? pe.naw : 'teren' };
+  for (let n = 0; n < SP.prob && l.length < SP.petli; n += 1) {
+    const kat = pe.kier === '' ? od + n * 137 : od + Math.ceil(n / 2) * 14 * (n % 2 ? 1 : -1);
+    try { const [x] = await TEREN.generateLoops({ ...u, bearing: ((kat % 360) + 360) % 360 }, 1); if (Math.abs(x.km - u.targetKm) / u.targetKm <= SP.odchyl) { l.push(x); wstaw('pe-st', `Mam ${l.length} z ${SP.petli} tras`); } } catch (x) { blad = x; }
+  }
+  if (!l.length && blad) { throw blad; }
+  const st = (x) => x.ascentM / x.km; return l.sort((a, b) => (Math.round(a.dangerKm) - Math.round(b.dangerKm)) || (pe.teren === 'plasko' ? st(a) - st(b) : st(b) - st(a)));
+}
+AK.peszukaj = async () => {
+  if (pe.stan === 'szukam') { return; } pe.stan = 'szukam'; pe.l = []; peRys();
+  try { const s = await peStart(); pe.l = await peUloz(s); pe.stan = pe.l.length ? '' : 'Nie znalazłem trasy. Zmień długość albo start.'; } catch (x) { pe.stan = /Brak dostępu|Nie znam|Serwer/.test(x.message) ? x.message : 'Nie udało się ułożyć trasy. Spróbuj za chwilę.'; }
+  peRys(); const c = $('[data-a=petlaw]'); if (c) { c.scrollIntoView({ block: 'center' }); }
+};
+AK.peust = (k, b) => { const w = b.dataset.w; pe[k] = w; pe.stan = pe.stan === 'szukam' ? 'szukam' : ''; if (k === 'a') { pe.km = SP.km[w][2]; } rysuj(true); };
+AK.petlaw = (n) => { pe.w = Number(n); idz('petlaw'); };
+let peMapa = null;
+E.petlaw = zTeren('Pętla', () => { const x = pe.l[pe.w]; if (!x) { return E.petla(); } setTimeout(peMapuj, 0); return `<div class="s">${gora('Pętla')}<div class="h h1" style="margin:0 4px 8px;font-size:33px">${teKm(x.km)}, ${esc(PE_A[pe.a].toLowerCase())}</div><p style="margin:0 4px 14px">${peOpis(x)}.</p><div id="pe-mapa" class="pemapa">${teCzek('Wczytuję mapę')}</div><button class="cz kol" data-a="pegpx">Zapisz plik GPX</button><div class="telks" style="margin-top:12px">${teLink(TEREN.startNavigationUrl(x), 'Nawiguj na start')}</div></div>`; });
+async function peMapuj() {
+  if (peMapa) { peMapa.remove(); peMapa = null; } try { await teMapaWez(); } catch { wstaw('pe-mapa', 'Brak internetu, mapa się nie wczytała.'); return; }
+  const w = $('#pe-mapa'); const x = pe.l[pe.w]; if (!w || !x) { return; } w.innerHTML = ''; const c = x.coords.map((q) => [q[0], q[1]]); const K = TEREN.KAFLE; MAPA.setWorkerUrl(new URL(`mapa-worker.js?w=${TE_WERSJA}`, location.href).href);
+  const lon = c.map((q) => q[0]); const lat = c.map((q) => q[1]); const kreska = (l) => ({ type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: l } } });
+  peMapa = new MAPA.Map({ container: w, bounds: [[Math.min(...lon), Math.min(...lat)], [Math.max(...lon), Math.max(...lat)]], fitBoundsOptions: { padding: { top: 26, left: 26, right: 26, bottom: 60 } }, attributionControl: { compact: true }, style: { version: 8, sources: { topo: { type: 'raster', tiles: [K.TOPO_TILES], tileSize: 256, maxzoom: 17, attribution: 'OpenTopoMap (CC-BY-SA)' }, tr: kreska([c]), zl: kreska(x.dangerLines) }, layers: [{ id: 'topo', type: 'raster', source: 'topo' }, { id: 'tr', type: 'line', source: 'tr', paint: { 'line-color': '#1446c8', 'line-width': 4 } }, { id: 'zl', type: 'line', source: 'zl', paint: { 'line-color': '#d11f1f', 'line-width': 5 } }] } });
+  new MAPA.Marker({ color: '#c25a00' }).setLngLat(c[0]).addTo(peMapa);
+}
+AK.pegpx = () => { const x = pe.l[pe.w]; if (x) { tePlik(TEREN.toGpx(x, `Pętla ${teKm(x.km)}`), `petla-${Math.round(x.km)}km.gpx`); } };
+
+// ----- Zdjęcia z książki przy ćwiczeniach i test raz w miesiącu -----
+AK.spzdj = (d, b) => { const z = spF()[d]; if (z) { arkusz(`<img src="data:image/webp;base64,${z}" alt="" style="width:100%;border-radius:14px;display:block"><p style="margin:12px 4px 0">${b.dataset.t}</p>`); } };
+const spStZest = E.zestaw; E.zestaw = (id) => { const h = spStZest(id); const n = spP() && spP().noty[id]; return n && teJest() ? h.replace(/<div class="ka"><h3>Warto wiedzieć/, (x) => `<div class="ka"><h3>Dla Ciebie</h3><p>${esc(n)}</p></div>${x}`) : h; };
+const spStRoz = E.rozruch; E.rozruch = () => { const h = spStRoz(); if (!teJest()) { return h; } const d = SP_ZESTAWY.indexOf(spDzis()); const z = TEREN.ZEST.filter((x) => x.g === 'dzien')[d];
+  return h.replace('<div class="kafy k4">', (x) => `<button class="zm" style="margin-bottom:14px" data-a="zestaw" data-id="${z.id}"><span>Dziś: ${esc(z.t)}<small>${roZrob(z.id) ? 'zrobione' : esc(z.m)}</small></span>${i('dal', 20)}</button>${x}`).replace('<div class="h h2">Przy okazji', (x) => `${spP() ? `<div class="h h2">Siłownia pod bieganie</div><div class="kafy">${roGr('silownia')}</div>` : ''}${x}`).replace(/<\/div>$/, () => `<div class="h h2">Test raz w miesiącu</div><div class="ka">${TEREN.TESTY.map((t) => `<p class="tep"><b>${esc(t.n)}.</b> ${esc(t.j)} Cel: ${esc(t.c[0].toLowerCase() + t.c.slice(1))}</p>`).join('')}</div></div>`); };
+
+// ----- Co nowego -----
+const SP_NOWE = [['31.12.2026', 'Wszystko ze SportApp w jednym miejscu', ['Wielkie plany, Korona Ultra, triathlony i wyzwania.', 'Nowa pętla: trasa z domu albo z dowolnej miejscowości, z plikiem GPX.', 'Foto i sport: mgły, inwersje i ładne światło na najbliższe dni.', 'Zdjęcia z książki przy ćwiczeniach i test sprawności raz w miesiącu.']], ['31.12.2026', 'Cała historia i raport poranny', ['Treningi od 2013 roku, zdrowie, HYROX i triathlon na jednym ekranie.', 'Raport poranny, trend z 6 tygodni i propozycja ruchu na kolejne dni.']], ['27.12.2026', 'Na dworze i codzienny ruch', ['Pogoda, góry, inwersja, kamery, inspiracje i mapa.', 'Zestawy przed i po treningu, pigułki wiedzy i kalkulatory.', 'Sen z ostatniej nocy oddzielony od średniej, dni służby prosto z grafiku.']], ['24.12.2026', 'Zawody, kokpit i ruchome ćwiczenia', ['Wyniki zawodów i kokpit na telefonie.', 'Animacje ćwiczeń, uwagi po treningu i dziennik.']], ['22.12.2026', 'Zegarek, pogoda i powiadomienia', ['Ocena treningu z zegarka i poranne powiadomienie.', 'HYROX i całe ciało na siłowni w pracy, testy formy.', 'Posiłki z wymianą i gotowaniem na zapas.']], ['20.12.2026', 'Ocena trenera po biegu', ['Każdy bieg dostaje ocenę i wskazówkę z książek.']], ['19.12.2026', 'Trener 2.0', ['Nowy wygląd, ciemny tryb, gotowość do treningu i wyzwania na bieżni.']], ['18.12.2026', 'Pierwsza wersja Trenera', ['Plan, ćwiczenia i jedzenie w jednej aplikacji.']]];
+E.nowosci = () => { const k = ([d, t, l]) => `<div class="ka"><small class="m">${d}</small><h3>${esc(t)}</h3>${l.map((x) => `<p class="tep">${esc(x)}</p>`).join('')}</div>`; return `<div class="s">${gora('Co nowego')}${SP_NOWE.map(k).join('')}${spP() ? `<div class="h h2">Wcześniej, w SportApp</div>${spP().nowe.map((x) => k([x.d, x.t, x.l])).join('')}` : ''}</div>`; };
+
+// ----- Wejścia -----
+Object.assign(ZAKL, { plany: 'dzis', korona: 'dzis', tri: 'dzis', start2: 'dzis', petla: 'dzis', petlaw: 'dzis', nowosci: 'dzis' }); AK.start2 = (d) => idz('start2', d);
+const spStDzis = E.dzis; E.dzis = () => spStDzis().replace(/<\/div>\s*$/, () => `<button class="zm spnow" data-a="idzt" data-id="nowosci"><span>Co nowego w aplikacji</span>${i('dal', 20)}</button></div>`);
 
 skala(); rysuj();
