@@ -2765,7 +2765,7 @@ E.zawody = () => {
   const l = zaL(); const dod = `<button class="ko" data-a="zadodaj" aria-label="Dodaj wynik">${i('plus')}</button>`; const plik = (n) => `<label class="zm" style="cursor:pointer"><span>${n}<small>Plik „Trener - zawody.json” z folderu trener-personalny</small></span>${i('dal', 20)}<input type="file" accept=".json,application/json" data-zaplik hidden></label>`;
   if (!l.length) { return `<div class="s">${gora('Zawody', dod)}<p style="margin:0 4px 14px">Tu zbiorą się oficjalne wyniki: czas, miejsce i to, jak trenowałeś przed startem.</p>${plik('Wczytaj wyniki z pliku')}<button class="zm" data-a="zadodaj"><span>Dodaj wynik ręcznie</span>${i('plus', 20)}</button></div>`; }
   const naj = l.filter((x) => x.z).sort((a, b) => zaZa(b) - zaZa(a))[0]; const kaf = [['Starty', l.length, ''], ['Dystans', tysS(kokSuma(l, 'km')), 'km'], ['W górę', tysS(kokSuma(l, 'up')), 'm'], ['Na trasie', tysS(kokSuma(l, 'sek') / 3600), 'h']];
-  return `<div class="s">${gora('Zawody', dod)}<div class="ka"><div class="anl">${kaf.map(([a, b, c]) => `<div><small>${a}</small><b class="dl">${b}</b> <small>${c}</small></div>`).join('')}</div>${naj ? `<p style="margin-top:12px">Najwyżej w stawce: <b>${esc(naj.n)}</b>, ${naj.d.slice(0, 4)}. Na mecie było za Tobą ${zaZa(naj)}% zawodników.</p>` : ''}</div>${zaPary(l)}${l.map(zaKarta).join('')}${plik('Wczytaj więcej wyników')}<p class="m" style="margin:10px 4px">Wyniki z Rate My Trail. Przygotowania liczę z Twoich treningów w Garminie, a kondycję od początku 2026 roku.</p></div>`;
+  return `<div class="s">${gora('Zawody', dod)}<div class="ka"><div class="anl">${kaf.map(([a, b, c]) => `<div><small>${a}</small><b class="dl">${b}</b> <small>${c}</small></div>`).join('')}</div>${naj ? `<p style="margin-top:12px">Najwyżej w stawce: <b>${esc(naj.n)}</b>, ${naj.d.slice(0, 4)}. Na mecie było za Tobą ${zaZa(naj)}% zawodników.</p>` : ''}</div>${zaPary(l)}${l.map(zaKarta).join('')}${plik('Wczytaj więcej wyników')}<p class="m" style="margin:10px 4px">Wyniki z Rate My Trail i SportApp. Przygotowania liczę z Twoich treningów w Garminie, a kondycję od początku 2026 roku.</p></div>`;
 };
 ZAKL.zawody = 'post';
 
@@ -3406,5 +3406,95 @@ AK.raptrend = () => {
   const pr = RaportLicz.prognoza(DZIS, DANE.NOCE, RUCH_DNI, ruchPkt);
   arkusz(`<div class="rap" style="margin:0 4px"><div class="h" style="font-size:28px">Trend z 6 tygodni</div>${trendWykres('hrv', 'HRV w nocy', ' ms')}${pr ? `<p>Prognoza na ${RUCH_DNI} dni: od ${Math.round(Math.min(...pr.w.map((x) => x.hrv)))} do ${Math.round(Math.max(...pr.w.map((x) => x.hrv)))} ms. Na Twoich wcześniejszych nocach taka prognoza w 8 przypadkach na 10 myliła się najwyżej o ${Math.round(pr.blad)} ms.</p>` : ''}${trendWykres('tetno', 'Tętno spoczynkowe', '')}${trendWykres('sen', 'Sen', ' h')}<p class="m" style="margin-top:14px;font-size:15px">Cienka linia to kolejne noce, gruba to średnia z 7 nocy, przerywana to prognoza. Choroby, alkoholu ani nocnego wyjazdu nie da się przewidzieć.</p></div><button class="cz" style="margin-top:20px" data-a="zamark">Zamknij</button>`);
 };
+
+// ===== Cała historia: wszystkie treningi od 2013 roku, zdrowie od 2020, HYROX i triathlon =====
+// Dane są tylko w bazie (ustawienia 'archiwum'), nigdy w plikach strony. Trening w archiwum to lista:
+// [data, godzina, grupa, rodzaj, nazwa, km, sekundy, w górę, tętno, najwyższe tętno, kalorie]
+const HI = { ile: 20, wiecej: 40, minuty: 3, w: 340, h: 150, minDni: 5 };
+const HI_G = { bieg: ['Bieg', 'bieg'], rower: ['Rower', 'rower'], gory: ['Wycieczki', 'gory'], basen: ['Basen', 'woda'], otwarte: ['Wody otwarte', 'woda'], sup: ['SUP i kajak', 'woda'], sila: ['Siła', 'sila'], kardio: ['Kardio', 'serce'], mob: ['Joga i pilates', 'mob'], zaw: ['HYROX i triathlon', 'serce'], inne: ['Inne', 'serce'] };
+// Numer pola w dniu zdrowia, nazwa, jednostka, zapis wartości
+const HI_Z = { sen: [1, 'Sen', 'h', (v) => hm(v)], tetno: [2, 'Tętno spoczynkowe', '', (v) => Math.round(v)], hrv: [4, 'HRV', 'ms', (v) => Math.round(v)], stres: [3, 'Stres', '', (v) => Math.round(v)], wytrz: [5, 'Wytrzymałość', '', (v) => tysS(v)], podb: [6, 'Podbiegi', '', (v) => Math.round(v)], pulap: [0, 'Pułap tlenowy', '', (v) => prz(v)] };
+const HI_S = { skierg: 'SkiErg', sled_push: 'Sanie, pchanie', sled_pull: 'Sanie, ciągnięcie', burpee_jump_over: 'Burpee', row: 'Wioślarz', farmers_carry: 'Farmer', lunges: 'Wykroki', wall_balls: 'Rzuty piłką', roxzone: 'Przejścia' };
+let hiF = { co: 'treningi', rok: 'wszystkie', gr: 'wszystkie', ile: HI.ile, z: 'sen' };
+const hiA = () => ust('archiwum', null);
+const hiGr = (g) => (/^SUP/.test(g.ty) ? 'sup' : /basen/.test(g.ty) ? 'basen' : /ływan/.test(g.ty) ? 'otwarte' : /Multi/.test(g.ty) ? 'zaw' : /Siatk|Tenis|Kosz|Snow|Narc|Wspin/.test(g.ty) ? 'inne' : /Chodz/.test(g.ty) ? 'gory' : { bieg: 'bieg', sila: 'sila', rower: 'rower', gory: 'gory', mob: 'mob' }[RODZAJ(g.ty)] || 'kardio');
+const hiMin = (d, g) => Date.parse(`${d}T${g || '00:00'}:00Z`) / 6e4;
+
+// Łączy archiwum z bieżącymi treningami; ten sam trening w obu miejscach liczy się raz
+let hiPam = null;
+function hiL() {
+  const klucz = DANE.GAR.length; if (hiPam && hiPam.klucz === klucz && hiPam.a === hiA()) { return hiPam.l; }
+  const ter = DANE.GAR.map((g) => ({ d: g.d, g: g.g, gr: hiGr(g), ty: g.n, n: '', km: g.km || 0, sek: g.sek || g.min * 60, up: g.up || 0, hr: g.hr || 0, hm: g.hm || 0, kcal: g.kcal || 0 })); const dni = {}; ter.forEach((g) => { (dni[g.d] = dni[g.d] || []).push(hiMin(g.d, g.g)); });
+  // Bieżący trening zostaje, a z archiwum bierze dokładniejszą grupę i nazwę
+  hiA().t.filter((x) => dni[x[0]]).forEach((x) => { const g = ter.find((q) => q.d === x[0] && Math.abs(hiMin(q.d, q.g) - hiMin(x[0], x[1])) <= HI.minuty); if (g) { g.gr = x[2]; g.n = x[4]; g.ty = x[3]; } });
+  const st = hiA().t.map(([d, g, gr, ty, n, km, sek, up, hr, hmx, kcal]) => ({ d, g, gr, ty, n, km, sek, up, hr, hm: hmx, kcal })).filter((x) => !(dni[x.d] || []).some((m) => Math.abs(m - hiMin(x.d, x.g)) <= HI.minuty));
+  hiPam = { klucz, a: hiA(), l: [...st, ...ter].sort((a, b) => (a.d + a.g < b.d + b.g ? 1 : -1)) }; return hiPam.l;
+}
+
+const hiWiersz = (x, k) => `<button class="rz lew wb" data-a="hiw" data-id="${k}"><span class="ikb">${i(HI_G[x.gr][1], 24)}</span><span class="sr"><b>${esc(x.n || x.ty)}</b><span class="m">${dataK(x.d)}${x.n && !x.n.includes(x.ty) ? `, ${esc(x.ty[0].toLowerCase() + x.ty.slice(1))}` : ''}${x.up > 100 ? `, ${tysS(x.up)} m w górę` : ''}</span></span><span class="pb"><b class="dl">${x.km ? `${prz(x.km)} km` : zegarS(x.sek)}</b>${x.km ? `<small class="m">${zegarS(x.sek)}</small>` : ''}</span></button>`;
+function hiTreningi() {
+  const w = hiL(); const lata = [...new Set(w.map((x) => x.d.slice(0, 4)))]; const r = w.filter((x) => hiF.rok === 'wszystkie' || x.d.startsWith(hiF.rok)); const l = r.filter((x) => hiF.gr === 'wszystkie' || x.gr === hiF.gr); const jest = Object.keys(HI_G).filter((k) => r.some((x) => x.gr === k));
+  const okr = hiF.rok === 'wszystkie' ? [...lata].reverse().map((x) => [x, x.slice(2)]) : MSCM.map((m, n) => [`${hiF.rok}-${String(n + 1).padStart(2, '0')}`, m.slice(0, 3).toLowerCase()]); const sl = okr.map(([k, n]) => [k, n, kokSuma(l.filter((x) => x.d.startsWith(k)), 'sek') / 3600]); const mx = Math.max(1, ...sl.map((x) => x[2]));
+  const poz = [[tysS(l.length), naSl(l.length, 'trening', 'treningi', 'treningów')], [tysS(kokSuma(l, 'sek') / 3600), 'godzin'], [tysS(kokSuma(l, 'km')), 'kilometrów'], [tysS(kokSuma(l, 'up')), 'metrów w górę']];
+  return `${chip([['wszystkie', 'Wszystkie lata'], ...lata.map((x) => [x, x])], hiF.rok, 'hirok')}${chip([['wszystkie', 'Każdy sport'], ...jest.map((k) => [k, HI_G[k][0]])], hiF.gr, 'higr')}
+  <div class="ka" style="margin-top:14px"><div class="anl hil">${poz.map(([a, b]) => `<div><b class="dl">${a}</b><small>${b}</small></div>`).join('')}</div><div class="slb" style="--n:${sl.length}">${sl.map(([, n, v]) => `<div aria-label="${n}: ${Math.round(v)} godzin"><b>${v ? Math.round(v) : ''}</b><i style="height:${Math.max(v ? 3 : 0, (v / mx) * 130)}px"></i><span>${n}</span></div>`).join('')}</div><p class="m" style="font-size:15px;margin-top:8px">Godziny ruchu ${hiF.rok === 'wszystkie' ? 'w kolejnych latach' : `w ${hiF.rok} roku`}.</p></div>
+  <div class="siat">${l.slice(0, hiF.ile).map((x) => hiWiersz(x, w.indexOf(x))).join('')}</div>${l.length ? '' : '<p class="m" style="margin:0 4px">W tym czasie nie ma takich treningów.</p>'}${l.length > hiF.ile ? `<button class="zm" data-a="hiwiecej"><span>Pokaż starsze</span>${i('plus', 20)}</button>` : ''}`;
+}
+
+// Dni zdrowia z archiwum, a dalej noce z zegarka
+function hiDni(k) {
+  const a = hiA(); const p = HI_Z[k][0]; if (!p) { return a.v; }
+  const l = a.z.filter((x) => x[p]).map((x) => [x[0], x[p]]); const pole = { sen: 'sen', hrv: 'hrv', tetno: 'tetno' }[k]; if (!pole) { return l; }
+  const jest = new Set(l.map((x) => x[0])); return [...l, ...Object.entries(DANE.NOCE).filter(([d, n]) => n[pole] && !jest.has(d)).map(([d, n]) => [d, n[pole]])].sort((x, y) => (x[0] < y[0] ? -1 : 1));
+}
+const hiSr = (l) => l.reduce((s, x) => s + x[1], 0) / l.length;
+const hiGrupy = (l, n, min) => { const m = {}; l.forEach((x) => { const k = x[0].slice(0, n); (m[k] = m[k] || []).push(x); }); return Object.entries(m).filter(([, x]) => x.length >= min).map(([k, x]) => [k, hiSr(x), x.length]).sort((a, b) => (a[0] < b[0] ? -1 : 1)); };
+function hiWykres(ms, f) {
+  if (ms.length < 3) { return ''; }
+  const nr = (k) => +k.slice(0, 4) * 12 + +k.slice(5, 7) - 1; const a = nr(ms[0][0]); const b = nr(ms.at(-1)[0]); const v = ms.map((x) => x[1]); const mn = Math.min(...v); const mx = Math.max(...v); const X = (n) => 4 + ((n - a) / Math.max(1, b - a)) * (HI.w - 8); const Y = (q) => 22 + (1 - (q - mn) / (mx - mn || 1)) * (HI.h - 62);
+  // Przerwa w danych przerywa linię
+  const d = ms.map((x, n) => `${n && nr(x[0]) - nr(ms[n - 1][0]) < 4 ? 'L' : 'M'}${X(nr(x[0])).toFixed(1)} ${Y(x[1]).toFixed(1)}`).join(''); const lata = [...Array(Math.floor(b / 12) - Math.ceil(a / 12) + 1)].map((_, n) => Math.ceil(a / 12) + n); const naj = (q) => ms.find((x) => x[1] === q);
+  const pod = (x, dy) => { const px = X(nr(x[0])); return `<circle cx="${px}" cy="${Y(x[1])}" r="4" fill="var(--akc)"/><text x="${Math.min(HI.w - 22, Math.max(22, px))}" y="${Y(x[1]) + dy}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--t)">${f(x[1])}</text>`; };
+  return `<svg viewBox="0 0 ${HI.w} ${HI.h}" style="width:100%;display:block" role="img" aria-label="Średnie miesięczne od ${f(mn)} do ${f(mx)}">${lata.map((r) => `<line x1="${X(r * 12)}" x2="${X(r * 12)}" y1="8" y2="${HI.h - 22}" stroke="var(--pow2)"/><text x="${Math.min(HI.w - 12, X(r * 12) + 3)}" y="${HI.h - 6}" font-size="12" fill="var(--m)">${String(r).slice(2)}</text>`).join('')}<path d="${d}" fill="none" stroke="var(--akc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pod(naj(mx), -9)}${pod(naj(mn), 19)}</svg>`;
+}
+const HI_O = { sen: 'Godziny samego snu, bez pobudek.', tetno: 'Uderzenia na minutę, pomiar zegarka z każdego dnia.', hrv: 'Do września 2025 roku znam tylko średnią z tygodnia, później każdą noc.', stres: 'Skala Garmina od 0 do 100, średnia z całej doby.', wytrz: 'Wskaźnik wytrzymałości z Garmina.', podb: 'Wynik podbiegów z Garmina, od 0 do 100.', pulap: 'VO2 max z biegania, według Garmina.' };
+function hiZdrowie() {
+  const [, n, j, f] = HI_Z[hiF.z]; const l = hiDni(hiF.z); const min = hiF.z === 'pulap' ? 1 : HI.minDni; const ms = hiGrupy(l, 7, min); const rl = hiGrupy(l, 4, min).reverse(); const jd = j ? ` ${j}` : '';
+  return `${chip(Object.entries(HI_Z).map(([k, x]) => [k, x[1]]), hiF.z, 'hiz')}<div class="ka" style="margin-top:14px"><h3>${n}, średnia z miesiąca</h3>${hiWykres(ms, f)}<p class="m" style="font-size:15px;margin-top:8px">${HI_O[hiF.z]}</p></div><div class="ka"><h3>Średnia z roku</h3>${rl.map(([r, v, ile]) => wiersz(r, `${ile} ${hiF.z === 'pulap' ? naSl(ile, 'pomiar', 'pomiary', 'pomiarów') : naSl(ile, 'dzień', 'dni', 'dni')}`, `<span class="dl" style="font-size:24px">${f(v)}${jd}</span>`)).join('')}</div>`;
+}
+
+const hiMj = (m) => m.replace('/ok.', ' z około ').replace('/', ' z ');
+function hiHyrox() {
+  const h = hiA().h; const skr = (x) => `${x.n.slice(0, 3)}<br>${x.d.slice(2, 4)}`; const bieg = (x) => x.sek - x.kara - Object.values(x.st).reduce((a, b) => a + b, 0);
+  // Kategoria Pro ma cięższe sanie i ciężary, więc nie konkuruje o najlepszy czas stacji
+  const rzad = (n, w) => { const naj = Math.min(...w.filter((_, k) => !/Pro/.test(h[k].n))); return `<tr><td>${n}</td>${w.map((v) => `<td${v === naj ? ' class="naj"' : ''}>${zegarS(v)}</td>`).join('')}</tr>`; };
+  return `<div class="ka"><h3>HYROX, stacja po stacji</h3><div class="hit"><table class="ant"><tr><th></th>${h.map((x) => `<th>${skr(x)}</th>`).join('')}</tr>${rzad('Bieg 8 km', h.map(bieg))}${Object.entries(HI_S).map(([k, n]) => rzad(n, h.map((x) => x.st[k]))).join('')}</table></div><p class="m" style="font-size:15px;margin-top:10px">Wyróżniony jest najlepszy czas. Kategoria Pro ma większe ciężary, dlatego jej nie porównuję.</p></div>
+  ${[...h].reverse().map((x) => `<div class="ka"><div class="w mz"><b style="font-size:19px">${esc(x.n)}</b><b class="dl" style="font-size:26px">${zegarS(x.sek)}</b></div><p class="m">${dataS(x.d)} ${x.d.slice(0, 4)}, miejsce ${esc(hiMj(x.m))} w kategorii ${esc(x.kat)}</p>${x.u ? `<p style="margin-top:8px">${esc(x.u)}</p>` : ''}</div>`).join('')}
+  ${hiA().tri.map((x) => `<div class="ka"><div class="w mz"><b style="font-size:19px">${esc(x.n)}</b><b class="dl" style="font-size:26px">${zegarS(x.sek)}</b></div><p class="m" style="margin-bottom:6px">${dataS(x.d)} ${x.d.slice(0, 4)}, miejsce ${esc(hiMj(x.m))}</p>${x.cz.map((c) => { const [, a, b, q] = /^(\S+) (\S+)(?: \((.+)\))?$/.exec(c) || [0, c, '', '']; return wiersz({ T1: 'Pierwsza zmiana', T2: 'Druga zmiana' }[a] || esc(a), esc((q || '').replace('/', ' / ')), `<span class="dl" style="font-size:24px">${esc(b)}</span>`); }).join('')}</div>`).join('')}`;
+}
+
+const hiPlik = () => `<label class="cz kol" style="cursor:pointer">Wybierz plik<input type="file" accept=".json,application/json" data-hiplik hidden></label>`;
+E.archiwum = () => {
+  if (!hiA()) { return `<div class="s">${gora('Cała historia')}<div class="ka"><h3>Jedno wczytanie na komputerze</h3><p style="margin-bottom:14px">Wybierz plik „Trener - pełna historia.json” z folderu trener-personalny. Telefon pobierze dane sam.</p>${hiPlik()}</div></div>`; }
+  return `<div class="s szer">${gora('Cała historia')}<div class="seg" style="margin-bottom:14px">${[['treningi', 'Treningi'], ['zdrowie', 'Zdrowie'], ['hyrox', 'HYROX i tri']].map(([k, n]) => `<button class="${hiF.co === k ? 'akt' : ''}" data-a="hico" data-id="${k}">${n}</button>`).join('')}</div>${{ treningi: hiTreningi, zdrowie: hiZdrowie, hyrox: hiHyrox }[hiF.co]()}</div>`;
+};
+ZAKL.archiwum = 'post';
+
+document.addEventListener('change', async (e) => {
+  if (!e.target.matches('[data-hiplik]') || !e.target.files[0]) { return; }
+  try {
+    const p = JSON.parse(await e.target.files[0].text()); if (p.program !== 'Trener historia' || !['t', 'z', 'v', 'h', 'tri', 'zaw'].every((k) => Array.isArray(p[k]))) { throw new Error('zły plik'); }
+    const { t, z, v, h, tri } = p; zapUst('archiwum', { t, z, v, h, tri });
+    // Start, który już jest w Zawodach (dzień różnicy to bieg nocny), zostaje bez zmian
+    const sa = zaL(); zaDodaj(p.zaw.map(zaPopraw).filter((x) => x && !sa.some((s) => Math.abs(Date.parse(s.d) - Date.parse(x.d)) <= DOBA))); rysuj(true); komunikat(`Wczytane treningi: ${tysS(t.length)}`);
+  } catch (x) { console.warn(x); komunikat('To nie jest plik z pełną historią'); }
+});
+const hiFl = (k) => (d) => { hiF.ile = HI.ile; flt(hiF, k)(d); };
+Object.assign(AK, {
+  archiwum: () => idz('archiwum'), hico: hiFl('co'), hirok: (d) => { hiF.gr = 'wszystkie'; hiFl('rok')(d); }, higr: hiFl('gr'), hiz: hiFl('z'), hiwiecej: () => { hiF.ile += HI.wiecej; rysuj(true); },
+  hiw: (d) => { const x = hiL()[Number(d)]; if (!x) { return; } const v = x.km / (x.sek / 3600); const wod = ['basen', 'otwarte'].includes(x.gr); const t = !x.km ? null : ['bieg', 'gory'].includes(x.gr) ? ['Średnie tempo', `${naMin(Math.round(x.sek / x.km))} /km`] : wod ? ['Tempo na 100 m', naMin(Math.round(x.sek / x.km / 10))] : ['Średnia prędkość', `${prz(v)} km/h`];
+    arkusz(`<div class="h" style="font-size:26px;margin:0 4px 4px">${esc(x.n || x.ty)}</div><p class="m" style="margin:0 4px 14px">${x.n && x.n !== x.ty ? `${esc(x.ty)}, ` : ''}${dataS(x.d)} ${x.d.slice(0, 4)}${x.g ? `, ${x.g}` : ''}</p>${[x.km && ['Dystans', `${km2(x.km)} km`], ['Czas', zegarS(x.sek)], t, x.up && ['W górę', `${tysS(x.up)} m`], x.hr && ['Średnie tętno', x.hr], x.hm && ['Najwyższe tętno', x.hm], x.kcal && ['Kalorie', tysS(x.kcal)]].filter(Boolean).map(([a, b]) => `<div class="rg"><span>${a}</span><b class="dl">${b}</b></div>`).join('')}`); },
+});
+const hiStPost = E.postepy; E.postepy = () => hiStPost().replace(/(<button class="zm zawej"[\s\S]*?<\/button>)/, (x) => `${x}<button class="zm zawej" data-a="archiwum"><span>Cała historia<small>${hiA() ? `${tysS(hiL().length)} ${naSl(hiL().length, 'trening', 'treningi', 'treningów')} od ${hiL().at(-1).d.slice(0, 4)} roku, zdrowie i HYROX` : 'Wczytaj dane z Garmina i SportApp'}</small></span>${i('dal', 20)}</button>`);
 
 skala(); rysuj();
