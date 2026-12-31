@@ -1,7 +1,7 @@
 // Start aplikacji: logowanie, pobranie danych z bazy, złożenie ich w całość i dopiero potem program.
 // Dane osobiste nigdy nie leżą w plikach strony, są tylko w bazie za hasłem.
 (() => {
-  const PACZKI = ['GAR', 'NOCE', 'BG', 'OSOBA']; const PRZED = 'trener2-'; const CO_ILE = 30 * 6e4; const DNI = 30; const DOBA_MS = 864e5;
+  const PACZKI = ['GAR', 'NOCE', 'BG', 'OSOBA']; const PRZED = 'trener2-'; const CO_ILE = 30 * 6e4; const DNI = 30; const DNI_NOCY = 90; const DOBA_MS = 864e5;
   const WERSJA = document.currentScript.dataset.w; const ek = document.querySelector('#start'); const dwa = (x) => String(x).padStart(2, '0');
   const NAZWY = { 'Trening siłowy': 'Siła', 'Bieg na bieżni': 'Bieżnia', 'Bieganie Ultra': 'Bieg', Bieganie: 'Bieg', 'Piesze wędrówki': 'Góry', 'Pływanie na basenie': 'Basen' };
   const ROLE_T = { 'Trening siłowy': 'sila', Joga: 'mob', Chodzenie: 'mob', HIIT: 'akcent' };
@@ -34,7 +34,7 @@
   const stLista = Magazyn.lista; Magazyn.lista = (r) => (r === 'trening' ? stLista(r).filter((w) => !zZegarka(w)) : stLista(r));
 
   async function zegarek() {
-    const doD = DZIS; const od = new Date(Date.parse(doD) - DNI * DOBA_MS).toISOString().slice(0, 10); const o = await Magazyn.funkcja('intervals', { od, do: doD });
+    const doD = DZIS; const dawno = (n) => new Date(Date.parse(doD) - n * DOBA_MS).toISOString().slice(0, 10); const o = await Magazyn.funkcja('intervals', { od: dawno(DNI_NOCY), do: doD }); o.treningi = o.treningi.filter((t) => t.start.slice(0, 10) >= dawno(DNI));
     // Nowe treningi zapisujemy, a już znane uzupełniamy o dane do analizy, gdy ich jeszcze nie mają
     const wDb = Object.fromEntries(Magazyn.wszystko().filter((w) => w.rodzaj === 'trening').map((w) => [w.id, w])); const zAplikacji = Object.values(wDb).map((w) => w.dane.garmin).filter(Boolean);
     const tr = Intervals.treningi(o.treningi, zAplikacji).filter((t) => { const b = wDb[t.id]; return !b || (!b.usuniety && !b.dane.iv && t.dane.iv); }).map((t) => ({ rodzaj: 'trening', ...t, dane: { ...(wDb[t.id] || { dane: {} }).dane, ...t.dane } })); const stan = (d) => Magazyn.daj('dzien', d) || {};

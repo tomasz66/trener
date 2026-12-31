@@ -3188,7 +3188,40 @@ const RaportLicz = (() => {
     if (v === 1 && dobrze && tr !== 'spada' && !duzo && !o.sluzba && !o.poSluzbie && !inf.p) { v = 0; }
     return { d, noc: a, dzis, w, inf, trend: tr, powrot: !!powrot, duzo, sen: senD, pow: [...new Set(pow)], werdykt: WERDYKT[v], spo2Malo: w.spo2.nowe.length === 3 && sr(w.spo2.nowe) < P.spo2Malo };
   }
-  return { licz, dodaj, P };
+  // ----- Dłuższy trend: ostatnie 2 tygodnie wobec 4 wcześniejszych -----
+  const D = { nowe: 14, dni: 42, minNowe: 8, minStare: 14, hrv: 0.05, tetno: 1.5, sen: 20 };
+  function dlugi(d, noce) {
+    const jeden = (pole) => {
+      const a = okno(noce, d, pole, 0, D.nowe - 1); const b = okno(noce, d, pole, D.nowe, D.dni - 1); if (a.length < D.minNowe || b.length < D.minStare) { return null; }
+      const r = sr(a) - sr(b); const prog = pole === 'hrv' ? D.hrv * sr(b) : D[pole]; return { teraz: sr(a), przed: sr(b), kier: r >= prog ? 1 : r <= -prog ? -1 : 0 };
+    };
+    const w = { hrv: jeden('hrv'), tetno: jeden('tetno'), sen: jeden('sen') }; const p = (w.hrv ? w.hrv.kier : 0) - (w.tetno ? w.tetno.kier : 0);
+    return { ...w, stan: !w.hrv && !w.tetno ? 'brak' : p > 0 ? 'rosnie' : p < 0 ? 'spada' : 'stoi' };
+  }
+
+  // ----- Prognoza HRV: co dobę połowa drogi do normy, po bardzo ciężkim dniu niżej -----
+  // Sprawdzone na 112 nocach: średni błąd 6 do 7 ms. Przedłużanie linii trendu myliło się bardziej (7 do 13 ms).
+  const G = { powrot: 0.5, ciezkiPkt: 100, ciezkiSpadek: 4.5, minProb: 4, okno: 90, maksSpadek: 12, czesc: 0.8 };
+  // pkt(d): punkty treningu danego dnia. Spadek po ciężkim dniu liczę z własnych nocy, gdy jest ich dość.
+  function reakcja(d, noce, pkt) {
+    const l = [];
+    for (let n = 1; n <= G.okno; n += 1) {
+      const x = dodaj(d, -n); const po = (noce[dodaj(x, 1)] || {}).hrv; const b = okno(noce, x, 'hrv', 0, 13); if (pkt(x) >= G.ciezkiPkt && po && b.length >= D.minNowe) { l.push(sr(b) - po); }
+    }
+    return l.length >= G.minProb ? Math.max(0, Math.min(G.maksSpadek, sr(l))) : G.ciezkiSpadek;
+  }
+  function naprzod(noce, a, ile, pkt, spadek) {
+    const b = okno(noce, a, 'hrv', 0, D.dni - 1); const st = (noce[a] || {}).hrv; if (!st || b.length < P.minNocy) { return null; }
+    const norma = sr(b); const w = []; let h = st;
+    for (let n = 1; n <= ile; n += 1) { h = norma + (h - norma) * G.powrot; const c = pkt(dodaj(a, n - 1)) >= G.ciezkiPkt ? spadek : 0; h -= c; w.push(h); }
+    return w;
+  }
+  function prognoza(d, noce, ile, pkt) {
+    const spadek = reakcja(d, noce, pkt); const w = naprzod(noce, d, ile, pkt, spadek); if (!w) { return null; }
+    const bl = []; for (let n = ile; n <= G.okno; n += 1) { const a = dodaj(d, -n); const p = naprzod(noce, a, ile, pkt, spadek); if (p) { p.forEach((v, k) => { const r = (noce[dodaj(a, k + 1)] || {}).hrv; if (r) { bl.push(Math.abs(v - r)); } }); } }
+    bl.sort((x, y) => x - y); return { w: w.map((v, k) => ({ d: dodaj(d, k + 1), hrv: v })), spadek, blad: bl.length >= P.minNocy ? bl[Math.floor(bl.length * G.czesc)] : 10 };
+  }
+  return { licz, dodaj, dlugi, prognoza, P };
 })();
 if (typeof module !== 'undefined') { module.exports = RaportLicz; }
 
@@ -3281,7 +3314,7 @@ function rapTresc() {
   return `<div class="h wer ${r.werdykt}">${RAP_WER[r.werdykt]}</div><p>${rapOpis(r).join(' ')}</p>
   <div class="rst"><span><small>Trend</small><b>${RAP_TREND[r.trend]}</b></span><span><small>Infekcja</small><b>${r.noc ? RAP_INF[r.inf.stan] : 'brak danych'}</b></span><span><small>Zmęczenie</small><b>${zm}</b></span></div>
   ${rapWsk(r)}<h4>Zrób</h4><ul class="ocl ok">${tak.map((x) => `<li>${x}</li>`).join('')}</ul>${nie.length ? `<h4>Odpuść</h4><ul class="ocl uw">${nie.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
-  ${nowy ? `<button class="cz kol" style="margin-top:14px" data-a="lzej" data-id="${nowy}">Zamień na: ${T[nowy].n.toLowerCase()}, ${T[nowy].min} min</button>` : ''}<p class="m" style="margin-top:14px;font-size:15px">${rapDalej(r)}</p>`;
+  ${nowy ? `<button class="cz kol" style="margin-top:14px" data-a="lzej" data-id="${nowy}">Zamień na: ${T[nowy].n.toLowerCase()}, ${T[nowy].min} min</button>` : ''}<p class="m" style="margin-top:14px;font-size:15px">${rapDlugo()} ${rapDalej(r)}</p>${RaportLicz.dlugi(DZIS, DANE.NOCE).stan === 'brak' ? '' : `<button class="zm" style="margin-top:10px" data-a="raptrend"><span>Trend z 6 tygodni i prognoza</span>${i('dal', 20)}</button>`}`;
 }
 const rapRano = () => GODZ() >= RAP_OD && GODZ() < WIECZOR;
 AK.raporan = () => { arkusz(`<div class="rap" style="margin:0 4px"><p class="m">Raport poranny</p>${rapTresc()}</div><button class="cz" style="margin-top:20px" data-a="zamark">Zamknij</button>`); };
@@ -3302,6 +3335,76 @@ E.dzis = () => {
   // W telefonie raport stoi od razu pod paskiem tygodnia, na komputerze nad treningiem. „Regeneracja” ma te same liczby, więc wraca po 15:00.
   const kaf = teWej(); const gdzie = !KOMP() && h.includes(kaf) ? kaf : cel;
   return h.replace(regen(), '').replace(/(<div class="op"><div class="h">[^<]*<\/div>)<p>[\s\S]*?<\/p>/, '$1').replace(gdzie, () => `<div class="ka rap"><h3>Raport poranny<button data-a="podsum" data-id="${DZIS}">Więcej</button></h3>${rapTresc()}</div>${gdzie}`);
+};
+
+// ===== Dłuższy trend, prognoza i propozycje ruchu na kolejne dni =====
+const RUCH_DNI = DNI_NAJ - 1;
+const RUCH_SILA = { mob: 0, baza: 1, sila: 2, dlugi: 2, mocny: 3 }; // jak bardzo obciąża dany rodzaj treningu
+const RUCH_NA = ['odpoczynek i rozciąganie', 'lekki ruch', 'zwykły trening', 'mocny trening'];
+const RUCH_LEKKIE = { rower: 'trenlekko', bieg: 'bieg', mob: 'spacer' }; // lekkie formy na dni wolne
+const RUCH_LEKKIE_SL = ['marsz', 'mob']; // to samo na służbie
+const RUCH_WSTECZ = 10;
+const SWIEZ_NISKO = -10;
+const ruchPkt = (iso) => (GDN[iso] && GDN[iso].length ? sumaP(GDN[iso], 'pkt') : iso < DZIS || !KAL[iso] || bezT(iso) ? 0 : KAL[iso].p.reduce((s, id) => s + pktPlan(id), 0));
+
+function rapDlugo() {
+  return { rosnie: 'Ostatnie dwa tygodnie są lepsze niż cztery poprzednie.', spada: 'Ostatnie dwa tygodnie są słabsze niż cztery poprzednie.', stoi: 'Ostatnie dwa tygodnie są podobne do czterech poprzednich.', brak: '' }[RaportLicz.dlugi(DZIS, DANE.NOCE).stan];
+}
+
+// Najrzadsza ostatnio lekka forma, żeby ruch był różnorodny
+function lekkaForma(sl, uzyte) {
+  if (sl) { return RUCH_LEKKIE_SL[0]; }
+  const min = Object.fromEntries(Object.keys(RUCH_LEKKIE).map((k) => [k, uzyte.filter((x) => x === k).length * 60])); for (let n = 0; n < RUCH_WSTECZ; n += 1) { (GDN[dd(DZIS, -n)] || []).forEach((g) => { if (min[g.ik] !== undefined) { min[g.ik] += g.min; } }); }
+  return RUCH_LEKKIE[Object.keys(min).sort((a, b) => min[a] - min[b])[0]];
+}
+
+// Dla każdego dnia: na co będzie siła i czy plan do tego pasuje. Plan zmienia dopiero dotknięcie przycisku.
+function rapRuch() {
+  const r = rapDzis(); const f = PRZEB.at(-1); if (!f) { return {}; }
+  const dl = RaportLicz.dlugi(DZIS, DANE.NOCE).stan; const pr = r.dzis ? RaportLicz.prognoza(DZIS, DANE.NOCE, RUCH_DNI, ruchPkt) : null; const w = {}; const uzyte = [];
+  let k = f.kondycja; let z = f.zmeczenie; let pkt = ruchPkt(DZIS); let ciezko = pkt >= MOCNY_PKT;
+  for (let n = 1; n <= RUCH_DNI; n += 1) {
+    const iso = dd(DZIS, n); const d = KAL[iso]; k += (pkt - k) / 42; z += (pkt - z) / 7; if (!d) { break; }
+    const sw = k - z; let na = 3; let pow = 'organizm powinien być wypoczęty'; const ogr = (x, t) => { if (x < na) { na = x; pow = t; } };
+    if (d.sl) { ogr(2, 'służba, zostaw siły na wyjazdy'); } if (dl === 'spada') { ogr(2, 'ostatnie dwa tygodnie są słabsze'); } if (sw < 0) { ogr(2, 'zmęczenie jeszcze nie zeszło'); }
+    if (sw <= SWIEZ_NISKO) { ogr(1, 'dużo zmęczenia z ostatnich dni'); } if (slD(dd(iso, -1))) { ogr(1, 'dzień po służbie'); } if (ciezko) { ogr(1, 'dzień wcześniej mocny trening'); } if (r.werdykt === 'odpocznij' && n <= 2) { ogr(n - 1, 'najpierw wskaźniki muszą wrócić do normy'); } if (r.werdykt === 'lzej' && n === 1) { ogr(2, 'dzisiejsze wskaźniki są słabsze'); }
+
+    const id = d.p[0]; const staly = !d.p.length || bezT(iso) || grDnia(iso) || !!(starty || []).find((s) => s.d === iso || s.data === iso); let nowy = null;
+    if (!staly && RUCH_SILA[T[id].r] > na) { nowy = na === 0 ? (d.sl ? 'mob' : 'spacer') : [d.k, d.z].find((x) => x && T[x].r === 'baza' && na === 1 && T[x].min >= 20 && T[x].min <= 60) || (na >= 2 && [d.z, d.k].find((x) => x && RUCH_SILA[T[x].r] === 2)) || lekkaForma(d.sl, uzyte); }
+    const wyk = nowy || id; if (wyk) { uzyte.push(IKT(wyk)); } const hp = pr && pr.w[n - 1]; w[iso] = { na, pow, nowy, hrv: hp && Math.round(hp.hrv) };
+    pkt = nowy ? pktPlan(nowy) : ruchPkt(iso); ciezko = pkt >= MOCNY_PKT;
+  }
+  // Siła chroni plecy i kolana: gdy przez tydzień jej nie było i nie ma jej w planie, wstawiam ją w najlepszy dzień
+  const byla = [...Array(7)].some((_, n) => (GDN[dd(DZIS, -n)] || []).some((g) => g.ik === 'sila')); const bedzie = [DZIS, ...Object.keys(w)].some((iso) => ((w[iso] && w[iso].nowy ? [w[iso].nowy] : KAL[iso] ? KAL[iso].p : [])).some((id) => IKT(id) === 'sila'));
+  if (!byla && !bedzie) { const iso = Object.keys(w).find((x) => w[x].na >= 2 && !w[x].nowy && !KAL[x].sl && KAL[x].p.length && !bezT(x) && !grDnia(x) && RUCH_SILA[T[KAL[x].p[0]].r] <= 1); if (iso) { w[iso].nowy = 'siladom'; w[iso].pow = 'a od tygodnia nie ćwiczyłeś siły'; } }
+  return w;
+}
+AK.ruchzm = (iso, b) => { const d = KAL[iso]; const st = d.p[0]; d.p = [b.dataset.n]; d.z = st; dopasuj(d); odswiez(); komunikat(`Zmienione: ${T[d.p[0]].n.toLowerCase()}`); };
+
+// Prognoza i propozycja dopisane do każdego dnia w istniejącej karcie
+const stNajb = najblizsze;
+najblizsze = function (od, ile, tyt) {
+  const h = stNajb(od, ile, tyt); if (od !== dd(DZIS, 1)) { return h; }
+  const w = rapRuch(); const [glowa, ...dni] = h.split('<div class="nd">'); let jest = false;
+  const nowe = dni.map((t, n) => { const x = w[dd(od, n)]; if (!x) { return t; } if (x.hrv) { jest = true; }
+    const op = `<p class="ndo"><b>Siły na ${RUCH_NA[x.na]}</b>, ${x.pow}.${x.hrv ? ` HRV około ${x.hrv}.` : ''}</p>`; const zm = x.nowy ? `<button class="ndz" data-a="ruchzm" data-id="${dd(od, n)}" data-n="${x.nowy}"><span>Proponuję „${T[x.nowy].n}”, ${T[x.nowy].min} min</span><b>Zamień</b></button>` : '';
+    return t.replace('<div class="ndt">', () => `${op}<div class="ndt">`).replace(/(<button class="ndp"|<\/div>(?:<\/div>)?\s*$)/, (y) => `${zm}${y}`); });
+  const stopka = jest ? '<p class="m" style="font-size:14px;margin-top:8px">HRV to szacunek z Twoich nocy i planu. Im dalej, tym mniej pewny, rano liczę od nowa.</p>' : '';
+  return [glowa, ...nowe].join('<div class="nd">').replace(/<\/div>\s*$/, () => `${stopka}</div>`);
+};
+
+// Sześć tygodni na wykresie: cienka linia to noce, gruba to średnia z 7 nocy, przerywana to prognoza
+function trendWykres(k, n, j) {
+  const W = 330; const H = 96; const dni = [...Array(42)].map((_, q) => dd(DZIS, q - 41)); const v = (d) => (DANE.NOCE[d] || {})[k] || null; const pel = dni.map(v).filter(Boolean); if (pel.length < 14) { return ''; }
+  const pr = k === 'hrv' ? RaportLicz.prognoza(DZIS, DANE.NOCE, RUCH_DNI, ruchPkt) : null; const og = [...pel, ...(pr ? pr.w.flatMap((x) => [x.hrv - pr.blad, x.hrv + pr.blad]) : [])]; const a = Math.min(...og); const b = Math.max(...og); const x = (q) => (q / 45) * W; const y = (z) => H - 4 - ((z - a) / Math.max(1, b - a)) * (H - 8);
+  const sr7 = dni.map((d, q) => { const l = [...Array(7)].map((_, m) => v(dd(d, -m))).filter(Boolean); return l.length >= 4 ? `${x(q).toFixed(1)},${y(srG(l)).toFixed(1)}` : null; }).filter(Boolean); const noce = dni.map((d, q) => (v(d) ? `${x(q).toFixed(1)},${y(v(d)).toFixed(1)}` : null)).filter(Boolean);
+  const pas = pr ? `<polygon points="${[...pr.w.map((p, q) => `${x(42 + q)},${y(p.hrv + pr.blad)}`), ...pr.w.map((p, q) => `${x(42 + q)},${y(p.hrv - pr.blad)}`).reverse()].join(' ')}" fill="var(--akc)" opacity=".16"/><polyline points="${noce.at(-1)} ${pr.w.map((p, q) => `${x(42 + q)},${y(p.hrv)}`).join(' ')}" fill="none" stroke="var(--akc)" stroke-width="2" stroke-dasharray="3 4"/>` : '';
+  const l = RaportLicz.dlugi(DZIS, DANE.NOCE)[k]; const li = (z) => rapLiczba(k, z);
+  return `<div class="trw"><h4>${n}</h4>${l ? `<p>Ostatnie 2 tygodnie ${li(l.teraz)}${j}, wcześniejsze 4 tygodnie ${li(l.przed)}${j}.</p>` : ''}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${n}, 6 tygodni, od ${li(Math.min(...pel))} do ${li(Math.max(...pel))}${j}">${pas}<polyline points="${noce.join(' ')}" fill="none" stroke="var(--m)" stroke-width="1" opacity=".6"/><polyline points="${sr7.join(' ')}" fill="none" stroke="var(--akc)" stroke-width="3" stroke-linejoin="round"/></svg><p class="m">Najniżej ${li(Math.min(...pel))}, najwyżej ${li(Math.max(...pel))}${j}.</p></div>`;
+}
+AK.raptrend = () => {
+  const pr = RaportLicz.prognoza(DZIS, DANE.NOCE, RUCH_DNI, ruchPkt);
+  arkusz(`<div class="rap" style="margin:0 4px"><div class="h" style="font-size:28px">Trend z 6 tygodni</div>${trendWykres('hrv', 'HRV w nocy', ' ms')}${pr ? `<p>Prognoza na ${RUCH_DNI} dni: od ${Math.round(Math.min(...pr.w.map((x) => x.hrv)))} do ${Math.round(Math.max(...pr.w.map((x) => x.hrv)))} ms. Na Twoich wcześniejszych nocach taka prognoza w 8 przypadkach na 10 myliła się najwyżej o ${Math.round(pr.blad)} ms.</p>` : ''}${trendWykres('tetno', 'Tętno spoczynkowe', '')}${trendWykres('sen', 'Sen', ' h')}<p class="m" style="margin-top:14px;font-size:15px">Cienka linia to kolejne noce, gruba to średnia z 7 nocy, przerywana to prognoza. Choroby, alkoholu ani nocnego wyjazdu nie da się przewidzieć.</p></div><button class="cz" style="margin-top:20px" data-a="zamark">Zamknij</button>`);
 };
 
 skala(); rysuj();

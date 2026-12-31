@@ -360,4 +360,7 @@ html{color-scheme:dark}body{background:#000}body{color:#fff;font-family:-apple-s
 .rap .rw{display:grid;grid-template-columns:minmax(0,1fr) 70px 84px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--pow2)}.rap .rw small{display:block;color:var(--m);font-size:13px}.rap .rw svg{width:70px;height:28px;display:block;overflow:visible}.rap .rw .dl{font-size:26px;line-height:1;text-align:right;white-space:nowrap}.rap .rw .zle{color:var(--swi)}
 .rap h4{margin:16px 0 0;font-size:16px}.rap .ocl li{padding:7px 0 7px 14px}
 @media(prefers-color-scheme:dark){.rap .wer.odpocznij{color:#ff6961}}
+.ndo{font-size:14px;color:var(--m);margin:4px 0 0;line-height:1.4}.ndo b{color:var(--t);font-weight:600}
+.ndz{box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--ink);font-size:15px;text-align:left}.ndz b{color:var(--akc)}
+.trw{margin-top:18px}.trw svg{width:100%;display:block;margin:8px 0 4px}.trw .m{font-size:14px}
 
