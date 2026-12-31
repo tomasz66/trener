@@ -195,7 +195,7 @@ function serie(c, n = 0, t = null) { const o = t && t.daw && t.daw[c]; if (o) { 
 const brakO = (c) => !RUCHY[CW[c].ob];
 const obrazCw = (c) => (brakO(c) ? '<span class="ob pust" style="font-size:14px;font-weight:600;text-align:center">zdjęcie<br>w drodze</span>' : `<span class="ob dwa"><span style="background-image:url(foto/m-${CW[c].ob}.webp?w=${RUCHY[CW[c].ob][3]})"></span></span>`);
 // Animacja, a pod nią trzy nieruchome ujęcia w kolejności ruchu
-const kadryCw = (ob) => { const [n, wKolko] = RUCHY[ob]; const l = wKolko ? [0, 1, 2].map((x) => Math.round((x * n) / 3)) : [0, Math.round((n - 1) / 2), n - 1]; const op = wKolko ? ['1', '2', '3'] : ['Początek', 'W połowie', 'Koniec']; return `<div class="kadry">${l.map((k, x) => `<figure><canvas width="480" height="360" data-ob="${ob}" data-kadr="${k}"></canvas><figcaption>${op[x]}</figcaption></figure>`).join('')}</div>`; };
+const kadryCw = (ob) => { const [n, wKolko, , , uj] = RUCHY[ob]; const l = uj || (wKolko ? [0, 1, 2].map((x) => Math.round((x * n) / 3)) : [0, Math.round((n - 1) / 2), n - 1]); const op = wKolko ? ['1', '2', '3'] : ['Początek', 'W połowie', 'Koniec']; return `<div class="kadry">${l.map((k, x) => `<figure><canvas width="480" height="360" data-ob="${ob}" data-kadr="${k}"></canvas><figcaption>${op[x]}</figcaption></figure>`).join('')}</div>`; };
 const animCw = (c, h) => (brakO(c) ? `<div class="pust" style="height:${h};font-weight:600">Zdjęcie w przygotowaniu</div>` : `<button class="anim" data-a="ruch" style="height:${h}" aria-label="Ruch w ćwiczeniu, dotknij, żeby zatrzymać"><canvas width="480" height="360" data-ob="${CW[c].ob}" data-trzymaj="${/sekund|minut/.test(CW[c].dawka) ? 1 : 0}"></canvas><i></i></button>`);
 const duzeCw = (c, h) => animCw(c, h) + (brakO(c) ? '' : kadryCw(CW[c].ob));
 const wykres = (kg) => { const w = [0.78, 0.83, 0.83, 0.89, 0.94, 0.94, 1].map((x) => Math.round((kg * x) / 2.5) * 2.5); const mn = Math.min(...w) - 2.5; const pk = w.map((v, n) => [12 + n * 55, 130 - ((v - mn) / (kg - mn || 1)) * 100]); return `<div style="background:var(--pow);border-radius:30px;padding:18px"><div class="w mz"><span class="m">Przykładowe dane</span><b class="num" style="font-size:30px;color:var(--sila)">${prz(kg)} kg</b></div><svg viewBox="0 0 354 146" style="width:100%;margin-top:8px" role="img" aria-label="Ciężar rośnie z ${w[0]} do ${kg} kg"><polyline points="${pk.map((q) => q.join(',')).join(' ')}" fill="none" stroke="#f3f5f4" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>${pk.map((q, n) => `<circle cx="${q[0]}" cy="${q[1]}" r="${n === 6 ? 8 : 5}" fill="#f3f5f4"/>`).join('')}</svg></div>`; };
@@ -2499,7 +2499,7 @@ rysuj = function (z) {
 };
 }
 
-// Animacje ćwiczeń: jeden plik z klatkami na ćwiczenie, RUCHY[ob] = [ile klatek, czy w kółko, ile kolumn, odcisk pliku]
+// Animacje ćwiczeń: jeden plik z klatkami na ćwiczenie, RUCHY[ob] = [ile klatek, czy w kółko, ile kolumn, odcisk pliku, trzy ujęcia, tempo w kółko]
 //   zwykłe ćwiczenie: początek -> koniec, postój, z powrotem;  marsz i żonglerka: w kółko
 const KLATKA = [480, 360]; const ARK = {}; const RUCH = { od: 0, ob: '', stop: false, stan: 0 };
 const TEMPO = { szybko: 52, zwykle: 85, wolno: 115 };
@@ -2510,13 +2510,15 @@ const gotowyA = (o) => o.complete && o.naturalWidth > 0;
 
 function malujK(p, o, nr) {
   const [, , kol] = RUCHY[p.dataset.ob]; if (p.dataset.nr === String(nr)) { return; }
-  const c = p.getContext('2d'); c.clearRect(0, 0, ...KLATKA);
-  c.drawImage(o, (nr % kol) * KLATKA[0], Math.floor(nr / kol) * KLATKA[1], ...KLATKA, 0, 0, ...KLATKA); p.dataset.nr = nr;
+  // nowsze arkusze mają większe klatki, rozmiar wynika z szerokości pliku
+  const s = Math.min(o.naturalWidth / kol, RUCHY[p.dataset.ob][4] ? Infinity : KLATKA[0]); const w = s * 0.75; if (p.width !== s) { p.width = s; p.height = w; }
+  const c = p.getContext('2d'); c.clearRect(0, 0, s, w);
+  c.drawImage(o, (nr % kol) * s, Math.floor(nr / kol) * w, s, w, 0, 0, s, w); p.dataset.nr = nr;
 }
 
 // Numer klatki po czasie t (ms)
 function ktoraK(ob, t, trzymaj) {
-  const [n, wKolko] = RUCHY[ob]; const k = SZYBKIE.test(ob) ? TEMPO.szybko : trzymaj ? TEMPO.wolno : TEMPO.zwykle;
+  const [n, wKolko, , , , wolniej] = RUCHY[ob]; const k = wolniej || (SZYBKIE.test(ob) ? TEMPO.szybko : trzymaj ? TEMPO.wolno : TEMPO.zwykle);
   if (wKolko) { return Math.floor(t / k) % n; }
 
   const post = SZYBKIE.test(ob) ? 350 : 650; const kon = trzymaj ? 2200 : post; const r = (n - 1) * k; let x = t % (2 * r + post + kon);
@@ -3639,7 +3641,7 @@ const spStRoz = E.rozruch; E.rozruch = () => { const h = spStRoz(); if (!teJest(
   return h.replace('<div class="kafy k4">', (x) => `<button class="zm" style="margin-bottom:14px" data-a="zestaw" data-id="${z.id}"><span>Dziś: ${esc(z.t)}<small>${roZrob(z.id) ? 'zrobione' : esc(z.m)}</small></span>${i('dal', 20)}</button>${x}`).replace('<div class="h h2">Przy okazji', (x) => `${spP() ? `<div class="h h2">Siłownia pod bieganie</div><div class="kafy">${roGr('silownia')}</div>` : ''}${x}`).replace(/<\/div>$/, () => `<div class="h h2">Test raz w miesiącu</div><div class="ka">${TEREN.TESTY.map((t) => `<p class="tep"><b>${esc(t.n)}.</b> ${esc(t.j)} Cel: ${esc(t.c[0].toLowerCase() + t.c.slice(1))}</p>`).join('')}</div></div>`); };
 
 // ----- Co nowego -----
-const SP_NOWE = [['31.12.2026', 'Wszystko ze SportApp w jednym miejscu', ['Wielkie plany, Korona Ultra, triathlony i wyzwania.', 'Nowa pętla: trasa z domu albo z dowolnej miejscowości, z plikiem GPX.', 'Foto i sport: mgły, inwersje i ładne światło na najbliższe dni.', 'Zdjęcia z książki przy ćwiczeniach i test sprawności raz w miesiącu.']], ['31.12.2026', 'Cała historia i raport poranny', ['Treningi od 2013 roku, zdrowie, HYROX i triathlon na jednym ekranie.', 'Raport poranny, trend z 6 tygodni i propozycja ruchu na kolejne dni.']], ['27.12.2026', 'Na dworze i codzienny ruch', ['Pogoda, góry, inwersja, kamery, inspiracje i mapa.', 'Zestawy przed i po treningu, pigułki wiedzy i kalkulatory.', 'Sen z ostatniej nocy oddzielony od średniej, dni służby prosto z grafiku.']], ['24.12.2026', 'Zawody, kokpit i ruchome ćwiczenia', ['Wyniki zawodów i kokpit na telefonie.', 'Animacje ćwiczeń, uwagi po treningu i dziennik.']], ['22.12.2026', 'Zegarek, pogoda i powiadomienia', ['Ocena treningu z zegarka i poranne powiadomienie.', 'HYROX i całe ciało na siłowni w pracy, testy formy.', 'Posiłki z wymianą i gotowaniem na zapas.']], ['20.12.2026', 'Ocena trenera po biegu', ['Każdy bieg dostaje ocenę i wskazówkę z książek.']], ['19.12.2026', 'Trener 2.0', ['Nowy wygląd, ciemny tryb, gotowość do treningu i wyzwania na bieżni.']], ['18.12.2026', 'Pierwsza wersja Trenera', ['Plan, ćwiczenia i jedzenie w jednej aplikacji.']]];
+const SP_NOWE = [['31.12.2026', 'Lepsze animacje ćwiczeń', ['36 nowych ruchomych ćwiczeń: deski, brzuch, plecy, biodra, guma, beret, piłka i wałek.', 'Siad 90/90, czwórka, otwieranie kolan, noga na boku i rolowanie pośladka zrobione od nowa.']], ['31.12.2026', 'Wszystko ze SportApp w jednym miejscu', ['Wielkie plany, Korona Ultra, triathlony i wyzwania.', 'Nowa pętla: trasa z domu albo z dowolnej miejscowości, z plikiem GPX.', 'Foto i sport: mgły, inwersje i ładne światło na najbliższe dni.', 'Zdjęcia z książki przy ćwiczeniach i test sprawności raz w miesiącu.']], ['31.12.2026', 'Cała historia i raport poranny', ['Treningi od 2013 roku, zdrowie, HYROX i triathlon na jednym ekranie.', 'Raport poranny, trend z 6 tygodni i propozycja ruchu na kolejne dni.']], ['27.12.2026', 'Na dworze i codzienny ruch', ['Pogoda, góry, inwersja, kamery, inspiracje i mapa.', 'Zestawy przed i po treningu, pigułki wiedzy i kalkulatory.', 'Sen z ostatniej nocy oddzielony od średniej, dni służby prosto z grafiku.']], ['24.12.2026', 'Zawody, kokpit i ruchome ćwiczenia', ['Wyniki zawodów i kokpit na telefonie.', 'Animacje ćwiczeń, uwagi po treningu i dziennik.']], ['22.12.2026', 'Zegarek, pogoda i powiadomienia', ['Ocena treningu z zegarka i poranne powiadomienie.', 'HYROX i całe ciało na siłowni w pracy, testy formy.', 'Posiłki z wymianą i gotowaniem na zapas.']], ['20.12.2026', 'Ocena trenera po biegu', ['Każdy bieg dostaje ocenę i wskazówkę z książek.']], ['19.12.2026', 'Trener 2.0', ['Nowy wygląd, ciemny tryb, gotowość do treningu i wyzwania na bieżni.']], ['18.12.2026', 'Pierwsza wersja Trenera', ['Plan, ćwiczenia i jedzenie w jednej aplikacji.']]];
 E.nowosci = () => { const k = ([d, t, l]) => `<div class="ka"><small class="m">${d}</small><h3>${esc(t)}</h3>${l.map((x) => `<p class="tep">${esc(x)}</p>`).join('')}</div>`; return `<div class="s">${gora('Co nowego')}${SP_NOWE.map(k).join('')}${spP() ? `<div class="h h2">Wcześniej, w SportApp</div>${spP().nowe.map((x) => k([x.d, x.t, x.l])).join('')}` : ''}</div>`; };
 
 // ----- Wejścia -----
