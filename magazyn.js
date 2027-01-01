@@ -4,6 +4,7 @@ const Magazyn = (() => {
   const KLUCZ = 'sb_publishable_8DCytm2QEotFhviBO4ljnw_AT4MAahy'; // publiczny z założenia, danych pilnuje logowanie
   const PROBA = new URLSearchParams(location.search).has('proba');
   const STRONA = 500;
+  const W_WPISACH = 1;
   // Link z maila „ustaw nowe hasło” niesie w adresie type=recovery; zapamiętujemy to, zanim klient wyczyści adres
   const ODZYSK = /type=recovery/.test(location.hash);
   const POWROT = location.origin + location.pathname;
@@ -25,14 +26,15 @@ const Magazyn = (() => {
 
   function zapiszLokalnie() {
     localStorage.setItem(miejsce('wpisy'), JSON.stringify(wpisy));
-    localStorage.setItem(miejsce('kolejka'), JSON.stringify(kolejka));
+    // Wpis czekający na wysłanie jest już w 'wpisy', więc kolejka pamięta tylko jego klucz (zdjęcia nie zajmują miejsca dwa razy)
+    localStorage.setItem(miejsce('kolejka'), JSON.stringify(Object.fromEntries(Object.entries(kolejka).map(([k, w]) => [k, wpisy[k] === w ? W_WPISACH : w]))));
   }
 
   function otworz(id) {
     kto = id;
     if (!PROBA) { localStorage.setItem(PAMIEC_KTO, id); }
     wpisy = czytaj('wpisy');
-    kolejka = czytaj('kolejka');
+    kolejka = Object.fromEntries(Object.entries(czytaj('kolejka')).map(([k, w]) => [k, w === W_WPISACH ? wpisy[k] : w]).filter(([, w]) => w));
   }
 
   // Otwiera dane zapamiętane w telefonie bez czekania na internet. Sesję sprawdza potem start().

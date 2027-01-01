@@ -377,4 +377,11 @@ html{color-scheme:dark}body{background:#000}body{color:#fff;font-family:-apple-s
 @media(min-width:1100px){.zel{display:grid;grid-template-columns:1fr 1fr}.zew:nth-child(2){border-top:0}}
 /* Na komputerze .dwa z gotowosc.css dzieliło rysunek ćwiczenia na dwie kolumny i był za mały */
 @media(min-width:1100px){.ob.dwa{grid-template-columns:1fr;gap:0;align-items:center}}
+.zeo svg{color:var(--m)}.zeb{margin-top:30px!important}
+.zec{margin-bottom:28px}.zef{display:block;width:100%;margin-bottom:12px}.zef img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:22px}
+.zen{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 4px}.zen>b{font-size:20px;line-height:1.25}.zen span{flex:none;color:var(--m);font-size:16px}.zen span b{color:var(--t);font-size:20px}
+.zec ul{list-style:none;margin:6px 0 0;padding:0 4px}.zec li{position:relative;padding-left:15px;font-size:16.5px;line-height:1.4;margin-bottom:2px}.zec li:before{content:"";position:absolute;left:2px;top:.6em;width:4px;height:4px;border-radius:50%;background:var(--m)}
+.zec p{margin:6px 4px 0;font-size:16.5px;line-height:1.4}.zeu{color:#d93a2b}.zec .zeuw{font-size:14px}@media(prefers-color-scheme:dark){.zeu{color:#ff6b5e}}
+.zep{position:fixed;inset:0;z-index:200;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}.zep img{max-width:100%;max-height:100%;user-select:none;-webkit-user-select:none}.zep button{position:absolute;right:16px;top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;background:rgba(60,60,60,.7);color:#fff;font-size:26px;line-height:1;text-align:center;padding:0}
+@media(min-width:1100px){.zec,.zeb{max-width:640px}}
 
