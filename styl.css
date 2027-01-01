@@ -387,5 +387,17 @@ html{color-scheme:dark}body{background:#000}body{color:#fff;font-family:-apple-s
 .zep{position:fixed;inset:0;z-index:200;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}.zep img{max-width:100%;max-height:100%;user-select:none;-webkit-user-select:none}.zep button{position:absolute;right:16px;top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;background:rgba(60,60,60,.7);color:#fff;font-size:26px;line-height:1;text-align:center;padding:0}
 @media(min-width:1100px){.zec,.zeb{max-width:640px}}
 
+.ruchl{display:block;width:100%;background:#fff;border-radius:22px;overflow:hidden;margin-bottom:12px;padding:0}.ruchl canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;max-height:300px;object-fit:contain}
+.ob.dwa{background-color:#fff}
+.lekw{gap:14px}.lekw>.ob{flex:none;width:96px;height:72px;min-height:0;border-radius:12px;overflow:hidden;display:grid;align-items:center}.lekw>span:not(.ob){flex:1;text-align:left}
+.rop{padding:10px 0}.rop+.rop{border-top:1px solid var(--lin,rgba(128,128,128,.22))}.rop p{flex:1;margin:0}.ro.rop p b{display:inline;font-size:inherit}
+.rw>.ob{flex:none;width:72px;height:54px;min-height:0;border-radius:10px;overflow:hidden;margin-right:12px;display:grid;align-items:center}.rw>.ob+span{flex:1}
+.akp{position:relative;padding-left:112px!important;min-height:86px}.akp>.ob{position:absolute;left:12px;top:12px;width:88px;height:66px;min-height:0;border-radius:10px;overflow:hidden;display:grid;align-items:center}
+.rw:has(>.ob){align-items:center;gap:0}.akp .ob span{display:block}.ka>.rz{box-shadow:none;background:var(--pow2)}
+.rojak{display:block;margin-top:10px;padding:10px 0;font:inherit;font-weight:600;color:inherit;background:none;border:0;text-align:left;min-height:44px}
+.rojak summary,button.rojak{cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.rojak summary{list-style:none}.rojak summary::-webkit-details-marker{display:none}.rojak .kr{margin:12px 0 0}
+.zec .rojak{margin:4px 4px 0}
+
 .prw{padding:12px 0;border-top:1px solid var(--pow2)}.prw:first-of-type{border:0;padding-top:0}.prw b{display:block}.prw p{margin:3px 0 0}.prw small{display:block;color:var(--m);font-size:14px;margin-top:3px}.prw a{color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:4px 0}.odd .cz{margin-top:12px}
 
