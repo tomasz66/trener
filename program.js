@@ -3887,7 +3887,7 @@ function powrotKarta() {
 }
 const prStDzis = E.dzis; E.dzis = () => { const k = powrotKarta(); return k ? prStDzis().replace('<div class="ka najb">', (x) => `${k}${x}`) : prStDzis(); };
 
-// ----- Ekran „Zasady treningu” -----
+// ----- Ekran „Zasady treningu Hubermana” -----
 const YT26 = 'https://youtu.be/LGcT228mV1Y'; const YT22 = 'https://youtu.be/q1Ss8sTbFBY';
 const zr26 = (m, s) => `<a href="${YT26}?t=${m * 60 + s}" target="_blank" rel="noopener">2026, ${m}:${String(s).padStart(2, '0')}</a>`;
 const zr22 = (g, m, s) => `<a href="${YT22}?t=${g * 3600 + m * 60 + s}" target="_blank" rel="noopener">2022, ${g ? `${g}:${String(m).padStart(2, '0')}` : m}:${String(s).padStart(2, '0')}</a>`;
@@ -3900,42 +3900,132 @@ const PR_TYDZ = [
   ['1 raz', 'Regeneracja', 'Spacer i mobilność, bez siły i bez mocnego cardio.'],
   ['Razem', 'Co najmniej 3 godziny spokojnej wytrzymałości', 'Liczę je z tętna w Fundamentach tygodnia.'],
 ];
-const PR_ZASADY = [
-  ['Każdy trening ma jeden cel', 'W ciągu tygodnia ma się zmieścić wszystko, ale jednego dnia pracujesz nad jednym.', () => zr26(1, 30)],
-  ['Dwa ćwiczenia na każdą partię', 'Jedno obciąża mięsień rozciągnięty, na przykład wspięcia na stojąco. Drugie skrócony, na przykład wspięcia na siedząco. Są rozłożone na Siłę A, Siłę B i trening rąk.', () => zr22(0, 43, 0)],
-  ['Miesiąc ciężej, miesiąc lżej', 'Ciężej: 4-8 powtórzeń, 3-4 serie, 2-4 minuty przerwy. Lżej: 8-15 powtórzeń, 2-3 serie, około 90 sekund przerwy.', () => zr26(9, 30)],
-  ['Najwyżej 75 minut siły', '10 minut rozgrzewki i 50-60 minut pracy. Telefon odłóż, przerw nie przeciągaj.', () => zr26(7, 30)],
-  ['Zapas w większości serii', 'Huberman robi do upadku około 30% serii. Tutaj zostawiasz 2 powtórzenia w zapasie.', () => zr22(1, 41, 30)],
-  ['Ćwiczenie ma być bezpieczne', 'Wybieraj ruchy, które robisz dobrze w pełnym zakresie. On sam nie robi przysiadów ani martwego ciągu ze sztangą.', () => zr22(0, 42, 0)],
-  ['HIIT nigdy dzień po nogach', 'Między nogami a HIIT mają być 2-3 dni.', () => zr26(32, 0)],
-  ['Sprint na 95%', 'W biegu nie idź na całość, bo łatwo o uraz. Na airbike możesz.', () => zr22(1, 21, 30)],
-  ['Uspokój się między seriami', 'Dwa wdechy nosem, jeden po drugim, potem długi wydech ustami. Rozluźnij dłonie i brzuch.', () => zr22(1, 34, 0)],
-  ['Mocny chwyt przed ruchem', 'Ściśnij ciężar i napnij brzuch, także drugą rękę. Jesteś wtedy silniejszy.', () => zr22(1, 46, 0)],
-  ['3-5 minut wolnego oddechu na koniec', 'Po każdym treningu. Na ekranie końca treningu czeka zegar na 4 minuty.', () => zr26(33, 0)],
-  ['Szyja, łydki i piszczele też', 'Szyja lekko i bez mostków na głowie.', () => zr26(18, 0)],
-  ['Kolejność dni jest dowolna', 'Trening możesz przesunąć o dzień w przód albo w tył. Liczy się odstęp, nie dzień tygodnia.', () => zr22(1, 29, 30)],
-  ['Dokładaj po trochu', 'Najpierw czas, potem tempo, podbiegi albo plecak.', () => zr26(3, 30)],
+// Całość opracowania Foundational Fitness Protocol. Wiersz: [nagłówek, treść, źródło]; treść jako lista punktów, gdy jest tablicą
+const PR_CEL = [
+  ['Dla kogo', 'To podstawowy tydzień dla każdego, kto chce być ogólnie sprawny. Nie jest tylko dla kulturystów, biegaczy ani kolarzy.', () => zr26(0, 44)],
+  ['Co rozwija jednocześnie', ['siłę', 'masę mięśniową', 'wytrzymałość tlenową', 'serce i krążenie', 'zdolność do bardzo mocnego wysiłku', 'sprawność całego układu ruchu', 'stabilność i pracę mięśni na co dzień']],
+  ['Główna myśl', 'Każdy trening ma jeden cel, a wszystkie uzupełniają się w ciągu tygodnia.', () => zr26(1, 30)],
+  ['Co można zmieniać', 'Kolejność dni, ćwiczenia, ciężar i ilość pracy. Zależy to od poziomu, sprzętu i celu. Sam mówi, żeby traktować protokół jako punkt wyjścia, a nie świętość.', () => zr22(1, 54, 30)],
 ];
-const PR_SYT = [
-  ['Zła noc', 'Odpuść trening i przesuń go na następny dzień. Możesz też zrobić 10-30 minut odpoczynku bez snu i dopiero wtedy zdecydować.', () => zr22(1, 37, 0)],
-  ['Lekki katar', 'Trenuj krócej i lżej. W odcinku mówi o 10-20%, w artykule o połowie. Tutaj obowiązuje połowa.', () => zr22(1, 50, 0)],
-  ['Prawdziwe przeziębienie albo grypa', 'Żadnego treningu, aż objawy całkiem miną.', () => zr22(1, 51, 0)],
-  ['Powrót po przerwie', 'Przez tydzień albo dwa dochodź do pełnych treningów.', () => zr22(1, 51, 30)],
-  ['Opuszczony trening', 'Przesuń go o dzień. Dwa treningi jednego dnia łącz tylko czasem i nigdy dwóch ciężkich.', () => zr22(1, 29, 0)],
-  ['Na czczo czy po jedzeniu', 'Jak wolisz. On ćwiczy na czczo, a wieczorem przed nogami je ryż albo makaron. Po sile zjedz białko i węglowodany.', () => zr22(1, 40, 0)],
-  ['Rozciąganie', '30-60 sekund na partię, bez szarpania, na mniej więcej 60% możliwości i z długim wydechem. Co najmniej 3 razy w tygodniu, najlepiej wieczorem.', () => zr22(1, 43, 0)],
-  ['Zwis na drążku', 'Minuta zwisu to dobry sprawdzian. Jest w testach sprawności co 8 tygodni.', () => zr22(1, 48, 0)],
-  ['Zimna woda', 'Nigdy zaraz po sile. Odczekaj co najmniej 6-8 godzin albo wejdź do wody przed treningiem lub w dzień regeneracji. Zwykły zimny prysznic nie przeszkadza.', () => zr22(0, 57, 30)],
+const PR_DNI = [
+  ['Niedziela', 'Długi spokojny wysiłek, strefa 2', [
+    ['Cel', 'Baza tlenowa i zdolność do długiego wysiłku.'],
+    ['Czas', '60-75 minut. Na początek ponad 30 minut i stopniowo dłużej. W całym tygodniu 180-200 minut.'],
+    ['Co robić', 'Bieg, rower, wiosła, pływanie, wędrówka, marsz, marsz z obciążonym plecakiem.'],
+    ['Intensywność', 'Oddychasz szybciej niż w spoczynku, ale możesz rozmawiać i nie masz zadyszki. Jeśli się da, oddychaj nosem.'],
+    ['Jak zwiększać', 'Dłużej, szybciej, pod górę albo z cięższym plecakiem.'],
+  ], () => zr26(2, 8)],
+  ['Poniedziałek', 'Nogi', [
+    ['Cel', 'Siła i masa mięśni nóg.'],
+    ['Czas', '10 minut rozgrzewki i 50-60 minut pracy, razem najwyżej około 75 minut.'],
+    ['Przód uda', 'Prostowanie nóg na maszynie (leg extension) i przysiad na maszynie (hack squat).'],
+    ['Tył uda', 'Uginanie nóg na maszynie (leg curl) i unoszenie tułowia siłą tyłu ud (glute ham raise).'],
+    ['Łydki', 'Wspięcia na palce na stojąco i na siedząco.'],
+    ['Serie', 'Według miesiąca A albo B. Opis jest w następnym rozdziale.'],
+    ['Uwaga', 'To jego ćwiczenia, a nie obowiązkowa lista. Wybierz takie, które robisz poprawnie, w pełnym zakresie i z kontrolą.'],
+  ], () => zr26(5, 53)],
+  ['Wtorek', 'Regeneracja, sauna i zimno', [
+    ['Cel', 'Szybszy powrót do sił po nogach i praca naczyń krwionośnych.'],
+    ['Jak on to robi', '20 minut sauny, potem 5 minut zimnej wody, 3-5 rund. Woda ma 7-10 stopni. Sam mówi, że to dużo.'],
+    ['Bez sauny', 'W podróży bierze na zmianę gorącą kąpiel i zimny prysznic.'],
+    ['Zasady', 'Zaczynaj stopniowo i obserwuj organizm. Woda ma być tak zimna, że chcesz wyjść, ale nadal bezpieczna. Sauna i zimno nie zastępują snu ani odpoczynku.'],
+    ['Po treningu siłowym', 'Nie wchodź od razu do lodowatej wody, bo może osłabić efekty siły, masy i wytrzymałości.'],
+  ], () => zr26(11, 17)],
+  ['Środa', 'Klatka, plecy, barki i szyja', [
+    ['Cel', 'Silna góra ciała i stabilność. Ruchy pchania i przyciągania są na zmianę.'],
+    ['Czas', '10 minut rozgrzewki i 50-60 minut pracy.'],
+    ['Klatka', 'Wyciskanie na skośnej ławce (incline press) i krzyżowanie linek wyciągu (cable crossover).'],
+    ['Plecy', 'Podciąganie nachwytem albo podchwytem oraz wiosłowanie na siedząco albo z hantlem.'],
+    ['Barki', 'Wyciskanie nad głowę, unoszenie hantli bokiem i odwodzenie ramion w opadzie na tył barków.'],
+    ['Szyja', 'Ruch w przód, w tył i na boki z bardzo lekkim ciężarem. Używa talerza owiniętego w ręcznik. Liczby serii i powtórzeń nie podaje.'],
+    ['Po co szyja', 'Stabilizuje górę kręgosłupa i pomaga trzymać głowę prosto przy telefonie i komputerze. Mostków na szyi nie poleca.'],
+  ], () => zr26(15, 24)],
+  ['Czwartek', 'Żwawe cardio', [
+    ['Cel', 'Wydolność serca i krążenia.'],
+    ['Czas', '30-35 minut pracy, do tego rozgrzewka i schłodzenie.'],
+    ['Co robić', 'Bieg, rower, wiosła, skakanka, schody, pajacyki.'],
+    ['Intensywność', '75-80% tego, na co Cię stać. To odczucie, a nie procent tętna maksymalnego. Tętna nie podaje.'],
+    ['Zasady', 'Równe tempo, wyraźnie mocniej niż w strefie 2, ale bez sprintu.'],
+  ], () => zr26(19, 37)],
+  ['Piątek', 'HIIT, czyli interwały', [
+    ['Cel', 'Wydolność przy bardzo mocnym wysiłku. Raz w tygodniu tętno ma dojść blisko maksimum. W PDF liczy je wzorem 220 minus wiek.'],
+    ['Przebieg', '20-30 sekund na całość, 10 sekund odpoczynku, 8-12 rund. W PDF i w opracowaniu jest 20-60 sekund.'],
+    ['Sprzęt', 'Assault bike albo airdyne, rower stacjonarny, wiosła, narty na ergometrze (SkiErg), sprinty.'],
+    ['Sprint', 'W biegu nie na 100%, tylko około 95%, bo łatwo o uraz.'],
+    ['Zasady', 'Dobra rozgrzewka i ruch, który robisz poprawnie także zmęczony. Nie zaczynaj od maksimum, tolerancję buduj stopniowo.'],
+  ], () => zr26(23, 20)],
+  ['Sobota', 'Ręce, łydki i szyja', [
+    ['Cel', 'Ramiona i łydki, a przy okazji drugi w tygodniu bodziec dla klatki, pleców i barków.'],
+    ['Czas', '10 minut rozgrzewki i 50-60 minut pracy, najwyżej około 75.'],
+    ['Biceps', 'Uginanie hantli na skośnej ławce, zwykłe uginanie hantli i 2-3 serie podciągania podchwytem.'],
+    ['Triceps', 'Prostowanie ramion nad głową albo w tył w opadzie, potem pompki na poręczach (dipy).'],
+    ['Łydki', 'Wspięcia na stojąco i na siedząco oraz unoszenie palców stóp na mięsień piszczelowy.'],
+    ['Szyja', 'Drugi raz w tygodniu, lekko i z kontrolą.'],
+  ], () => zr26(27, 9)],
 ];
-const PR_ORYG = [
-  ['Niedziela', 'Długa wytrzymałość', '60-75 minut spokojnie, początkujący ponad 30. Cel tygodnia to 180-200 minut.', () => zr26(2, 0)],
-  ['Poniedziałek', 'Nogi', 'Prostowanie nóg i hack przysiad, uginanie nóg i glute ham raise, wspięcia na stojąco i na siedząco.', () => zr26(6, 0)],
-  ['Wtorek', 'Ciepło i zimno', '20 minut sauny i 5 minut zimnej wody, 3-5 rund. Woda 7-10 stopni.', () => zr26(11, 30)],
-  ['Środa', 'Tułów i szyja', 'Klatka, plecy i barki, po 2 ćwiczenia, na zmianę pchanie i ciągnięcie. Na koniec szyja.', () => zr26(15, 30)],
-  ['Czwartek', 'Żwawe cardio', '35 minut na 75-80% możliwości.', () => zr26(20, 0)],
-  ['Piątek', 'HIIT', '20-30 sekund na całość i 10 sekund odpoczynku, 8-12 rund. W PDF jest 20-60 sekund.', () => zr26(25, 0)],
-  ['Sobota', 'Ręce, łydki i szyja', 'Biceps, triceps, pompki na poręczach, podciąganie podchwytem, łydki i piszczele.', () => zr26(27, 0)],
+const PR_MIES = [
+  ['Miesiąc A: więcej siły', ['4-8 powtórzeń', '3-4 serie na ćwiczenie, dla tułowia nawet 5', '2-4 minuty przerwy', 'większy ciężar'], () => zr26(9, 23)],
+  ['Miesiąc B: więcej powtórzeń', ['8-15 powtórzeń', '2-3 serie na ćwiczenie', 'około 90 sekund przerwy', 'ciężar umiarkowany'], () => zr22(0, 46, 30)],
+  ['Kolejność', 'Miesiąc A, potem B, znowu A i znowu B. Dotyczy nóg, tułowia i rąk. Po ponad 4 tygodniach samych ciężkich serii przestaje robić postępy.', () => zr22(0, 47, 30)],
+  ['Dwa ćwiczenia na każdą partię', 'Jedno mocno napina mięsień skrócony, na przykład wspięcia na siedząco. Drugie obciąża go w rozciągnięciu, na przykład wspięcia na stojąco. Najwyżej trzy.', () => zr22(0, 43, 0)],
+  ['Nie każda seria do upadku', 'U niego do upadku idzie około 30% serii. Pozostałe też są ciężkie.', () => zr22(1, 41, 30)],
+  ['Każda partia dwa razy w tygodniu', 'Raz bezpośrednio i raz przy okazji innego treningu, na przykład nogi w poniedziałek i w piątek na airbike.', () => zr22(0, 41, 30)],
 ];
+const PR_17 = ['Każdy trening ma określony cel.', 'Łącz siłę z wytrzymałością.', 'Nie pomijaj żadnej dużej partii mięśni.', 'Rozwijaj siłę i masę mięśniową.', 'Regularnie rób spokojne treningi w strefie 2.', 'Korzystaj z różnych intensywności cardio.', 'Ćwicz też łydki, ramiona i szyję.', 'Wybieraj ćwiczenia, które robisz poprawnie.', 'Ruszaj się w pełnym zakresie i z kontrolą.', 'Co miesiąc zmieniaj liczbę powtórzeń i ciężar.', 'Odpoczywaj między ciężkimi treningami.', 'HIIT rób dopiero po przygotowaniu.', 'Nie wchodź do lodowatej wody zaraz po sile.', 'Nie trzymaj się sztywno dni tygodnia.', 'Opuszczony trening przesuń, nie nadrabiaj wszystkiego na siłę.', 'Skracaj zbędne przerwy i odłóż telefon.', 'Po treningu oddychaj spokojnie przez 3-5 minut.'];
+const PR_ROZG = [
+  ['Ile trwa', 'Przed siłą około 10 minut. Przed cardio mówi tylko o krótkiej rozgrzewce.', () => zr22(0, 39, 0)],
+  ['Serie rozgrzewkowe', 'Nie mówi, ile ich robić ani z jakim ciężarem.'],
+  ['Rozciąganie', 'Nie robi go w rozgrzewce. Rozciąga się wieczorem albo w ciągu dnia przy biurku.', () => zr22(1, 44, 0)],
+  ['Sprawdź ustawienie sprzętu', 'Za wysokie siodełko na rowerze może skończyć się bólem pleców albo rwą kulszową.', () => zr22(1, 36, 30)],
+];
+const PR_GLOWA = [
+  ['Myśl o mięśniu, który pracuje', 'Jeśli umiesz mocno napiąć mięsień bez ciężaru, łatwiej go wzmocnisz i rozbudujesz.', () => zr22(1, 33, 0)],
+  ['Siła czy masa', 'Skupienie na przesunięciu ciężaru bardziej rozwija siłę. Skupienie na mięśniu bardziej rozwija masę.', () => zr22(1, 35, 30)],
+  ['Mocny chwyt', 'Ściśnij ciężar i napnij brzuch. Ściskaj też hantel w ręce, która akurat nie pracuje. Jesteś wtedy silniejszy.', () => zr22(1, 46, 0)],
+  ['Między seriami odwrotnie', 'Całkiem się rozluźnij, szczególnie dłonie i brzuch.', () => zr22(1, 46, 30)],
+  ['Skąd to się bierze', 'Mięśniami steruje układ nerwowy, a dłonie zajmują w mózgu bardzo dużo miejsca. Zaciśnięta pięść pomaga wydobyć siłę.', () => zr22(1, 46, 0)],
+];
+const PR_ODD = [
+  ['W długim wysiłku', 'Spokojnie i nosem, gdy się da.', () => zr26(2, 8)],
+  ['Przy dużym ciężarze', 'Nabierz powietrza i napnij brzuch przed ruchem.', () => zr22(1, 47, 30)],
+  ['Podwójny wdech między seriami', 'Głęboki wdech nosem, od razu drugi krótki wdech nosem i długi wydech ustami do końca. Po angielsku physiological sigh. To najszybszy znany mu sposób na uspokojenie.', () => zr22(1, 34, 0)],
+  ['Po każdym treningu', '3-5 minut celowo wolnego oddechu. Możesz to zrobić pod prysznicem albo w aucie. Organizm szybciej przechodzi w odpoczynek.', () => zr22(1, 52, 30)],
+];
+const PR_SEN = [
+  ['Po bardzo złej nocy', 'Opuść trening i przesuń cały plan o dzień. Trening po takiej nocy u niego często kończy się chorobą.', () => zr22(1, 37, 30)],
+  ['Po trochę gorszej nocy', 'Zrób NSDR i dopiero wtedy zdecyduj, czy trenujesz.', () => zr22(1, 38, 30)],
+  ['Co to jest NSDR', 'Odpoczynek bez snu: leżysz i słuchasz nagrania, które prowadzi przez rozluźnianie ciała. 10 minut, a po kiepskiej nocy najlepiej 30 albo 60. Jeśli zaśniesz, też dobrze.', () => zr22(1, 39, 0)],
+  ['Po bardzo stresującym dniu', 'Ta sama zasada co po złej nocy.', () => zr22(1, 38, 0)],
+  ['Kiedy trenować lżej', 'Gdy czujesz, że może zaczyna się infekcja. Szczegóły są w części o chorobie.'],
+];
+const PR_CHOR = [
+  ['Lekki katar', 'Skończ około 15 minut wcześniej i zrób mniej serii, prawie żadnej do upadku. Wytrzymałość o 10-20% lżej. W artykule radzi zmniejszyć trening co najmniej o połowę.', () => zr22(1, 50, 0)],
+  ['Przeziębienie albo grypa', 'Żadnego treningu do pełnego wyzdrowienia.', () => zr22(1, 51, 0)],
+  ['Zasada „powyżej szyi można”', 'Nie zna danych, które by ją potwierdzały.', () => zr22(1, 49, 30)],
+  ['Powrót po każdej przerwie', 'Przez 1-2 tygodnie dochodź do pełnego czasu i intensywności. W artykule pisze o 3-7 dniach.', () => zr22(1, 51, 30)],
+];
+const PR_JEDZ = [
+  ['Na czczo czy po jedzeniu', 'Jak Ci lepiej. On woli na czczo, ale mówi też, że lepiej trenować po jedzeniu niż wcale.', () => zr22(1, 42, 30)],
+  ['Posiłek przed treningiem', 'Jeśli jesz, odczekaj godzinę albo półtorej.', () => zr22(1, 42, 0)],
+  ['Wieczorem przed nogami', 'Ryż, makaron albo inne węglowodany, żeby mięśnie miały paliwo na rano.', () => zr22(1, 41, 0)],
+  ['Po sile', 'Węglowodany i białko, jako posiłek albo napój białkowy.', () => zr22(1, 41, 30)],
+];
+const PR_MOB = [
+  ['Jak się rozciągać', 'Zatrzymaj pozycję na 30-60 sekund, zrób długi wydech i rozluźnij brzuch. Rozciągaj się na około 60% możliwości albo słabiej. Powtórz.', () => zr22(1, 43, 0)],
+  ['Jak często', '2-3 razy w tygodniu na różne partie, najlepiej krótko i codziennie. Jemu wychodzi około 3 razy.', () => zr22(1, 44, 30)],
+  ['Co rozciągać', 'Przód i tył ud, najszerszy grzbietu, barki i plecy.', () => zr22(1, 44, 30)],
+  ['Zwis na drążku', 'Minuta albo dłużej to jeden ze sprawdzianów zdrowia, o których mówi Peter Attia. Ściśnij drążek mocno, wtedy zawiśniesz dłużej.', () => zr22(1, 48, 0)],
+  ['Co jeszcze sprawdzać', 'W tym odcinku podaje tylko zwis.'],
+];
+const PR_KOLEJ = [
+  ['Dni można przesuwać', 'Cały plan przesuwa się o dzień w przód albo w tył. Liczą się odstępy.', () => zr26(31, 6)],
+  ['Nogi i HIIT', 'Zostaw między nimi 2-3 dni.', () => zr26(32, 0)],
+  ['Dwa treningi jednego dnia', 'Tylko czasem, żeby wrócić do planu.', () => zr22(1, 38, 0)],
+  ['Gdy zależy Ci na jednym celu', 'Możesz dodać ćwiczeń albo minut tam, gdzie chcesz postępu, i ująć w innym miejscu.', () => zr26(34, 20)],
+];
+const PR_BEZP = ['To ogólny wzór, a nie zalecenie lekarskie.', 'Ilość treningu zwiększaj stopniowo.', 'Nie zaczynaj od HIIT na całość.', 'Nie lekceważ bólu ani objawów przeciążenia.', 'Zostaw odstęp między ciężkimi treningami.', 'Dopasuj wysiłek do snu i samopoczucia.', 'Nie rób niebezpiecznych ćwiczeń szyi.', 'Nie zaczynaj od skrajnego gorąca ani zimna.', 'Nie kumuluj opuszczonych treningów.'];
+const PR_CZ26 = [[0, 44, 'Czym jest ten protokół'], [2, 8, 'Długi trening w strefie 2'], [3, 42, 'Jak zacząć i zwiększać wytrzymałość'], [5, 53, 'Nogi'], [8, 25, 'Regeneracja mięśni i częstotliwość'], [9, 23, 'Serie, powtórzenia, przerwy, miesiące'], [11, 17, 'Sauna, zimno i regeneracja'], [15, 24, 'Tułów'], [17, 28, 'Szyja'], [19, 37, 'Żwawe cardio'], [23, 20, 'HIIT'], [25, 11, 'Sprinty i tętno maksymalne'], [27, 9, 'Ręce, łydki i szyja'], [30, 33, 'Podsumowanie'], [31, 6, 'Przesuwanie treningów'], [32, 51, 'Oddech i regeneracja'], [34, 20, 'Dopasowanie do siebie']];
+const PR_CZ22 = [[0, 18, 53, 'Podstawowe zasady'], [0, 23, 37, 'Długi trening wytrzymałościowy'], [0, 34, 38, 'Nogi'], [0, 38, 9, 'Zasady treningu siłowego'], [0, 49, 57, 'Ciepło, zimno i regeneracja'], [0, 59, 22, 'Tułów i szyja'], [1, 8, 40, 'Żwawe cardio'], [1, 15, 28, 'HIIT'], [1, 22, 56, 'Ręce, szyja i łydki'], [1, 27, 30, 'Przesuwanie treningów'], [1, 31, 49, 'Skupienie na mięśniu i oddech'], [1, 35, 57, 'Bezpieczeństwo w cardio'], [1, 37, 18, 'Stres i sen'], [1, 40, 4, 'Na czczo czy po posiłku'], [1, 42, 43, 'Rozciąganie'], [1, 47, 56, 'Zwis na drążku'], [1, 49, 2, 'Choroba i powrót po przerwie'], [1, 52, 19, 'Spokojny oddech']];
 const PR_INACZEJ = [
   ['Całe ciało zamiast dni na partie', 'Siła wypada na służbach, czyli co 3 dni. Przy treningu całego ciała każda partia pracuje 2 razy w tygodniu, tak jak w protokole.'],
   ['Bez sauny', 'Nie planuję jej. Zostaje dzień regeneracji.'],
@@ -3950,18 +4040,43 @@ const PR_BAD = [
   ['Spokojna wytrzymałość', 'Jest zdrowa, ale nie ma dowodów, że to najlepsza intensywność. Mocniejsze treningi też są potrzebne, dlatego plan ma wszystkie trzy.', 'https://pubmed.ncbi.nlm.nih.gov/40560504/'],
   ['Hormony po treningu nóg', 'Mówi, że wzmacniają całe ciało. W badaniu na młodych mężczyznach ich wzrost po treningu nie dał więcej mięśni ani siły. Nogi i tak warto ćwiczyć.', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2885075/'],
 ];
-const prW = (l) => l.map(([a, b, z]) => `<div class="prw"><b>${a}</b><p>${b}</p>${z ? `<small>${z()}</small>` : ''}</div>`).join('');
-E.zasady = () => `<div class="s prz">${gora('Zasady treningu')}<p style="margin:0 4px 14px">Układ według Foundational Fitness Protocol Andrew Hubermana, dopasowany do służb co 3 dni.</p>
+const prLi = (l) => `<ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+const prW = (l) => l.map(([a, b, z]) => `<div class="prw"><b>${a}</b>${Array.isArray(b) ? prLi(b) : `<p>${b}</p>`}${z ? `<small>${z()}</small>` : ''}</div>`).join('');
+const prCz = (l) => l.map(([z, n]) => `<div class="prc">${z}<span>${n}</span></div>`).join('');
+const prDzien = ([d, n, w, z]) => `<div class="prw prd"><small>${d}</small><b>${n}</b><dl>${w.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><small>${z()}</small></div>`;
+
+// Rozdziały rozwijane; otwarte zostają otwarte po odświeżeniu ekranu
+const prOtw = new Set();
+const prR = (id, n, o, tr) => `<details class="ka prr" data-pr="${id}" ${prOtw.has(id) ? 'open' : ''}><summary><span><b>${n}</b><small>${o}</small></span>${i('dal', 20)}</summary>${tr}</details>`;
+document.addEventListener('toggle', (e) => { const id = e.target.dataset && e.target.dataset.pr; if (id) { prOtw[e.target.open ? 'add' : 'delete'](id); } }, true);
+
+E.zasady = () => `<div class="s prz">${gora('Zasady treningu Hubermana')}<p style="margin:0 4px 14px">Cały Foundational Fitness Protocol Andrew Hubermana. Dotknij tematu, żeby go otworzyć. Daty i minuty pod tekstem otwierają odcinek w tym miejscu.</p>
+  ${prR('cel', 'Cel programu', 'dla kogo jest i co rozwija', prW(PR_CEL))}
+  ${prR('dni', 'Tydzień Hubermana', '7 dni: cel, czas, ćwiczenia, intensywność', PR_DNI.map(prDzien).join(''))}
+  ${prR('mies', 'Serie, powtórzenia i przerwy', 'miesiąc A, miesiąc B i dobór ćwiczeń', prW(PR_MIES))}
+  ${prR('17', '17 najważniejszych zasad', 'cały protokół w skrócie', `<ol>${PR_17.map((x) => `<li>${x}</li>`).join('')}</ol>`)}
+  ${prR('kolej', 'Kolejność i odstępy', 'przesuwanie dni, nogi i HIIT', prW(PR_KOLEJ))}
+  ${prR('rozg', 'Rozgrzewka', 'ile trwa i co pominąć', prW(PR_ROZG))}
+  ${prR('glowa', 'Skupienie na mięśniu', 'chwyt, napięcie i rozluźnienie', prW(PR_GLOWA))}
+  ${prR('odd', 'Oddech', 'w wysiłku, między seriami i po treningu', prW(PR_ODD))}
+  ${prR('sen', 'Sen, stres i odpoczynek', 'zła noc i odpoczynek bez snu', prW(PR_SEN))}
+  ${prR('chor', 'Choroba i powrót po przerwie', 'kiedy trenować, a kiedy nie', prW(PR_CHOR))}
+  ${prR('jedz', 'Jedzenie', 'na czczo, przed treningiem i po nim', prW(PR_JEDZ))}
+  ${prR('mob', 'Rozciąganie i zwis na drążku', 'jak długo i jak często', prW(PR_MOB))}
+  ${prR('bezp', 'Bezpieczeństwo', 'o czym pamiętać', `${prLi(PR_BEZP)}<p class="prn">Lista z opracowania protokołu. Nie wszystko to słowa Hubermana.</p>`)}
+  <div class="h h2">Twój plan według tych zasad</div>
   <div class="ka"><h3>Ten miesiąc jest ${fazaT().n}</h3><p>${fazaOpis()}</p></div>
-  <div class="ka"><h3>Twój tydzień</h3>${PR_TYDZ.map(([a, b, c]) => `<div class="prw"><small>${a}</small><b>${b}</b><p>${c}</p></div>`).join('')}</div>
-  <div class="ka"><h3>Zasady</h3>${prW(PR_ZASADY)}</div>
-  <div class="ka"><h3>Co zrobić, gdy</h3>${prW(PR_SYT)}</div>
-  <div class="ka"><h3>Co robię inaczej niż Huberman</h3>${prW(PR_INACZEJ)}</div>
-  <div class="ka"><h3>Oryginalny tydzień Hubermana</h3>${PR_ORYG.map(([d, n, o, z]) => `<div class="prw"><small>${d}</small><b>${n}</b><p>${o}</p><small>${z()}</small></div>`).join('')}</div>
-  <div class="ka"><h3>Co na to badania</h3>${PR_BAD.map(([a, b, u]) => `<div class="prw"><b>${a}</b><p>${b}</p><small><a href="${u}" target="_blank" rel="noopener">badanie</a></small></div>`).join('')}</div>
-  <div class="ka"><h3>Źródła</h3><div class="prw"><p><a href="${YT26}" target="_blank" rel="noopener">Odcinek z 31.12.2026, 36 minut</a></p><p><a href="${YT22}" target="_blank" rel="noopener">Pełny odcinek z 2022 roku, prawie 2 godziny</a></p><p><a href="https://www.hubermanlab.com/newsletter/foundational-fitness-protocol" target="_blank" rel="noopener">Artykuł z tabelą w PDF</a></p></div></div></div>`;
+  ${prR('twoj', 'Twój tydzień', 'dopasowany do służb co 3 dni', PR_TYDZ.map(([a, b, c]) => `<div class="prw"><small>${a}</small><b>${b}</b><p>${c}</p></div>`).join(''))}
+  ${prR('inne', 'Co jest inaczej niż u Hubermana', 'i dlaczego', prW(PR_INACZEJ))}
+  <div class="h h2">Sprawdź sam</div>
+  ${prR('cz26', 'Odcinek z 31.12.2026', '36 minut, spis tematów', prCz(PR_CZ26.map(([m, s, n]) => [zr26(m, s), n])))}
+  ${prR('cz22', 'Pełny odcinek z 2022 r.', 'prawie 2 godziny, spis tematów', prCz(PR_CZ22.map(([g, m, s, n]) => [zr22(g, m, s), n])))}
+  ${prR('bad', 'Co na to badania', 'gdzie ma rację, a gdzie przesadza', PR_BAD.map(([a, b, u]) => `<div class="prw"><b>${a}</b><p>${b}</p><small><a href="${u}" target="_blank" rel="noopener">badanie</a></small></div>`).join(''))}
+  ${prR('zr', 'Źródła', 'strony odcinków, artykuł i PDF', PR_ZRO.map(([n, u]) => `<div class="prw"><a href="${u}" target="_blank" rel="noopener">${n}</a></div>`).join(''))}</div>`;
+const PR_HL = 'https://www.hubermanlab.com/';
+const PR_ZRO = [['Odcinek z 31.12.2026 na YouTube', YT26], ['Ten odcinek na stronie Hubermana', `${PR_HL}episode/essentials-fitness-toolkit-for-improved-physical-health`], ['Pełny odcinek z 2022 r. na YouTube', YT22], ['Pełny odcinek na stronie Hubermana', `${PR_HL}episode/fitness-toolkit-protocol-and-tools-to-optimize-physical-health`], ['Artykuł z protokołem', `${PR_HL}newsletter/foundational-fitness-protocol`], ['Tabela w PDF', `${PR_HL}wp-content/uploads/2022/11/Neural_Network_Newsletter_Foundational_Fitness_Protocol.pdf`]];
 ZAKL.zasady = 'plan';
-const zasWiersz = () => `<button class="zm" data-a="idzt" data-id="zasady"><span>Zasady treningu<small>miesiąc ${fazaT().n}, tydzień i co robić w razie czego</small></span>${i('dal', 20)}</button>`;
+const zasWiersz = () => `<button class="zm" data-a="idzt" data-id="zasady"><span>Zasady treningu Hubermana<small>cały protokół i Twój miesiąc ${fazaT().n}</small></span>${i('dal', 20)}</button>`;
 const prStPlan = E.plan; E.plan = () => prStPlan().replace('<div class="wybd">', (x) => `${zasWiersz()}${x}`);
 const prStWie = E.wiedza; E.wiedza = (...a) => prStWie(...a).replace('<div class="h h2">Działy', (x) => `${zasWiersz()}${x}`);
 SP_NOWE.unshift(['1.01.2027', 'Nowy układ treningów', ['Od 2 stycznia w każdym tygodniu: 2 razy siła, długi spokojny wysiłek, żwawe 35 minut, HIIT, ręce z łydkami i szyją oraz dzień regeneracji.', 'Jeden miesiąc ciężej, następny lżej. Trener sam zmienia powtórzenia, przerwy i ciężary.', 'Zegar wolnego oddechu na koniec treningu. Wszystkie zasady są w zakładce Plan.']]);
