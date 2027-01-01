@@ -398,6 +398,7 @@ html{color-scheme:dark}body{background:#000}body{color:#fff;font-family:-apple-s
 .rojak summary,button.rojak{cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .rojak summary{list-style:none}.rojak summary::-webkit-details-marker{display:none}.rojak .kr{margin:12px 0 0}
 .zec .rojak{margin:4px 4px 0}
+.ka.ro{flex-wrap:wrap}.ka.ro>div{flex:1;min-width:0}.rokr{width:100%;flex-basis:100%;margin:8px 0 0}.rokr li:last-child{padding-bottom:0}
 
 .prw{padding:12px 0;border-top:1px solid var(--pow2)}.prw:first-of-type{border:0;padding-top:0}.prw b{display:block}.prw p{margin:3px 0 0}.prw small{display:block;color:var(--m);font-size:14px;margin-top:3px}.prw a{color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:4px 0}.odd .cz{margin-top:12px}
 

@@ -3021,7 +3021,7 @@ AK.temj = () => navigator.geolocation.getCurrentPosition((p) => { if (teMapa) { 
 
 // ----- Przed i po treningu, kręgosłup, oddech -----
 const roRys = (m0) => { const m = obRo(m0); return (m.z && spF()[m.z] ? `<button class="rorys" data-a="spzdj" data-id="${m.z}" data-t="${esc(m.o)}" aria-label="Powiększ zdjęcie: ${esc(m.n)}"><img src="data:image/webp;base64,${spF()[m.z]}" alt="" style="object-fit:cover"></button>` : m.c ? `<button class="rorys" data-a="cwicz" data-id="${m.c}" aria-label="Pokaż ruch: ${esc(m.n)}">${obrazCw(m.c)}</button>` : m.f ? `<span class="rorys ${m.dwa ? 'dwa2' : ''}"><img src="foto/r-${m.f}-1.webp" alt="" loading="lazy">${m.dwa ? `<img src="foto/r-${m.f}-2.webp" alt="" loading="lazy">` : ''}</span>` : ''); };
-const roCw = (m, n) => `<div class="ka ro">${roRys(m)}<div><b>${n + 1}. ${esc(m.n)}</b><b class="rod">${esc(m.d)}</b><p>${esc(m.o)}</p>${m.x ? `<p class="m">${esc(m.x)}</p>` : ''}${roJak(obRo(m))}</div></div>`;
+const roCw = (m, n) => `<div class="ka ro">${roRys(m)}<div><b>${n + 1}. ${esc(m.n)}</b><b class="rod">${esc(m.d)}</b><p>${esc(m.o)}</p>${m.x ? `<p class="m">${esc(m.x)}</p>` : ''}</div>${roKroki(obRo(m))}</div>`;
 const roZrob = (id) => (dzien(DZIS).rozruch || []).includes(id);
 const roKaf = (z) => `<button class="kaf" data-a="zestaw" data-id="${z.id}"><b>${esc(z.t)}</b><small>${roZrob(z.id) ? 'zrobione dziś' : esc(z.m)}</small></button>`;
 const roGr = (g) => TEREN.ZEST.filter((z) => z.g === g).map(roKaf).join('');
@@ -3813,6 +3813,8 @@ const RO_JAK = {
   'Oddech 4-6 na plecach': ['Połóż się na plecach, ugnij kolana albo oprzyj nogi o ścianę.', 'Jedną dłoń połóż na brzuchu, drugą na klatce.', 'Wdech nosem przez 4 sekundy, unosi się dłoń na brzuchu.', 'Wydech przez 6 sekund, brzuch powoli opada.', 'Powtarzaj przez 2 minuty, to około 12 oddechów.'],
 };
 const roJak = (m) => (RO_JAK[m.n] ? `<details class="rojak"><summary>Jak zrobić krok po kroku</summary><ol class="kr">${RO_JAK[m.n].map((x, n) => `<li><span class="n">${n + 1}</span><span>${esc(x)}</span></li>`).join('')}</ol></details>` : m.c && CW[m.c] ? `<button class="rojak" data-a="cwicz" data-id="${m.c}">Jak zrobić krok po kroku</button>` : '');
+// Kroki widoczne od razu, bez klikania (zestawy przed i po treningu)
+const roKroki = (m) => { const k = RO_JAK[m.n] || (m.c && CW[m.c] ? CW[m.c].jak : null); return k ? `<ol class="kr rokr">${k.map((x, n) => `<li><span class="n">${n + 1}</span><span>${esc(x)}</span></li>`).join('')}</ol>` : ''; };
 // Co masz czuć przy dobrze zrobionym ćwiczeniu
 const czuc = (c) => (c.cz ? `<div class="ka" style="margin-top:16px"><h3>Co masz czuć</h3><p>${c.cz}</p></div>` : '');
 
