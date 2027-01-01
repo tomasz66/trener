@@ -93,7 +93,7 @@ const $ = (s) => document.querySelector(s);
 const { CW, PRZ, PROD, WIEDZA, FOTO } = DANE;
 const ROLE = { sila: 'Siła', baza: 'Spokojna baza', dlugi: 'Długi wysiłek', mocny: 'Mocny trening', mob: 'Mobilność' };
 const T = {
-  silaA: { n: 'Siła A', r: 'sila', min: 60, f: 'pompki', mono: 1, po: 'Całe ciało: krótkie skoki na start, potem nogi, plecy, klatka, barki, ramiona i brzuch. Ćwiczenia na nogi i górę ciała idą na zmianę.', cw: ['pogo', 'przysiad', 'wioslo', 'wycishl', 'mostek', 'nadglowe', 'brtri', 'pallof'] },
+  silaA: { n: 'Siła A', r: 'sila', min: 60, f: 'pompki', mono: 1, po: 'Całe ciało: krótkie skoki na start, potem nogi, plecy, klatka, barki, ramiona i brzuch. Ćwiczenia na nogi i górę ciała idą na zmianę.', cw: ['pogo', 'przysiad', 'wioslo', 'wycishl', 'mostek', 'nadglowe', 'lydki', 'brtri', 'pallof'] },
   siladom: { n: 'Siła w domu', r: 'sila', min: 40, f: 'kettle2', po: 'Jeden odważnik 16 kg wystarczy na całe ciało.', cw: ['goblet', 'pompki', 'wioslok', 'rdl1', 'lydka1', 'deska'] },
   bieg: { n: 'Bieg spokojny', r: 'baza', min: 45, f: 'park', po: 'Biegnij tak, żeby dało się rozmawiać pełnymi zdaniami.', et: [['Marsz i trucht', 5, 1], ['Spokojny bieg, tętno 120-140', 35, 2], ['Bardzo wolno', 5, 1]] },
   airbike: { n: 'Airbike spokojnie', r: 'baza', min: 40, f: 'rower', po: 'Wytrzymałość bez obciążania kolan.', et: [['Lekko', 5, 1], ['Równo, możesz rozmawiać', 30, 2], ['Lekko', 5, 1]] },
@@ -151,7 +151,7 @@ const E = {
     return `<div style="position:absolute;inset:0;overflow:hidden;background:var(--ink)"><div id="poziom" style="position:absolute;inset:0;background:#d5dff2"></div>${war('var(--t)', '')}<div id="poziom2" style="position:absolute;inset:0">${war('var(--t)', '')}</div>
     <div style="position:absolute;left:16px;right:16px;bottom:30px;background:var(--ink);border-radius:34px;padding:20px"><div class="w" style="gap:8px;margin-bottom:18px"><button class="cz" style="height:54px;background:var(--pow2);color:var(--t)" data-a="czas" data-id="-15">${i('minus', 19)}15 s</button><button class="cz" style="height:54px;background:var(--pow2);color:var(--t)" data-a="czas" data-id="15">${i('plus', 19)}15 s</button></div><p class="m">${nowe ? 'Następne ćwiczenie' : `Następna seria, ${sesja.wyn[sesja.nr].length + 1} z ${s.ile}`}</p><div class="h" style="font-size:28px;margin:4px 0 14px">${CW[c].nazwa}</div><div class="w" style="gap:24px;align-items:baseline"><span><b class="num" style="font-size:56px">${s.pow}</b> ${s.jed}</span>${sesja.kg ? `<span><b class="num" style="font-size:56px">${prz(sesja.kg)}</b> kg</span>` : ''}</div>${c === 'przysiad' ? '' : ''}<button class="cz kol" style="margin-top:18px" data-a="dalej">Zaczynam wcześniej</button></div></div>`;
   },
-  etap() { const t = T[sesja.id]; const e = t.et[sesja.nr]; const na = t.et[sesja.nr + 1]; return `<div style="position:absolute;inset:0;overflow:hidden;background:var(--ink);--k:var(--${t.r})"><div id="poziom" style="position:absolute;inset:0;background:#d5dff2"></div>${['var(--t)', 'var(--t)'].map((k, n) => `<div ${n ? 'id="poziom2"' : ''} style="position:absolute;inset:0"><div style="position:absolute;inset:0;color:${k}"><div style="position:absolute;top:66px;left:22px;right:80px"><b>Etap ${sesja.nr + 1} z ${t.et.length}</b><div class="h" style="font-size:${e[0].length > 24 ? 32 : 40}px;margin-top:8px">${e[0]}</div>${e[3] ? `<p class="eop">${e[3]}</p>` : ''}</div><div class="num czas" style="position:absolute;top:${e[3] && e[3].length > 40 ? 360 : 300}px;left:0;right:0;text-align:center;font-size:${e[1] > 9 ? 122 : 160}px">${naMin(sesja.zost)}</div></div></div>`).join('')}<button class="ko" style="position:absolute;top:60px;right:16px;background:var(--ink)" data-a="zakoncz" aria-label="Zakończ">${i('x')}</button><div style="position:absolute;left:16px;right:16px;bottom:30px;background:var(--ink);border-radius:34px;padding:20px"><p class="m">${na ? 'Potem' : 'To już ostatni etap'}</p><b style="font-size:21px">${na ? `${na[0]}, ${na[1]} min` : 'Koniec treningu'}</b><div class="w" style="gap:8px;margin-top:16px"><button class="cz" style="background:var(--pow2);color:var(--t)" data-a="pauza">${sesja.pauza ? `${i('gra', 20)}Wznów` : `${i('pau', 20)}Pauza`}</button><button class="cz kol" data-a="nast">${na ? 'Dalej' : 'Koniec'}</button></div></div></div>`; },
+  etap() { const t = T[sesja.id]; const e = t.et[sesja.nr]; const na = t.et[sesja.nr + 1]; return `<div style="position:absolute;inset:0;overflow:hidden;background:var(--ink);--k:var(--${t.r})"><div id="poziom" style="position:absolute;inset:0;background:#d5dff2"></div>${['var(--t)', 'var(--t)'].map((k, n) => `<div ${n ? 'id="poziom2"' : ''} style="position:absolute;inset:0"><div style="position:absolute;inset:0;color:${k}"><div style="position:absolute;top:66px;left:22px;right:80px"><b>Etap ${sesja.nr + 1} z ${t.et.length}</b><div class="h" style="font-size:${e[0].length > 24 ? 32 : 40}px;margin-top:8px">${e[0]}</div>${e[3] ? `<p class="eop">${e[3]}</p>` : ''}</div><div class="num czas" style="position:absolute;top:${e[3] && e[3].length > 40 ? 360 : 300}px;left:0;right:0;text-align:center;font-size:${e[1] > 9 ? 122 : 160}px">${naMin(sesja.zost)}</div></div></div>`).join('')}<button class="ko" style="position:absolute;top:60px;right:16px;background:var(--ink)" data-a="zakoncz" aria-label="Zakończ">${i('x')}</button><div style="position:absolute;left:16px;right:16px;bottom:30px;background:var(--ink);border-radius:34px;padding:20px"><p class="m">${na ? 'Potem' : 'To już ostatni etap'}</p><b style="font-size:21px">${na ? `${na[0]}, ${na[1] < 1 ? `${Math.round(na[1] * 60)} s` : `${na[1]} min`}` : 'Koniec treningu'}</b><div class="w" style="gap:8px;margin-top:16px"><button class="cz" style="background:var(--pow2);color:var(--t)" data-a="pauza">${sesja.pauza ? `${i('gra', 20)}Wznów` : `${i('pau', 20)}Pauza`}</button><button class="cz kol" data-a="nast">${na ? 'Dalej' : 'Koniec'}</button></div></div></div>`; },
   koniec() {
     const kg = sesja.wyn ? sesja.wyn.flatMap((w) => w).reduce((s, w) => s + w[0] * w[1], 0) : 0; const ser = sesja.wyn ? sesja.wyn.flat().length : 0; const t = T[sesja.id];
     return `<div class="s pelny cie"><div class="h" style="font-size:66px;margin:22px 4px 6px">Zrobione.</div><p style="font-size:20px;font-weight:600;margin:0 4px 24px">${t.n} za Tobą. Mięśnie rosną w czasie snu, więc połóż się dziś przed 23:00.</p>
@@ -193,10 +193,10 @@ const E = {
 const maKg = (c) => /suwnica|brama|hant|kettlebell|ciężar|piłka 8/.test(CW[c].sp);
 function serie(c, n = 0, t = null) { const o = t && t.daw && t.daw[c]; if (o) { const m = o.match(/(?:(\d+) x )?(\d+)( s)?/); return { ile: Number(m[1] || 1), pow: Number(m[2]), jed: m[3] ? 'sekund' : 'powtórzeń', uw: o.split(', ').slice(1).join(', ') }; } const d = CW[c].dawka; const p = d.match(/po (\d+)(?:-(\d+))?/); return { ile: n || parseInt(d, 10) || 3, pow: p ? Number(p[2] && c !== 'pompki' ? p[2] : p[1]) + (c === 'pompki' ? 4 : 0) : 10, jed: /sekund/.test(d) ? 'sekund' : 'powtórzeń' }; }
 const brakO = (c) => !RUCHY[CW[c].ob];
-const obrazCw = (c) => (brakO(c) ? '<span class="ob pust" style="font-size:14px;font-weight:600;text-align:center">zdjęcie<br>w drodze</span>' : `<span class="ob dwa"><span style="background-image:url(foto/m-${CW[c].ob}.webp?w=${RUCHY[CW[c].ob][3]})"></span></span>`);
+const obrazCw = (c) => (brakO(c) ? '<span class="ob pust" style="font-size:14px;font-weight:600;text-align:center">bez<br>zdjęcia</span>' : `<span class="ob dwa"><span style="background-image:url(foto/m-${CW[c].ob}.webp?w=${RUCHY[CW[c].ob][3]})"></span></span>`);
 // Animacja, a pod nią trzy nieruchome ujęcia w kolejności ruchu
 const kadryCw = (ob) => { const [n, wKolko, , , uj] = RUCHY[ob]; const l = uj || (wKolko ? [0, 1, 2].map((x) => Math.round((x * n) / 3)) : [0, Math.round((n - 1) / 2), n - 1]); const op = wKolko ? ['1', '2', '3'] : ['Początek', 'W połowie', 'Koniec']; return `<div class="kadry">${l.map((k, x) => `<figure><canvas width="480" height="360" data-ob="${ob}" data-kadr="${k}"></canvas><figcaption>${op[x]}</figcaption></figure>`).join('')}</div>`; };
-const animCw = (c, h) => (brakO(c) ? `<div class="pust" style="height:${h};font-weight:600">Zdjęcie w przygotowaniu</div>` : `<button class="anim" data-a="ruch" style="height:${h}" aria-label="Ruch w ćwiczeniu, dotknij, żeby zatrzymać"><canvas width="480" height="360" data-ob="${CW[c].ob}" data-trzymaj="${/sekund|minut/.test(CW[c].dawka) ? 1 : 0}"></canvas><i></i></button>`);
+const animCw = (c, h) => (brakO(c) ? `<div class="pust" style="height:${h};font-weight:600">Bez zdjęcia, opis jest niżej</div>` : `<button class="anim" data-a="ruch" style="height:${h}" aria-label="Ruch w ćwiczeniu, dotknij, żeby zatrzymać"><canvas width="480" height="360" data-ob="${CW[c].ob}" data-trzymaj="${/sekund|minut/.test(CW[c].dawka) ? 1 : 0}"></canvas><i></i></button>`);
 const duzeCw = (c, h) => animCw(c, h) + (brakO(c) ? '' : kadryCw(CW[c].ob));
 const wykres = (kg) => { const w = [0.78, 0.83, 0.83, 0.89, 0.94, 0.94, 1].map((x) => Math.round((kg * x) / 2.5) * 2.5); const mn = Math.min(...w) - 2.5; const pk = w.map((v, n) => [12 + n * 55, 130 - ((v - mn) / (kg - mn || 1)) * 100]); return `<div style="background:var(--pow);border-radius:30px;padding:18px"><div class="w mz"><span class="m">Przykładowe dane</span><b class="num" style="font-size:30px;color:var(--sila)">${prz(kg)} kg</b></div><svg viewBox="0 0 354 146" style="width:100%;margin-top:8px" role="img" aria-label="Ciężar rośnie z ${w[0]} do ${kg} kg"><polyline points="${pk.map((q) => q.join(',')).join(' ')}" fill="none" stroke="#f3f5f4" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>${pk.map((q, n) => `<circle cx="${q[0]}" cy="${q[1]}" r="${n === 6 ? 8 : 5}" fill="#f3f5f4"/>`).join('')}</svg></div>`; };
 const kartaW = (k) => `<button class="rz lew" data-a="karta" data-id="${k.id}"><span class="sr"><b>${k.t}</b><span class="m">${k.l}</span></span>${i('dal', 20)}</button>`;
@@ -375,8 +375,19 @@ const dd = (iso, n) => new Date(Date.parse(iso) + n * DOBA).toISOString().slice(
 const dataS = (iso) => `${dt(iso).getUTCDate()} ${MSC[dt(iso).getUTCMonth()]}`; const czasS = (m) => { const h = Math.floor(m / 60); const r = Math.round(m % 60); return h ? `${h} h${r ? ` ${r} min` : ''}` : `${r} min`; };
 const zakres = (p) => { const k = dd(p, 6); return dt(p).getUTCMonth() === dt(k).getUTCMonth() ? `${dt(p).getUTCDate()}-${dataS(k)}` : `${dataS(p)} - ${dataS(k)}`; };
 
+// HIIT: 8 rund po 20 s mocno i 10 s lekko; czasy etapów są w minutach. HIIT_ETL to skrócona lista do czytania
+const HIIT_RUND = 8; const SEK = 1 / 60;
+const HIIT_ET = [['Rozgrzewka', 12, 2, 'od lekko do żwawo, pod koniec 3 krótkie przyspieszenia'], ...[...Array(HIIT_RUND)].flatMap((_, n) => [[`Runda ${n + 1} z ${HIIT_RUND}: mocno`, 20 * SEK, 4, 'najmocniej, jak umiesz w dobrej technice'], [`Runda ${n + 1} z ${HIIT_RUND}: lekko`, 10 * SEK, 1, 'kręć dalej, oddychaj']]), ['Schłodzenie', 14, 1, 'bardzo lekko, na koniec wolny oddech']];
+const HIIT_ETL = [HIIT_ET[0], [`${HIIT_RUND} razy: 20 s mocno, 10 s lekko`, 4, 4, 'zegar sam prowadzi rundy; z czasem dojdź do 10, potem 12'], HIIT_ET.at(-1)];
+CW.szyja = { nazwa: 'Szyja: nacisk dłonią', part: ['pl'], sp: 'bez sprzętu', ob: 'szyja', dawka: '2 serie po 40 sekund', opis: 'Mocna szyja trzyma głowę prosto przy komputerze i w hełmie. Głowa się nie rusza, pracuje samo napięcie.', jak: ['Usiądź prosto, broda lekko cofnięta.', 'Połóż dłoń na czole i naciskaj głową na dłoń przez 10 sekund, tak na jedną trzecią siły.', 'Tak samo z dłonią z tyłu głowy, potem z prawej i z lewej strony, po 10 sekund.', 'Oddychaj spokojnie przez cały czas.'], nie: ['nie rób mostków na głowie', 'nie ruszaj głową, gdy naciskasz', 'nie ćwicz, gdy ból schodzi do ręki albo kręci Ci się w głowie'], lz: 'Nacisk jednym palcem', tr: 'Nacisk do połowy siły', tg: ['k'] };
+
 Object.assign(T, {
-  silaB: { n: 'Siła B', r: 'sila', min: 60, f: 'kettle2', po: 'Całe ciało, inne ruchy niż w Sile A: wykrok, wyciskanie, podciąganie, tył barków, ramiona i chód z ciężarem.', cw: ['wykrok', 'podciag', 'wycisk', 'sklon', 'twarz', 'mlotek', 'farmer'] },
+  silaB: { n: 'Siła B', r: 'sila', min: 60, f: 'kettle2', po: 'Całe ciało, inne ruchy niż w Sile A: wykrok, wyciskanie, podciąganie, barki, łydki, ramiona i chód z ciężarem.', cw: ['wykrok', 'podciag', 'wycisk', 'sklon', 'wznosybok', 'twarz', 'lydkis', 'mlotek', 'farmer'] },
+  umiark: { n: 'Cardio 35 minut żwawo', r: 'mocny', min: 50, f: 'park', po: 'Jedno równe, żwawe tempo. Ciężej niż spokojny bieg, ale daleko od sprintu. Bieg, airbike albo ergometr, wybierz to, co dziś nie boli.', et: [['Rozgrzewka', 8, 1, 'trucht, krążenia bioder i ramion'], ['Żwawo i równo', 35, 3, 'tętno 141-160, mówisz tylko krótkimi zdaniami'], ['Schłodzenie', 7, 1, 'marsz, na koniec wolny oddech']] },
+  trenumiark: { n: 'Trenażer 35 minut żwawo', r: 'mocny', min: 50, f: 'szosa', po: 'Jedno równe, żwawe tempo na trenażerze. Dobre na smog, mróz i zmęczone łydki.', et: [['Rozgrzewka', 8, 1, 'lekkie przełożenie'], ['Żwawo i równo', 35, 3, 'tętno 141-160, mówisz tylko krótkimi zdaniami'], ['Schłodzenie', 7, 1, 'bardzo lekko, na koniec wolny oddech']] },
+  hiitair: { n: 'HIIT na airbike', r: 'mocny', min: 30, f: 'rower', ik: 'serce', po: '8 rund: 20 sekund bardzo mocno, 10 sekund lekko. Tętno ma dojść blisko maksimum.', etl: HIIT_ETL, et: HIIT_ET },
+  trenhiit: { n: 'HIIT na trenażerze', r: 'mocny', min: 30, f: 'szosa', po: '8 rund: 20 sekund bardzo mocno, 10 sekund lekko. Tętno ma dojść blisko maksimum.', etl: HIIT_ETL, et: HIIT_ET },
+  rece: { n: 'Ręce, łydki i szyja', r: 'sila', min: 30, f: 'kettle2', po: 'Małe mięśnie, na które w dużych treningach brakuje czasu. Ciężary lekkie, ruch powolny. Zrób to po cardio, wtedy rozgrzewki nie powtarzaj.', cw: ['mlotekw', 'trihant', 'dipy', 'lydka1', 'piszczel', 'szyja'], s: 2 },
   hyrox: { n: 'HYROX w pracy', r: 'mocny', min: 65, f: 'liny', po: 'Pół symulacji zawodów: 8 stacji jak na HYROX, ze sprzętem z pracy. Po każdej stacji 500 m biegu. Tempo równe, takie, żebyś mógł je utrzymać do końca.', et: [['Rozgrzewka', 10, 1, 'trucht 5 min, potem wymachy nóg, krążenia ramion i 10 przysiadów bez ciężaru'], ['Stacja 1: ściąganie liny', 3, 4, 'Zamiast nart. 50 razy na bramie prostymi rękami, lekko, z pracą bioder'], ['Bieg 500 m', 3, 3, 'bieżnia 1%, tempo jak na 10 km; gdy łydka marudzi, airbike 2 min'], ['Stacja 2: przysiad na suwnicy', 3, 4, 'Zamiast pchania sań. 20 razy, lekki ciężar, szybko w górę'], ['Bieg 500 m', 3, 3, 'bieżnia 1%, tempo jak na 10 km; gdy łydka marudzi, airbike 2 min'], ['Stacja 3: przyciąganie linki', 3, 4, 'Zamiast ciągnięcia sań. 25 razy do brzucha na stojąco, plecy proste'], ['Bieg 500 m', 3, 3, 'bieżnia 1%, tempo jak na 10 km; gdy łydka marudzi, airbike 2 min'], ['Stacja 4: padnij, powstań', 3, 4, 'Zamiast burpees ze skokiem. 15 razy, bez skoku w dal: wstań i zrób 2 kroki wykroku'], ['Bieg 500 m', 3, 3, 'bieżnia 1%, tempo jak na 10 km; gdy łydka marudzi, airbike 2 min'], ['Stacja 5: airbike', 3, 4, 'Zamiast wioślarza. Mocno, ale równo, ręce pracują razem z nogami'], ['Bieg 500 m', 3, 3, 'bieżnia 1%, tempo jak na 10 km; gdy łydka marudzi, airbike 2 min'], ['Stacja 6: spacer farmera', 3, 3, '4 razy po 50 m, hantle po 16 do 20 kg, barki nisko'], ['Bieg 500 m', 3, 3, 'bieżnia 1%, tempo jak na 10 km; gdy łydka marudzi, airbike 2 min'], ['Stacja 7: wykrok z hantlami', 3, 4, 'Zamiast worka. 30 kroków, hantle po 8 do 10 kg, kolano nad stopą'], ['Bieg 500 m', 3, 3, 'bieżnia 1%, tempo jak na 10 km; gdy łydka marudzi, airbike 2 min'], ['Stacja 8: przysiad z wypchnięciem', 3, 4, 'Zamiast wall balls. 30 razy, jeden hantel 8 do 10 kg oburącz przy klatce, w górze wypchnij nad głowę'], ['Schłodzenie', 9, 1, 'marsz 5 min, potem łydki, uda i klatka przy ścianie'], ] },
   hyroxkr: { n: 'HYROX krótko', r: 'mocny', min: 25, f: 'liny', po: 'Gdy mało czasu albo po krótkiej sile. 3 rundy, w każdej bieg i 3 stacje.', et: [['Rozgrzewka', 5, 1, 'trucht i krążenia ramion'], ['Runda 1', 6, 4, 'bieg 400 m, 20 razy ściąganie liny, 10 przysiadów z wypchnięciem hantla, 40 m spaceru farmera'], ['Runda 2', 6, 4, 'bieg 400 m, 20 razy ściąganie liny, 10 przysiadów z wypchnięciem hantla, 40 m spaceru farmera'], ['Runda 3', 6, 4, 'bieg 400 m, 20 razy ściąganie liny, 10 przysiadów z wypchnięciem hantla, 40 m spaceru farmera'], ['Schłodzenie', 2, 1, 'marsz i spokojny oddech'], ] },
   fbw: { n: 'FBW w pracy', r: 'sila', min: 50, f: 'kettle2', po: 'Całe ciało, inne ćwiczenia niż w Sile A i B: hantle, wyciąg i ławka. Lżej niż Siła, więcej ruchu.', cw: ['wykrokh', 'wioslohn', 'pompki', 'wejscie', 'nadglowe2', 'brprosto', 'farmer', 'robakm'] },
@@ -400,13 +411,17 @@ function w(id, min, o = {}) {
   if (b.et) { const naj = b.et.reduce((a, e, n) => (e[1] > b.et[a][1] ? n : a), 0); const st = b.et.map((e) => [...e]); const brak = min - b.min; st[naj][1] += brak; if (st[naj][1] < 6) { const s = min / b.min; b.et.forEach((e, n) => { st[n][1] = Math.max(1, Math.round(e[1] * s)); }); st[naj][1] += min - st.reduce((x, e) => x + e[1], 0); } t.et = st; }
   T[k] = t; return k;
 }
-const g20 = 'gumy'; const m10 = w('mob', 10); const LZ = { s: 2 };
+const air25 = w('airbike', 25); const g20 = 'gumy'; const m10 = w('mob', 10); const LZ = { s: 2 };
 const PLAN = [
   [['silaA'], 'fbw', 'hyroxkr'], [['spacer', m10], 'basen', m10], [[w('teren', 70)], 'trenspok', w('bieg', 30)],
   [['silaB'], 'hyrox', g20], [['trenlekko'], 'spacer', m10], [['przysp'], w('trenspok', 45), w('siladom', 20, LZ)], [[w('silaA', 45, LZ)], w('bieg', 30), g20], [['spacer'], null, m10], [[w('teren', 80)], w('trenspok', 70), w('bieg', 30)], [['silaB'], 'marsz', g20],
-  [['trenmocno'], w('trenspok', 45), w('trenlekko', 25)], [['bieg'], w('trenspok', 45), m10], [['silaA'], 'airbike', g20], [['spacer', m10], null, m10], [[w('teren', 90)], w('trenspok', 75), w('spacer', 30)], [['hyrox'], 'silaB', 'hyroxkr'], [['spacer', 'mob'], 'basen', m10],
-  [['trenmocno'], w('trenspok', 45), w('trenlekko', 25)], [['fbw'], 'silaA', 'hyroxkr'], [['spacer', 'mob'], 'trenlekko', m10], [['gory'], 'teren', w('bieg', 30)], [[w('silaB', 60, { lzej: 1 })], g20, w('spacer', 20)], [[w('trenlekko', 40)], 'basen', m10], [[w('przysp', 55)], w('trenspok', 50), w('siladom', 20, LZ)],
-  [[w('silaA', 45, LZ)], w('airbike', 30), g20], [['spacer', 'mob'], null, m10], [[w('bieg', 40)], w('trenspok', 45), w('bieg', 25)], [[w('silaB', 45, LZ)], w('marsz', 30), g20],
+  [['trenmocno'], w('trenspok', 45), w('trenlekko', 25)], [['bieg'], w('trenspok', 45), m10], [['silaA'], 'airbike', g20], [['spacer', m10], null, m10], [[w('teren', 90)], w('trenspok', 75), w('spacer', 30)],
+  // Od 2.01.2027 stały układ 21 dni: w każdym tygodniu 2 razy siła, długi spokojny, żwawe 35 minut, HIIT i dzień regeneracji
+  // Siła i HIIT wypadają na służbach co 3 dni, a HIIT zawsze co najmniej 2 dni po nogach
+  [['silaB', air25], 'fbw', g20], [[w('teren', 75)], w('trenspok', 75), w('spacer', 45)],
+  [['umiark', 'rece'], 'trenumiark', w('bieg', 30)], [['silaA', air25], 'fbw', g20], [['spacer', 'mob'], null, m10], [['trenhiit'], 'trenmocno', w('trenlekko', 25)], [['silaB', air25], 'hyrox', g20], [[w('bieg', 50)], 'trenspok', m10], [[w('teren', 85)], 'gory', w('trenspok', 60)],
+  [['silaA', air25], 'fbw', g20], [['spacer', 'mob'], 'basen', m10], [[w('teren', 85)], w('trenspok', 80), w('bieg', 30)], [['hiitair'], 'hyroxkr', g20], [[w('bieg', 50)], w('trenspok', 50), m10], [['trenumiark', 'rece'], 'umiark', w('trenlekko', 25)], [['silaB', air25], 'hyrox', g20],
+  [['spacer', 'mob'], null, m10], [['umiark', 'rece'], 'trenumiark', w('bieg', 30)], [['silaA', air25], 'fbw', g20], [[w('trenspok', 50)], w('bieg', 50), m10], [['trenhiit'], 'trenmocno', w('trenlekko', 25)],
 ];
 // Po 28 dniach powtarzają się ostatnie 3 tygodnie: zgadzają się i służby, i dni tygodnia
 const KAL = {}; const CYKL = 21; const KONIEC_PLANU = dd(DZIS > PLAN_OD ? DZIS : PLAN_OD, 27);
@@ -417,8 +432,9 @@ let wybr = DZIS; let tydz = ponD(DZIS); let widok = 'tydzien'; let msc = DZIS.sl
 
 // Siła z suwnicą tylko w pracy, las i trenażer tylko w wolne
 const SILA_PRACA = ['silaA', 'silaB', 'fbw', 'hyrox', 'hyroxkr'];
-const wPracy = ['silaA', 'silaB', 'fbw', 'hyrox', 'hyroxkr', 'airbike', 'marsz', 'gumy', 'bieg', 'mob', 'spacer'];
-function dopasuj(d) { d.p = d.p.map((id) => { const b = T[id].baz || id; if (!d.sl && SILA_PRACA.includes(b)) { return 'siladom'; } if (d.sl && !wPracy.includes(b)) { return T[id].r === 'sila' ? 'silaA' : 'marsz'; } return id; }); }
+const wPracy = ['silaA', 'silaB', 'fbw', 'hyrox', 'hyroxkr', 'umiark', 'hiitair', 'rece', 'airbike', 'marsz', 'gumy', 'bieg', 'mob', 'spacer'];
+const NA_DOM = { hiitair: 'trenhiit' }; const NA_PRACE = { trenhiit: 'hiitair', trenumiark: 'umiark' };
+function dopasuj(d) { d.p = d.p.map((id) => { const b = T[id].baz || id; const na = (d.sl ? NA_PRACE : NA_DOM)[b]; if (na) { return na; } if (!d.sl && b === 'airbike') { return w('trenspok', Math.max(30, T[id].min)); } if (!d.sl && SILA_PRACA.includes(b)) { return 'siladom'; } if (d.sl && !wPracy.includes(b)) { return T[id].r === 'sila' ? 'silaA' : 'marsz'; } return id; }); }
 function zamienDni(a, b) { const x = KAL[a]; const y = KAL[b]; if (!x || !y || a === b) { return; } ['p', 'z', 'k'].forEach((q) => { [x[q], y[q]] = [y[q], x[q]]; }); dopasuj(x); dopasuj(y); wybr = b; tydz = ponD(b); odswiez(); }
 function odswiez() { if ($('#kal').innerHTML) { rysujK(); } rysuj(true); }
 
@@ -435,11 +451,11 @@ const ptak = `<span class="pt" role="img" aria-label="Zrobione">${i('ok', 15)}</
 function rozpiska(id) {
   const t = T[id];
   const st = (l) => l.map(([a, b, c]) => `<div class="rw"><span>${a}${c ? `<small>${c}</small>` : ''}</span><b>${b}</b></div>`).join('');
-  if (!t.cw) { return st(t.et.map((e) => [e[0], `${e[1]} min`, e[3]])); }
+  if (!t.cw) { return st((t.etl || t.et).map((e) => [e[0], `${e[1]} min`, e[3]])); }
   const cw = t.cw.map((c) => `<button class="rw" data-a="cwk" data-id="${c}"><span>${CW[c].nazwa}<small>${maKg(c) ? kgS(t, c) : CW[c].sp}${naKazda(c)}</small><small class="akw">W przerwach: ${[0, 1].map((n) => CW[wypelniacz(c, n)].nazwa.toLowerCase()).join(' albo ')}</small></span><b>${ileS(t, c)}</b></button>`).join(''); if (t.r === 'mob') { return cw; }
-  return `<h4>Rozgrzewka, 8 minut</h4>${st([['Szybki marsz lub airbike', '4 min'], ['Koci grzbiet', '8 razy'], ['Wykrok z ręką w górze', '5 na stronę'], ['Przysiad i wspięcie na palce', '10 razy']])}
-  <h4>Część główna, przerwy 75 sekund</h4><p class="m" style="font-size:15px;margin:-2px 0 8px">Przerwy to active rest: przez pierwsze 30 sekund robisz proste ćwiczenie mobilności, aktywacji bioder, otwierania klatki albo core, nie siłowe. Potem spokojny oddech i kolejna seria.</p>${cw}
-  <p class="m" style="font-size:14px;margin-top:8px">Pierwsze ciężary to propozycja. Popraw je w trakcie treningu, kolejne policzę z Twoich wyników.</p><h4>Schłodzenie, 5 minut</h4>${st([['Rozciąganie czwórki', '1 min na stronę'], ['Wykrok na kolanie', '1 min na stronę']])}`;
+  return `<h4>Rozgrzewka, 10 minut</h4>${st([['Szybki marsz lub airbike', '6 min'], ['Koci grzbiet', '8 razy'], ['Wykrok z ręką w górze', '5 na stronę'], ['Przysiad i wspięcie na palce', '10 razy']])}
+  <h4>Część główna</h4><p class="m" style="font-size:15px;margin:-2px 0 8px">${fazaOpis()}</p><p class="m" style="font-size:15px;margin:-2px 0 8px">Przerwy to active rest: przez pierwsze 30 sekund robisz proste ćwiczenie mobilności, aktywacji bioder, otwierania klatki albo core, nie siłowe. Potem dwa wdechy nosem, jeden po drugim, i długi wydech ustami.</p>${cw}
+  <p class="m" style="font-size:14px;margin-top:8px">Pierwsze ciężary to propozycja. Popraw je w trakcie treningu, kolejne policzę z Twoich wyników.</p><h4>Schłodzenie, 8 minut</h4>${st([['Rozciąganie czwórki', '1 min na stronę'], ['Wykrok na kolanie', '1 min na stronę'], ['Wolny oddech', '4 min']])}`;
 }
 // Cały dzień: plan, wykonanie, zamienniki, przenoszenie
 function dzienH(iso) {
@@ -811,7 +827,7 @@ E.trening = (id) => {
   const t = T[id]; const dod = jestDod().filter((c) => !(t.cw || []).includes(c)); const s = t.cw ? t.cw.reduce((a, c) => a + serie(c, t.s || 0, t).ile, 0) : 0; const pr = propozycje(id); const ur = id.startsWith('uraz_');
   return `<div class="s" style="padding-top:0"><div class="kt ${t.mono ? 'mono na' : 'cien'}" style="height:250px;border-radius:0 0 26px 26px;margin:0 -16px 18px;width:auto"><img src="${FOTO[t.f] || FOTO.laka}" alt="" ${t.mono ? 'style="top:-6px;height:200px"' : ''}><div class="tr" style="padding:54px 20px 20px"><div class="w mz"><button class="ko" data-a="wroc" aria-label="Wróć">${i('wst')}</button><button class="ko" data-a="idz" data-id="wybor" aria-label="Zamień">${i('zam')}</button></div><div><div class="h" style="font-size:${t.n.length > 18 ? 32 : 42}px">${t.n}</div><p style="font-weight:600;margin-top:8px">${t.po}</p></div></div></div>
   <div class="ka"><div class="w" style="gap:22px;margin-bottom:12px">${[[hm(t.min), 'h'], [pktPlan(id), 'pkt'], ...(t.cw ? [[t.cw.length, naSl(t.cw.length, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')], [s, naSl(s, 'seria', 'serie', 'serii')]] : [])].map(([a, b]) => `<span><b class="dl" style="font-size:30px;line-height:1">${a}</b> ${b}</span>`).join('')}</div>${profil(id, 'du')}</div><div class="w" style="gap:8px"><button class="cz kol" data-a="start" data-id="${id}">${i('gra', 22)}Zaczynam</button>${ur ? '' : `<button class="ko" style="width:54px;height:54px" data-a="odloz" aria-label="Odłóż">${i('odl')}</button>`}</div>
-  ${t.cw ? `${t.r === 'mob' ? '' : '<div class="h h2">Rozgrzewka, 8 minut</div><div class="rz lew"><span class="sr"><b>Szybki marsz lub airbike, 4 min</b><span class="m">Potem koci grzbiet, wykrok z ręką w górze, przysiad i wspięcie na palce</span></span></div>'}<div class="h h2">${t.r === 'mob' ? 'Ćwiczenia' : 'Część główna'}</div>${t.r === 'mob' ? '' : '<p class="m" style="margin:-4px 4px 12px">Przerwy to active rest: przez pierwsze 30 sekund robisz proste ćwiczenie mobilności, aktywacji bioder, otwierania klatki albo core, nie siłowe. Potem spokojny oddech i kolejna seria.</p>'}${t.cw.map((c) => wCw(c, t.daw ? t.daw[c] : `${ileS(t, c)}${maKg(c) ? `, ${kgS(t, c)}` : ''}${naKazda(c)}`) + (t.r === 'mob' ? '' : `<p class="akw">W przerwach: ${[0, 1].map((n) => CW[wypelniacz(c, n)].nazwa.toLowerCase()).join(' albo ')}</p>`)).join('')}${t.r === 'mob' ? '' : '<div class="h h2">Schłodzenie, 5 minut</div><div class="rz lew"><span class="sr"><b>Czwórka i wykrok na kolanie</b><span class="m">Po minucie na stronę, spokojny oddech</span></span></div>'}` : `<div class="h h2">Przebieg</div>${t.et.map((e) => `<div class="rz lew" style="min-height:64px"><b class="num" style="font-size:26px;min-width:48px;color:var(--akc)">${e[1]}</b><span class="sr"><b>${e[0]}</b>${e[3] ? `<span class="m">${e[3]}</span>` : ''}</span></div>`).join('')}`}
+  ${t.cw ? `${t.r === 'mob' ? '' : '<div class="h h2">Rozgrzewka, 10 minut</div><div class="rz lew"><span class="sr"><b>Szybki marsz lub airbike, 6 min</b><span class="m">Potem koci grzbiet, wykrok z ręką w górze, przysiad i wspięcie na palce</span></span></div>'}<div class="h h2">${t.r === 'mob' ? 'Ćwiczenia' : 'Część główna'}</div>${t.r === 'mob' ? '' : '<p class="m" style="margin:-4px 4px 12px">Przerwy to active rest: przez pierwsze 30 sekund robisz proste ćwiczenie mobilności, aktywacji bioder, otwierania klatki albo core, nie siłowe. Potem dwa wdechy nosem, jeden po drugim, i długi wydech ustami.</p>'}${t.cw.map((c) => wCw(c, t.daw ? t.daw[c] : `${ileS(t, c)}${maKg(c) ? `, ${kgS(t, c)}` : ''}${naKazda(c)}`) + (t.r === 'mob' ? '' : `<p class="akw">W przerwach: ${[0, 1].map((n) => CW[wypelniacz(c, n)].nazwa.toLowerCase()).join(' albo ')}</p>`)).join('')}${t.r === 'mob' ? '' : '<div class="h h2">Schłodzenie, 8 minut</div><div class="rz lew"><span class="sr"><b>Czwórka, wykrok na kolanie i wolny oddech</b><span class="m">Rozciąganie po minucie na stronę, potem 4 minuty oddechu</span></span></div>'}` : `<div class="h h2">Przebieg</div>${(t.etl || t.et).map((e) => `<div class="rz lew" style="min-height:64px"><b class="num" style="font-size:26px;min-width:48px;color:var(--akc)">${e[1]}</b><span class="sr"><b>${e[0]}</b>${e[3] ? `<span class="m">${e[3]}</span>` : ''}</span></div>`).join('')}`}
   ${ur ? '' : `<div class="h h2">Dorzuć coś innego</div>${pr.map(wDod).join('')}${dod.filter((c) => !pr.some((x) => x[0] === c)).map((c) => wDod([c, 'Dodane przez Ciebie'])).join('')}<button class="zm" data-a="idz" data-id="baza"><span>Wybierz z całej bazy</span>${i('dal', 20)}</button>`}</div>`;
 };
 
@@ -923,7 +939,7 @@ Object.assign(AK, {
   odh: (d) => { if (odh.has(d)) { odh.delete(d); } else { odh.add(d); } zapUst('zakupy', { od: DZIS, l: [...odh] }); rysuj(true); }, lod: (d) => { if (lod.has(d)) { lod.delete(d); } else { lod.add(d); } zapUst('lodowka', { l: [...lod] }); rysuj(true); },
   zapisz: (d) => { if (zapisane.has(d)) { zapisane.delete(d); } else { zapisane.add(d); } zapUst('karty', { l: [...zapisane] }); rysuj(true); },
   odliczS: () => { let s = sesja.pow; const e = document.querySelector('.odl'); if (zeg) { stopZ(); rysuj(true); return; } const kon = Date.now() + s * 1000; const t = () => { s = Math.ceil((kon - Date.now()) / 1000); const c = $('.czasS'); if (!c) { stopZ(); return; } if (s <= 0) { stopZ(); AK.zrob(); return; } c.textContent = s; }; e.textContent = 'Zatrzymaj'; zeg = setInterval(t, 200); },
-  zrob: () => { stopZ(); const wyn = sesja.wyn[sesja.nr]; wyn.push([sesja.pow, sesja.kg]); const krotka = T[sesja.id].r === 'mob' || (!sesja.poEt && !T[sesja.id].cw); if (wyn.length >= planS().ile) { if (sesja.nr + 1 >= sesja.cw.length) { zamien('koniec'); return; } sesja.nr += 1; ustaw(); } sesja.pauza = false; ruszZ(krotka ? 15 : 75, () => zamien('seria')); zamien('przerwa'); },
+  zrob: () => { stopZ(); const wyn = sesja.wyn[sesja.nr]; wyn.push([sesja.pow, sesja.kg]); const zr = sesja.cw[sesja.nr]; const krotka = T[sesja.id].r === 'mob' || (!sesja.poEt && !T[sesja.id].cw); if (wyn.length >= planS().ile) { if (sesja.nr + 1 >= sesja.cw.length) { zamien('koniec'); return; } sesja.nr += 1; ustaw(); } sesja.pauza = false; ruszZ(krotka ? 15 : przerwaPo(zr), () => zamien('seria')); zamien('przerwa'); },
   zamcw: () => { const c = sesja.cw[sesja.nr]; const l = Object.keys(CW).filter((x) => !sesja.cw.includes(x) && CW[x].part[0] === CW[c].part[0] && pasujeM(x, naSluzbie())).sort((a, b) => Number(/^(m|s|o)$/.test(CW[a].tg[0])) - Number(/^(m|s|o)$/.test(CW[b].tg[0]))).slice(0, 10); arkusz(`<div class="h" style="font-size:26px;margin:0 4px 14px">Zamień ćwiczenie</div>${l.map((x) => `<button class="rz" data-a="wstcw" data-id="${x}">${obrazCw(x)}<span class="sr"><b>${CW[x].nazwa}</b><span class="m">${CW[x].dawka}</span></span></button>`).join('')}<button class="zm" data-a="pomincw"><span>Pomiń to ćwiczenie</span></button>`); },
   pomincw: () => { zamA(); stopZ(); if (sesja.nr + 1 >= sesja.cw.length) { zamien('koniec'); return; } sesja.nr += 1; ustaw(); zamien('seria'); },
   zakoncz: () => arkusz(`<div class="h" style="font-size:26px;margin:0 4px 14px">Kończysz?</div><button class="zm" data-a="dokonca"><span>Zakończ i zapisz to, co zrobiłem</span></button><button class="zm" data-a="potem"><span>Wrócę do niego później</span></button><button class="zm" data-a="zamark"><span>Ćwiczę dalej</span></button>`), dokonca: () => { zamA(); stopZ(); zamien('koniec'); }, potem: () => { zapTrwa(stos.at(-1)[0]); zamA(); stopZ(); sesja = null; stos = [['dzis']]; rysuj(); }, porzuc: () => { stopZ(); czyscTrwa(); sesja = null; stos = [['dzis']]; rysuj(); },
@@ -1868,6 +1884,7 @@ const TESTY = [
   { k: 'przysiad', n: 'Głęboki przysiad', j: 's', cel: 30, kor: 'glebokip', jak: 'Stopy na szerokość bioder, pięty na ziemi. Zejdź jak najniżej i trzymaj, najdłużej 60 sekund.' },
   { k: 'noga', n: 'Jedna noga, oczy zamknięte', j: 's', cel: 20, st: 1, kor: 'rowno', jak: 'Ręce na biodrach, zamknij oczy. Czas kończy się, gdy druga stopa dotknie ziemi albo stopa podporowa się przesunie.' },
   { k: 'lydka', n: 'Wspięcia na palce jedną nogą', j: 'razy', cel: 25, st: 1, kor: 'lydka1', jak: 'Na jednej nodze, palcem ręki trzymaj się ściany. Wspinaj się wysoko w rytmie raz na sekundę, aż do zmęczenia.' },
+  { k: 'zwis', n: 'Zwis na drążku', j: 's', cel: 60, kor: 'farmer', jak: 'Złap drążek mocno na szerokość barków i wisz na prostych rękach. Gdy boli łokieć albo bark, zostaw puste pole.' },
   { k: 'deska', n: 'Deska bokiem', j: 's', cel: 60, st: 1, kor: 'deskab', jak: 'Na łokciu i boku stopy, biodra w linii z barkami. Trzymaj, aż biodra zaczną opadać.' },
 ];
 const testyL = () => ust('testy', { l: [] }).l;
@@ -1879,7 +1896,7 @@ function testyKarta() {
   const wiersz2 = (t) => { const v = w ? wynT(w, t) : []; const pv = p ? wynT(p, t) : []; const r = v.length && pv.length ? Math.min(...v.map(Number)) - Math.min(...pv.map(Number)) : null; const ok = v.length && !slabe(w).includes(t);
     return `<div class="rg"><span><b>${t.n}</b><small>cel ${t.cel} ${t.j}${t.st ? ' na każdą stronę' : ''}</small></span><span style="text-align:right"><b class="dl">${v.length ? v.join(' / ') : '-'}</b>${r ? `<br><small class="${r > 0 ? 'lepiej' : 'gorzej'}">${r > 0 ? '+' : ''}${prz(r)} od ostatniego</small>` : v.length ? `<br><small class="${ok ? 'lepiej' : 'gorzej'}">${ok ? 'dobrze' : 'do poprawy'}</small>` : ''}</span></div>`; };
   const sl = w ? slabe(w) : [];
-  return `<div class="ka"><h3>Testy sprawności<button data-a="testy">${w ? 'Nowy test' : 'Zrób test'}</button></h3>${w ? `<p class="m" style="margin:0 0 6px">Ostatnio ${dataK(w.d)}${testNaCzas() ? ', czas na kolejny' : `, następny za ${DNI_TESTU + odKiedy(w.d)} dni`}.</p>${TESTY.map(wiersz2).join('')}${sl.length ? `<p style="margin-top:10px">Do każdego treningu siły dokładam: ${sl.slice(0, MAX_KOREKT).map((t) => CW[t.kor].nazwa.toLowerCase()).join(' i ')}.</p>` : ''}` : '<p>Pięć prostych prób, razem 15 minut. Powtarzamy je co 8 tygodni i od razu widać, czy nogi, stopy i tułów są sprawniejsze. Słabą stronę dokładam do treningów siły.</p>'}</div>`;
+  return `<div class="ka"><h3>Testy sprawności<button data-a="testy">${w ? 'Nowy test' : 'Zrób test'}</button></h3>${w ? `<p class="m" style="margin:0 0 6px">Ostatnio ${dataK(w.d)}${testNaCzas() ? ', czas na kolejny' : `, następny za ${DNI_TESTU + odKiedy(w.d)} dni`}.</p>${TESTY.map(wiersz2).join('')}${sl.length ? `<p style="margin-top:10px">Do każdego treningu siły dokładam: ${sl.slice(0, MAX_KOREKT).map((t) => CW[t.kor].nazwa.toLowerCase()).join(' i ')}.</p>` : ''}` : '<p>Sześć prostych prób, razem 15 minut. Powtarzamy je co 8 tygodni i od razu widać, czy nogi, stopy i tułów są sprawniejsze. Słabą stronę dokładam do treningów siły.</p>'}</div>`;
 }
 E.testy = () => `<div class="s">${gora('Testy sprawności')}<p class="m" style="margin:0 4px 14px">Zrób je po krótkiej rozgrzewce, w butach albo boso, zawsze tak samo. Wpisz to, co masz. Pola możesz zostawić puste.</p><form data-f="testy">${TESTY.map((t) => `<div class="ka"><h3>${t.n}</h3><p class="m" style="margin:0 0 12px">${t.jak} Cel: ${t.cel} ${t.j}.</p><div class="w" style="gap:12px">${(t.st ? [['L', 'Lewa'], ['P', 'Prawa']] : [['', 'Wynik']]).map(([s, n]) => `<label style="flex:1"><span class="m" style="display:block;font-size:14px;margin-bottom:4px">${n}, ${t.j}</span><input class="inp" name="${t.k}${s}" type="number" inputmode="decimal" min="0" max="300" step="0.5"></label>`).join('')}</div></div>`).join('')}<button class="cz kol" type="submit">Zapisz wyniki</button></form></div>`;
 FORMY.testy = (f) => { const w = { d: DZIS }; TESTY.forEach((t) => { (t.st ? [t.k + 'L', t.k + 'P'] : [t.k]).forEach((k) => { const v = f.get(k); if (v !== '' && v !== null) { w[k] = Number(String(v).replace(',', '.')); } }); }); if (Object.keys(w).length < 2) { return false; } zapUst('testy', { l: [w, ...testyL().filter((x) => x.d !== DZIS)] }); komunikat('Wyniki zapisane'); stos = [['postepy']]; return true; };
@@ -2334,7 +2351,7 @@ Object.assign(AK, {
 function domowe(id) {
   const t = T[id];
   if (t.r === 'sila') { return ['siladom', 'gumycale', 'tulow']; }
-  if (t.r === 'mocny') { return ['trenmocno', 'siladom', 'tulow']; }
+  if (t.r === 'mocny') { return [id === 'umiark' ? 'umiark' : 'trenhiit', 'siladom', 'tulow']; }
   if (t.r === 'mob') { return ['biodra', 'spacer', 'mob']; }
   return [w('trenspok', Math.max(30, Math.min(60, t.min))), 'siladom', 'mob'];
 }
@@ -3157,6 +3174,7 @@ function odpuscTekst() {
 
 // Bardzo lekkie rzeczy na taki dzień. lez: można też przy początku infekcji
 const NOC_RZECZY = [
+  { id: 'l-nsdr', n: 'Odpoczynek bez snu', m: 20, lez: 1, o: 'Leżysz i nic nie robisz, ale nie musisz zasnąć. Huberman robi tak po krótkiej nocy i często dopiero wtedy decyduje, czy trenować.', k: ['Połóż się na plecach w ciemnym, cichym pokoju i nastaw budzik na 20 minut.', 'Oddychaj nosem, wydech dłuższy od wdechu.', 'Przechodź uwagą po ciele od stóp do czoła i w każdym miejscu rozluźniaj mięśnie.', 'Jeśli zaśniesz, też dobrze. Po budziku posiedź minutę, zanim wstaniesz.'], x: 'Nie rób tego późnym popołudniem dłużej niż 30 minut, bo wieczorem trudniej będzie zasnąć.' },
   { id: 'l-sciana', n: 'Nogi na ścianie', m: 8, lez: 1, o: 'Odciąża nogi i dół pleców. Nic nie musisz robić, tylko leżeć.', k: ['Usiądź bokiem przy ścianie, połóż się i oprzyj o nią nogi.', 'Odsuń biodra od ściany tyle, żeby nie ciągnęło pod kolanami.', 'Ręce połóż luźno wzdłuż ciała i oddychaj nosem.', 'Zejdź przez bok i posiedź chwilę, zanim wstaniesz.'], x: 'Gdy drętwieją Ci stopy, zejdź wcześniej.' },
   { id: 'l-balon', n: 'Balon nie może spaść', m: 5, o: 'Zabawa na koordynację, prawie bez wysiłku.', k: ['Nadmuchaj balon i podbijaj go jak najlżej.', 'Zmieniaj: prawa ręka, lewa ręka, łokieć, kolano.', 'Potem usiądź na krześle i spróbuj samymi stopami.', 'Na koniec podbijaj dwoma palcami, jak najwolniej.'], x: 'Odsuń stolik. Balon może spaść, nie rzucaj się za nim.' },
   { id: 'l-ksiazka', n: 'Książka na brzuchu', m: 5, lez: 1, o: 'Spokojny oddech, przy którym od razu widzisz, czy pracuje przepona.', k: ['Połóż się na plecach, ugnij kolana, stopy oprzyj na podłodze.', 'Połóż na brzuchu lekką książkę.', 'Wdech nosem przez 4 sekundy, książka jedzie w górę.', 'Wydech przez 6 sekund, książka powoli opada.'], x: 'Nie nabieraj powietrza na siłę. Gdy zakręci Ci się w głowie, wróć do zwykłego oddechu.' },
@@ -3746,5 +3764,153 @@ AK.zefoto = (id) => {
   t.addEventListener('touchmove', (e) => { e.preventDefault(); if (e.touches.length === 2) { sk = Math.min(ZE.powiekszenie, Math.max(1, (sk0 * ile(e.touches)) / odl)); ust2(); return; } if (sk === 1) { return; } x = e.touches[0].clientX - cx; y = e.touches[0].clientY - cy; ust2(); }, { passive: false });
   t.addEventListener('touchend', (e) => { if (e.touches.length === 1) { chwyt(e.touches[0]); } });
 };
+
+// ===== Zasady treningu według Foundational Fitness Protocol (A. Huberman), dopasowane do służb co 3 dni =====
+
+// ----- Miesiąc cięższy i lżejszy: parzyste miesiące ciężej, nieparzyste lżej -----
+const GLOWNE = { przysiad: '', wioslo: '', wycishl: '', mostek: '', wykrok: ' na nogę', podciag: '', wycisk: '' };
+const FAZY = {
+  ciezka: { n: 'cięższy', pow: 6, zakres: '4-8', przerwa: 120, min: 75, opis: 'Miesiąc cięższy: w głównych ćwiczeniach 3 serie po 6 i 2 minuty przerwy, w pozostałych 90 sekund. Kończ serię, gdy zostają Ci 2 powtórzenia w zapasie.', mysl: 'Myśl o przesunięciu ciężaru. Chwyć mocno, napnij brzuch i dopiero rusz.' },
+  lzejsza: { n: 'lżejszy', pow: 10, zakres: '8-15', przerwa: 90, min: 65, opis: 'Miesiąc lżejszy: w głównych ćwiczeniach 3 serie po 10 i 90 sekund przerwy. Kończ serię, gdy zostają Ci 2 powtórzenia w zapasie.', mysl: 'Myśl o mięśniu, który pracuje, i opuszczaj ciężar powoli.' },
+};
+const PRZERWA_INNE = 90; const PRZERWA_KROTKA = 60; const KROTKO_PO = ['pogo', 'pallof', 'szyja', 'piszczel'];
+const fazaM = (iso) => (Number(iso.slice(5, 7)) % 2 ? 'lzejsza' : 'ciezka');
+const fazaT = () => FAZY[fazaM(DZIS)];
+const fazaOpis = () => `${fazaT().opis} ${fazaT().mysl}`;
+function przerwaPo(c) { if (KROTKO_PO.includes(c) || (sesja && sesja.id === 'rece')) { return PRZERWA_KROTKA; } return c in GLOWNE ? fazaT().przerwa : PRZERWA_INNE; }
+
+Object.entries(GLOWNE).forEach(([c, kon]) => { CW[c].dawka = `3 serie po ${fazaT().pow}${kon}`; });
+Object.assign(CW.lydki, { dawka: '2 serie po 12-15' }); Object.assign(CW.lydkis, { dawka: '2 serie po 12-15' }); Object.assign(CW.brtri, { dawka: '2 serie po 12' }); Object.assign(CW.farmer, { dawka: '3 serie po 40 sekund' });
+['silaA', 'silaB'].forEach((id) => { T[id].min = fazaT().min; });
+
+// Przy zmianie miesiąca zmienia się liczba powtórzeń, więc proponowany ciężar też. Przykład: 50 kg po 10 razy, potem 55 kg po 6 razy
+const KG_W_GORE = 1.1; const KG_W_DOL = 0.9;
+const prStKg = wczytajKg; wczytajKg = function () {
+  prStKg(); const l = Magazyn.lista('ciezar'); const f = fazaM(DZIS);
+  Object.keys(GLOWNE).forEach((c) => { const o = l.find((x) => x.dane.cw === c); if (o && KG[c] && fazaM(o.data) !== f) { KG[c] = Math.round((KG[c] * (f === 'ciezka' ? KG_W_GORE : KG_W_DOL)) / 2.5) * 2.5; } });
+};
+wczytajKg();
+
+// ----- Wolny oddech na koniec każdego treningu -----
+const ODDECH_S = 240; const WDECH_S = 4; const WYDECH_S = 6;
+let oddech = null;
+const oddKarta = () => `<div class="ka odd"><h3>4 minuty wolnego oddechu</h3><p>Zrób to teraz, na siedząco albo na leżąco. Wdech nosem przez 4 sekundy, wydech przez 6.</p><button class="cz" data-a="oddech"><b id="oddt">Zaczynam</b></button></div>`;
+AK.oddech = () => {
+  if (oddech) { clearInterval(oddech); oddech = null; $('#oddt').textContent = 'Zaczynam'; return; }
+  const od = Date.now();
+  const krok = () => {
+    const s = Math.floor((Date.now() - od) / 1000); const e = $('#oddt');
+    if (!e || s >= ODDECH_S) { clearInterval(oddech); oddech = null; if (e) { e.textContent = 'Zrobione'; } return; }
+    e.textContent = `${s % (WDECH_S + WYDECH_S) < WDECH_S ? 'Wdech' : 'Wydech'}, zostało ${naMin(ODDECH_S - s)}`;
+  };
+  oddech = setInterval(krok, 250); krok();
+};
+const prStKon = E.koniec; E.koniec = () => { clearInterval(oddech); oddech = null; const h = prStKon(); return T[sesja.id].r === 'mob' ? h : h.replace('<div class="ka">', (x) => `${oddKarta()}${x}`); };
+
+// ----- Tydzień: minuty spokojnej wytrzymałości, żwawe cardio i HIIT, liczone z tętna -----
+const SPOK_CEL = 180; const SPOK_OD = 0.6; const SPOK_DO = 0.76; const ZWAWO_DO = 0.9; const HIIT_MAKS = 0.92; const ZWAWO_MIN = 25;
+const WYDOLN = ['bieg', 'rower', 'gory', 'woda', 'serce'];
+function tydzCardio(dni) {
+  const mx = DANE.TETNO.maksymalne; const g = dni.flatMap((x) => GDN[x] || []).filter((x) => WYDOLN.includes(x.ik));
+  const hiit = g.filter((x) => /HIIT/.test(x.n) || x.hm >= mx * HIIT_MAKS);
+  const zwawo = g.filter((x) => !hiit.includes(x) && (/35 minut żwawo/.test(x.n) || (x.min >= ZWAWO_MIN && x.hr > mx * SPOK_DO && x.hr <= mx * ZWAWO_DO)));
+  // Bez tętna (na przykład jazda ze Zwifta) liczy się trening opisany jako spokojny
+  const spok = g.filter((x) => !hiit.includes(x) && !zwawo.includes(x) && (x.hr ? x.hr >= mx * SPOK_OD && x.hr <= mx * SPOK_DO : ['baza', 'dlugi'].includes(x.rola)));
+  return { spok: spok.reduce((s, x) => s + x.min, 0), zwawo: zwawo.length, hiit: hiit.length };
+}
+const prStCele = cele; cele = function () {
+  const p = ponD(DZIS); const t = tydzCardio([...Array(7)].map((_, n) => dd(p, n)));
+  const c = (n, a, b, u) => `<div class="cel"><span>${n}</span><div class="dl">${a} z ${b}</div><div class="pa"><i class="${u >= 1 ? 'g' : ''}" style="width:${Math.min(100, u * 100)}%"></i></div></div>`;
+  return prStCele().replace('<div class="cel"><span>Długi spokojny trening', (x) => `${c('Spokojna wytrzymałość', hm(t.spok), hm(SPOK_CEL), t.spok / SPOK_CEL)}${c('Żwawe 35 minut', Math.min(1, t.zwawo), 1, t.zwawo)}${c('HIIT', Math.min(1, t.hiit), 1, t.hiit)}${x}`);
+};
+
+// ----- Powrót po chorobie albo po tygodniu bez ruchu -----
+const PRZERWA_DNI = 7; const CHOROBA_OKNO = 7;
+function powrotKarta() {
+  const choroba = Object.entries(bezDni()).some(([iso, w]) => iso < DZIS && iso >= dd(DZIS, -CHOROBA_OKNO) && /chor|infek|przezięb/i.test(w || ''));
+  const ost = Object.keys(GDN).filter((x) => x < DZIS).sort().at(-1); const pusto = ost && ost <= dd(DZIS, -PRZERWA_DNI - 1);
+  if (!choroba && !pusto) { return ''; }
+  return `<div class="ka uwg"><h3>Spokojny powrót</h3><p>${choroba ? 'Trenuj dopiero wtedy, gdy objawy całkiem miną.' : 'Masz za sobą ponad tydzień bez treningu.'} Zacznij od połowy serii i krótszych biegów, bez HIIT. Do pełnych treningów wróć w ciągu tygodnia albo dwóch.</p></div>`;
+}
+const prStDzis = E.dzis; E.dzis = () => { const k = powrotKarta(); return k ? prStDzis().replace('<div class="ka najb">', (x) => `${k}${x}`) : prStDzis(); };
+
+// ----- Ekran „Zasady treningu” -----
+const YT26 = 'https://youtu.be/LGcT228mV1Y'; const YT22 = 'https://youtu.be/q1Ss8sTbFBY';
+const zr26 = (m, s) => `<a href="${YT26}?t=${m * 60 + s}" target="_blank" rel="noopener">2026, ${m}:${String(s).padStart(2, '0')}</a>`;
+const zr22 = (g, m, s) => `<a href="${YT22}?t=${g * 3600 + m * 60 + s}" target="_blank" rel="noopener">2022, ${g ? `${g}:${String(m).padStart(2, '0')}` : m}:${String(s).padStart(2, '0')}</a>`;
+const PR_TYDZ = [
+  ['2 razy', 'Siła A i Siła B', 'Na służbie, całe ciało, 10 minut rozgrzewki i 50-60 minut pracy. Potem 25 minut spokojnego airbike, jeśli służba pozwala.'],
+  ['1 raz', 'Długi spokojny wysiłek', '75-85 minut: las, bieg, trenażer albo góry. Możesz rozmawiać pełnymi zdaniami, oddychasz nosem, gdy się da.'],
+  ['1 raz', 'Żwawe 35 minut', 'Jedno równe tempo, około 75-80% tego, na co Cię stać. Mówisz tylko krótkimi zdaniami.'],
+  ['1 raz', 'HIIT', '8 rund: 20 sekund bardzo mocno, 10 sekund lekko. Najlepiej airbike albo trenażer.'],
+  ['1 raz', 'Ręce, łydki i szyja', '30 minut w domu, po żwawym cardio.'],
+  ['1 raz', 'Regeneracja', 'Spacer i mobilność, bez siły i bez mocnego cardio.'],
+  ['Razem', 'Co najmniej 3 godziny spokojnej wytrzymałości', 'Liczę je z tętna w Fundamentach tygodnia.'],
+];
+const PR_ZASADY = [
+  ['Każdy trening ma jeden cel', 'W ciągu tygodnia ma się zmieścić wszystko, ale jednego dnia pracujesz nad jednym.', () => zr26(1, 30)],
+  ['Dwa ćwiczenia na każdą partię', 'Jedno obciąża mięsień rozciągnięty, na przykład wspięcia na stojąco. Drugie skrócony, na przykład wspięcia na siedząco. Są rozłożone na Siłę A, Siłę B i trening rąk.', () => zr22(0, 43, 0)],
+  ['Miesiąc ciężej, miesiąc lżej', 'Ciężej: 4-8 powtórzeń, 3-4 serie, 2-4 minuty przerwy. Lżej: 8-15 powtórzeń, 2-3 serie, około 90 sekund przerwy.', () => zr26(9, 30)],
+  ['Najwyżej 75 minut siły', '10 minut rozgrzewki i 50-60 minut pracy. Telefon odłóż, przerw nie przeciągaj.', () => zr26(7, 30)],
+  ['Zapas w większości serii', 'Huberman robi do upadku około 30% serii. Tutaj zostawiasz 2 powtórzenia w zapasie.', () => zr22(1, 41, 30)],
+  ['Ćwiczenie ma być bezpieczne', 'Wybieraj ruchy, które robisz dobrze w pełnym zakresie. On sam nie robi przysiadów ani martwego ciągu ze sztangą.', () => zr22(0, 42, 0)],
+  ['HIIT nigdy dzień po nogach', 'Między nogami a HIIT mają być 2-3 dni.', () => zr26(32, 0)],
+  ['Sprint na 95%', 'W biegu nie idź na całość, bo łatwo o uraz. Na airbike możesz.', () => zr22(1, 21, 30)],
+  ['Uspokój się między seriami', 'Dwa wdechy nosem, jeden po drugim, potem długi wydech ustami. Rozluźnij dłonie i brzuch.', () => zr22(1, 34, 0)],
+  ['Mocny chwyt przed ruchem', 'Ściśnij ciężar i napnij brzuch, także drugą rękę. Jesteś wtedy silniejszy.', () => zr22(1, 46, 0)],
+  ['3-5 minut wolnego oddechu na koniec', 'Po każdym treningu. Na ekranie końca treningu czeka zegar na 4 minuty.', () => zr26(33, 0)],
+  ['Szyja, łydki i piszczele też', 'Szyja lekko i bez mostków na głowie.', () => zr26(18, 0)],
+  ['Kolejność dni jest dowolna', 'Trening możesz przesunąć o dzień w przód albo w tył. Liczy się odstęp, nie dzień tygodnia.', () => zr22(1, 29, 30)],
+  ['Dokładaj po trochu', 'Najpierw czas, potem tempo, podbiegi albo plecak.', () => zr26(3, 30)],
+];
+const PR_SYT = [
+  ['Zła noc', 'Odpuść trening i przesuń go na następny dzień. Możesz też zrobić 10-30 minut odpoczynku bez snu i dopiero wtedy zdecydować.', () => zr22(1, 37, 0)],
+  ['Lekki katar', 'Trenuj krócej i lżej. W odcinku mówi o 10-20%, w artykule o połowie. Tutaj obowiązuje połowa.', () => zr22(1, 50, 0)],
+  ['Prawdziwe przeziębienie albo grypa', 'Żadnego treningu, aż objawy całkiem miną.', () => zr22(1, 51, 0)],
+  ['Powrót po przerwie', 'Przez tydzień albo dwa dochodź do pełnych treningów.', () => zr22(1, 51, 30)],
+  ['Opuszczony trening', 'Przesuń go o dzień. Dwa treningi jednego dnia łącz tylko czasem i nigdy dwóch ciężkich.', () => zr22(1, 29, 0)],
+  ['Na czczo czy po jedzeniu', 'Jak wolisz. On ćwiczy na czczo, a wieczorem przed nogami je ryż albo makaron. Po sile zjedz białko i węglowodany.', () => zr22(1, 40, 0)],
+  ['Rozciąganie', '30-60 sekund na partię, bez szarpania, na mniej więcej 60% możliwości i z długim wydechem. Co najmniej 3 razy w tygodniu, najlepiej wieczorem.', () => zr22(1, 43, 0)],
+  ['Zwis na drążku', 'Minuta zwisu to dobry sprawdzian. Jest w testach sprawności co 8 tygodni.', () => zr22(1, 48, 0)],
+  ['Zimna woda', 'Nigdy zaraz po sile. Odczekaj co najmniej 6-8 godzin albo wejdź do wody przed treningiem lub w dzień regeneracji. Zwykły zimny prysznic nie przeszkadza.', () => zr22(0, 57, 30)],
+];
+const PR_ORYG = [
+  ['Niedziela', 'Długa wytrzymałość', '60-75 minut spokojnie, początkujący ponad 30. Cel tygodnia to 180-200 minut.', () => zr26(2, 0)],
+  ['Poniedziałek', 'Nogi', 'Prostowanie nóg i hack przysiad, uginanie nóg i glute ham raise, wspięcia na stojąco i na siedząco.', () => zr26(6, 0)],
+  ['Wtorek', 'Ciepło i zimno', '20 minut sauny i 5 minut zimnej wody, 3-5 rund. Woda 7-10 stopni.', () => zr26(11, 30)],
+  ['Środa', 'Tułów i szyja', 'Klatka, plecy i barki, po 2 ćwiczenia, na zmianę pchanie i ciągnięcie. Na koniec szyja.', () => zr26(15, 30)],
+  ['Czwartek', 'Żwawe cardio', '35 minut na 75-80% możliwości.', () => zr26(20, 0)],
+  ['Piątek', 'HIIT', '20-30 sekund na całość i 10 sekund odpoczynku, 8-12 rund. W PDF jest 20-60 sekund.', () => zr26(25, 0)],
+  ['Sobota', 'Ręce, łydki i szyja', 'Biceps, triceps, pompki na poręczach, podciąganie podchwytem, łydki i piszczele.', () => zr26(27, 0)],
+];
+const PR_INACZEJ = [
+  ['Całe ciało zamiast dni na partie', 'Siła wypada na służbach, czyli co 3 dni. Przy treningu całego ciała każda partia pracuje 2 razy w tygodniu, tak jak w protokole.'],
+  ['Bez sauny', 'Nie planuję jej. Zostaje dzień regeneracji.'],
+  ['HIIT bywa dzień przed siłą', 'W protokole po HIIT są 3 dni do nóg. Przy służbach co 3 dni to się nie mieści, dlatego pilnuję 2 dni odstępu od nóg przed HIIT.'],
+  ['Szyja bez talerza', 'On używa talerza owiniętego w ręcznik. Tutaj naciskasz na własną dłoń.'],
+  ['Dodatki zostają przy 10-15 powtórzeniach', 'Także w cięższym miesiącu, żeby oszczędzać łokcie i dół pleców.'],
+  ['Suplementy', 'W artykule poleca kreatynę 5 g dziennie, białko serwatkowe 40 g po treningu, Alpha-GPC i L-tyrozynę. Sam pisze, że nie są konieczne, a podcast ma sponsorów z tej branży. Nie wpisuję ich do planu.'],
+];
+const PR_BAD = [
+  ['Miesiące ciężej i lżej', 'Przy tej samej ilości pracy trochę pomagają w sile, a na wzrost mięśni nie wpływają.', 'https://pubmed.ncbi.nlm.nih.gov/35044672/'],
+  ['Zimna woda po sile', 'Może osłabiać wzrost mięśni, ale badania są średniej jakości.', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11235606/'],
+  ['Spokojna wytrzymałość', 'Jest zdrowa, ale nie ma dowodów, że to najlepsza intensywność. Mocniejsze treningi też są potrzebne, dlatego plan ma wszystkie trzy.', 'https://pubmed.ncbi.nlm.nih.gov/40560504/'],
+  ['Hormony po treningu nóg', 'Mówi, że wzmacniają całe ciało. W badaniu na młodych mężczyznach ich wzrost po treningu nie dał więcej mięśni ani siły. Nogi i tak warto ćwiczyć.', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2885075/'],
+];
+const prW = (l) => l.map(([a, b, z]) => `<div class="prw"><b>${a}</b><p>${b}</p>${z ? `<small>${z()}</small>` : ''}</div>`).join('');
+E.zasady = () => `<div class="s prz">${gora('Zasady treningu')}<p style="margin:0 4px 14px">Układ według Foundational Fitness Protocol Andrew Hubermana, dopasowany do służb co 3 dni.</p>
+  <div class="ka"><h3>Ten miesiąc jest ${fazaT().n}</h3><p>${fazaOpis()}</p></div>
+  <div class="ka"><h3>Twój tydzień</h3>${PR_TYDZ.map(([a, b, c]) => `<div class="prw"><small>${a}</small><b>${b}</b><p>${c}</p></div>`).join('')}</div>
+  <div class="ka"><h3>Zasady</h3>${prW(PR_ZASADY)}</div>
+  <div class="ka"><h3>Co zrobić, gdy</h3>${prW(PR_SYT)}</div>
+  <div class="ka"><h3>Co robię inaczej niż Huberman</h3>${prW(PR_INACZEJ)}</div>
+  <div class="ka"><h3>Oryginalny tydzień Hubermana</h3>${PR_ORYG.map(([d, n, o, z]) => `<div class="prw"><small>${d}</small><b>${n}</b><p>${o}</p><small>${z()}</small></div>`).join('')}</div>
+  <div class="ka"><h3>Co na to badania</h3>${PR_BAD.map(([a, b, u]) => `<div class="prw"><b>${a}</b><p>${b}</p><small><a href="${u}" target="_blank" rel="noopener">badanie</a></small></div>`).join('')}</div>
+  <div class="ka"><h3>Źródła</h3><div class="prw"><p><a href="${YT26}" target="_blank" rel="noopener">Odcinek z 31.12.2026, 36 minut</a></p><p><a href="${YT22}" target="_blank" rel="noopener">Pełny odcinek z 2022 roku, prawie 2 godziny</a></p><p><a href="https://www.hubermanlab.com/newsletter/foundational-fitness-protocol" target="_blank" rel="noopener">Artykuł z tabelą w PDF</a></p></div></div></div>`;
+ZAKL.zasady = 'plan';
+const zasWiersz = () => `<button class="zm" data-a="idzt" data-id="zasady"><span>Zasady treningu<small>miesiąc ${fazaT().n}, tydzień i co robić w razie czego</small></span>${i('dal', 20)}</button>`;
+const prStPlan = E.plan; E.plan = () => prStPlan().replace('<div class="wybd">', (x) => `${zasWiersz()}${x}`);
+const prStWie = E.wiedza; E.wiedza = (...a) => prStWie(...a).replace('<div class="h h2">Działy', (x) => `${zasWiersz()}${x}`);
+SP_NOWE.unshift(['1.01.2027', 'Nowy układ treningów', ['Od 2 stycznia w każdym tygodniu: 2 razy siła, długi spokojny wysiłek, żwawe 35 minut, HIIT, ręce z łydkami i szyją oraz dzień regeneracji.', 'Jeden miesiąc ciężej, następny lżej. Trener sam zmienia powtórzenia, przerwy i ciężary.', 'Zegar wolnego oddechu na koniec treningu. Wszystkie zasady są w zakładce Plan.']]);
 
 skala(); rysuj();
