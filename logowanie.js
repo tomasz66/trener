@@ -24,7 +24,7 @@
       GAR.push({ d, g, n: NAZWY[ty] || ty, min: x.min || 0, sek, tyt, km: x.km || 0, hr: x.tetno || 0, hm: x.maks || 0, up: x.wznios || 0, bieg: BIEGOWE[ty] ? 1 : 0, ty, kcal: x.kcal || 0, te: 0, rola: ROLE_T[ty] || 'baza', ...dod });
       if (BIEGOWE[ty] && x.km >= 0.3 && !BG.B.some((b) => b[0] === d && Math.abs(b[5] - sek) < 90)) { BG.B.push([d, g, BIEGOWE[ty], '', x.km, sek, x.wznios || 0, x.tetno || 0, x.maks || 0]); }
     });
-    Magazyn.lista('dzien').forEach((w) => { const n = w.dane.noc; if (n) { NOCE[w.data] = { ...NOCE[w.data], ...Object.fromEntries(['hrv', 'sen', 'tetno', 'spo2', 'oddech'].filter((k) => n[k]).map((k) => [k, n[k]])) }; } });
+    Magazyn.lista('dzien').forEach((w) => { const n = w.dane.noc; if (n) { NOCE[w.data] = { ...NOCE[w.data], ...Object.fromEntries(['hrv', 'sen', 'ocena', 'tetno', 'spo2', 'oddech'].filter((k) => n[k]).map((k) => [k, n[k]])) }; } });
     GAR.sort((a, b) => (a.d + a.g < b.d + b.g ? -1 : 1)); BG.B.sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1));
     const TR = [...GAR].reverse().map((g) => ({ data: g.d, typ: g.ty, tytul: g.tyt, min: g.min, sek: g.sek, km: g.km, tetno: g.hr || null, wznios: g.up, rola: g.rola, bieg: !!g.bieg }));
     return { ...TRESCI, GAR, TR, NOCE, BG, ...paczka('OSOBA') };
