@@ -370,3 +370,11 @@ html{color-scheme:dark}body{background:#000}body{color:#fff;font-family:-apple-s
 .spnow{margin-top:14px}
 @media(min-width:1100px){.pemapa{height:460px}.kafy.tek{grid-template-columns:repeat(3,1fr)}}
 
+.zel{background:var(--pow);border-radius:22px;box-shadow:var(--cien);overflow:hidden;margin-bottom:18px}
+.zew{display:flex;align-items:center;gap:14px;width:100%;padding:12px;text-align:left}.zew+.zew{border-top:1px solid var(--lin,rgba(128,128,128,.22))}.zew:active{opacity:.6}
+.zeo{flex:none;width:96px;height:72px;border-radius:12px;overflow:hidden;background:var(--pow2);display:flex;align-items:center;justify-content:center}.zeo>img{width:100%;height:100%;object-fit:cover;display:block}.zeo .ob{width:100%;height:72px;min-height:0!important}
+.zet{flex:1;min-width:0}.zet b{display:block;font-size:18px;line-height:1.2}.zet small{display:block;color:var(--m);font-size:14px;line-height:1.3}.zet .zes{font-size:12.5px;font-weight:600;text-transform:uppercase;margin-bottom:1px}.zew>.ik{flex:none;color:var(--m)}
+@media(min-width:1100px){.zel{display:grid;grid-template-columns:1fr 1fr}.zew:nth-child(2){border-top:0}}
+/* Na komputerze .dwa z gotowosc.css dzieliło rysunek ćwiczenia na dwie kolumny i był za mały */
+@media(min-width:1100px){.ob.dwa{grid-template-columns:1fr;gap:0;align-items:center}}
+
